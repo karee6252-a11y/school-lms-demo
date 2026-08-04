@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="theme-color" content="#0A0F1E"/>
+<link rel="manifest" href="manifest.json?v=lms3"/>
+<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+<title>Bristol — Courses</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css"/>
+<link rel="stylesheet" href="assets/css/polish.css"/>
+<link rel="stylesheet" href="assets/css/admin.css"/>
+</head><body>
+<div class="main">
+  <header class="topbar" id="topbar"></header>
+  <div class="content">
+
+    <div class="filter-bar"><button class="btn btn-gold" onclick="BLS.openModal('add-course')"><i class="ti ti-plus"></i> Add Course</button></div>
+    <div class="sec-card"><div class="table-wrap"><table class="data-table"><thead><tr><th>COURSE</th><th class="hide-mobile">GRADES</th><th class="hide-mobile">TEACHER</th><th>STUDENTS</th><th>ACTION</th></tr></thead><tbody>
+      <tr><td><strong>English Language</strong></td><td class="hide-mobile">9A, 9B</td><td class="hide-mobile">Mr. Hassan Ali</td><td>74</td><td><button class="action-btn" onclick="BLS.openModal('add-course')"><i class="ti ti-edit"></i></button><button class="action-btn"><i class="ti ti-trash"></i></button></td></tr>
+      <tr><td><strong>Advanced English</strong></td><td class="hide-mobile">10A, 10B</td><td class="hide-mobile">Mr. Hassan Ali</td><td>68</td><td><button class="action-btn"><i class="ti ti-edit"></i></button><button class="action-btn"><i class="ti ti-trash"></i></button></td></tr>
+      <tr><td><strong>Mathematics</strong></td><td class="hide-mobile">9A</td><td class="hide-mobile">Ms. Fatma Omar</td><td>38</td><td><button class="action-btn"><i class="ti ti-edit"></i></button><button class="action-btn"><i class="ti ti-trash"></i></button></td></tr>
+      <tr><td><strong>Science</strong></td><td class="hide-mobile">9A, 9B</td><td class="hide-mobile">Mr. Karim Said</td><td>72</td><td><button class="action-btn"><i class="ti ti-edit"></i></button><button class="action-btn"><i class="ti ti-trash"></i></button></td></tr>
+    </tbody></table></div></div>
+    <div class="modal-overlay" id="add-course"><div class="modal"><div class="modal-header"><h3>Add Course</h3><button class="modal-close" onclick="BLS.closeModal('add-course')"><i class="ti ti-x"></i></button></div><div class="modal-body">
+      <div class="form-group"><label>Course Name</label><input class="form-control"/></div>
+      <div class="form-row"><div class="form-group"><label>Assigned Teacher</label><select class="form-control"><option>Mr. Hassan Ali</option><option>Ms. Fatma Omar</option></select></div><div class="form-group"><label>Grade Levels</label><input class="form-control" placeholder="9A, 9B"/></div></div>
+    </div><div class="modal-footer"><button class="btn btn-outline" onclick="BLS.closeModal('add-course')">Cancel</button><button class="btn btn-gold" onclick="BLS.closeModal('add-course');BLS.toast('Course saved!')">Save</button></div></div></div>
+  </div>
+</div>
+<script src="assets/js/nav-config.js?v=93"></script>
+<script src="assets/js/i18n.js?v=93"></script>
+<script src="assets/js/components.js?v=93"></script>
+<script src="assets/js/sidebar.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script src="mock-backend.js"></script>
+<script src="assets/js/config.js?v=18"></script>
+<script src="assets/js/auth-api.js?v=93"></script>
+<script src="assets/js/api.js?v=18"></script>
+<script src="assets/js/bls-live.js?v=93"></script>
+
+<script src="assets/js/app.js?v=93"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  BLS.initPage({
+    role: 'admin',
+    page: 'courses',
+    title: 'Courses — المقررات',
+    subtitle: 'Course management',
+    notifLink: 'admin-notifications.html',
+    profileLink: 'admin-settings.html'
+  });
+});
+</script>
+</body>
+</html>

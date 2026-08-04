@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LMS"/>
+  <meta name="theme-color" content="#0F1D45"/>
+  <link rel="manifest" href="manifest.json?v=lms3"/>
+  <link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+  <title>Bristol — Notification Settings</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+  <link rel="stylesheet" href="assets/css/main.css"/>
+<link rel="stylesheet" href="assets/css/polish.css"/>
+  <style>
+    .ns-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+    .pill{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;}
+    .pill-ok{background:#E8F5EE;color:#2E7D52;}
+    .pill-warn{background:#FFF3E0;color:#BA7517;}
+    .pill-bad{background:#FFE8E8;color:#E24B4A;}
+    .hint-box{padding:16px 20px;}
+  </style>
+</head>
+<body>
+  <div class="main" style="margin-left:0;">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" style="display:flex;" onclick="history.back()" aria-label="Back"><i class="ti ti-arrow-left"></i></button>
+        <div>
+          <h2>Notification Settings — إعدادات الإشعارات</h2>
+          <p>Manage push notifications for this device</p>
+        </div>
+      </div>
+      <div class="tb-right">
+        <div class="tb-icon" onclick="location.href='01_main_portal.html'" title="Portal"><i class="ti ti-home"></i></div>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="sec-card">
+        <div class="sec-header"><h4>Subscription Status</h4><button class="btn btn-outline btn-sm" onclick="NS.refresh()"><i class="ti ti-refresh"></i> Refresh</button></div>
+        <div style="padding:20px;">
+          <div class="ns-row" style="margin-bottom:14px;">
+            <div>
+              <div style="font-size:12px;color:#888;">Browser push support</div>
+              <div style="font-size:14px;font-weight:800;" id="ns-supported">Checking…</div>
+            </div>
+            <span class="pill pill-warn" id="ns-supported-pill">…</span>
+          </div>
+          <div class="ns-row" style="margin-bottom:14px;">
+            <div>
+              <div style="font-size:12px;color:#888;">Notification permission</div>
+              <div style="font-size:14px;font-weight:800;" id="ns-permission">Checking…</div>
+            </div>
+            <span class="pill pill-warn" id="ns-permission-pill">…</span>
+          </div>
+          <div class="ns-row" style="margin-bottom:14px;">
+            <div>
+              <div style="font-size:12px;color:#888;">Push subscription (this device)</div>
+              <div style="font-size:14px;font-weight:800;" id="ns-opted">Checking…</div>
+              <div style="font-size:11px;color:#AAA;margin-top:4px;" id="ns-subid"></div>
+            </div>
+            <span class="pill pill-warn" id="ns-opted-pill">…</span>
+          </div>
+
+          <div class="ns-row" style="margin-bottom:14px;">
+            <div>
+              <div style="font-size:12px;color:#888;">Server push (VAPID)</div>
+              <div style="font-size:14px;font-weight:800;" id="ns-server">Checking…</div>
+            </div>
+            <span class="pill pill-warn" id="ns-server-pill">…</span>
+          </div>
+
+          <div class="filter-bar" style="margin-top:18px;">
+            <button class="btn btn-primary btn-block-mobile" id="ns-enable"><i class="ti ti-bell"></i> Enable Notifications</button>
+            <button class="btn btn-outline btn-block-mobile" id="ns-test"><i class="ti ti-send"></i> Send Test Push</button>
+          </div>
+          <div id="ns-server-hint" style="display:none;font-size:12px;color:#BA7517;margin-top:10px;padding:10px;background:#FFF3E0;border-radius:8px;">
+            <i class="ti ti-info-circle"></i> Push is optional. On the server run <code>npm run push:keys</code> and restart the API to enable device notifications.
+          </div>
+          <div style="font-size:11px;color:#AAA;margin-top:10px;">You must be logged in for notifications to be linked to your account.</div>
+        </div>
+      </div>
+
+      <div class="sec-card">
+        <div class="sec-header"><h4>Mobile tips — نصائح الموبايل</h4></div>
+        <div class="hint-box">
+          <div class="login-hint" style="margin:0;">
+            <i class="ti ti-info-circle"></i>
+            <div>
+              <strong>لأي موبايل:</strong> أفضل طريقة للإشعارات هي تثبيت الموقع كتطبيق على الشاشة الرئيسية، ثم فتحه من هناك وتفعيل الإشعارات.<br/>
+              <strong>On any phone:</strong> For reliable notifications, add the site to your Home Screen, open it from there, then enable notifications.<br/>
+              Android (Chrome): <strong>Menu ⋮ → Install app / Add to Home screen</strong><br/>
+              iOS (Safari): <strong>Share → Add to Home Screen</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="mock-backend.js"></script>
+<script src="assets/js/config.js"></script>
+  <script src="assets/js/auth-api.js?v=87"></script>
+  <script src="assets/js/push.js?v=87"></script>
+  <script src="assets/js/i18n.js?v=87"></script>
+  <script src="assets/js/components.js?v=87"></script>
+<script src="assets/js/app.js?v=87"></script>
+  <script>
+    const NS = {
+      _setPill(elId, state) {
+        const el = document.getElementById(elId);
+        el.className = 'pill ' + (state === 'ok' ? 'pill-ok' : state === 'bad' ? 'pill-bad' : 'pill-warn');
+      },
+      async refresh() {
+        const s = await BLSPush.status();
+
+        document.getElementById('ns-supported').textContent = s.supported ? 'Supported' : 'Not supported on this browser';
+        document.getElementById('ns-supported-pill').textContent = s.supported ? 'OK' : 'N/A';
+        this._setPill('ns-supported-pill', s.supported ? 'ok' : 'bad');
+
+        const allowed = s.permission === 'granted';
+        document.getElementById('ns-permission').textContent =
+          s.permission === 'granted' ? 'Allowed'
+          : s.permission === 'denied' ? 'Blocked (change in browser settings)'
+          : 'Not requested yet';
+        document.getElementById('ns-permission-pill').textContent = allowed ? 'ALLOWED' : 'OFF';
+        this._setPill('ns-permission-pill', allowed ? 'ok' : (s.permission === 'denied' ? 'bad' : 'warn'));
+
+        document.getElementById('ns-opted').textContent = s.subscribed ? 'Subscribed' : 'Not subscribed';
+        document.getElementById('ns-opted-pill').textContent = s.subscribed ? 'ON' : 'OFF';
+        this._setPill('ns-opted-pill', s.subscribed ? 'ok' : 'warn');
+
+        const loggedIn = typeof BLSAuth !== 'undefined' && BLSAuth.isAuthenticated;
+        document.getElementById('ns-subid').textContent = loggedIn
+          ? ('Signed in as: ' + (BLSAuth.currentUser?.fullName || BLSAuth.currentUser?.username || '—'))
+          : 'Not signed in — log in first to link notifications.';
+
+        const configured = await BLSPush.isConfigured();
+        document.getElementById('ns-server').textContent = configured ? 'Configured — جاهز' : 'Not configured — غير مفعّل على السيرفر';
+        document.getElementById('ns-server-pill').textContent = configured ? 'OK' : 'OFF';
+        this._setPill('ns-server-pill', configured ? 'ok' : 'bad');
+        document.getElementById('ns-server-hint').style.display = configured ? 'none' : 'block';
+        // Keep buttons clickable so the user always gets an error message (never silent).
+        document.getElementById('ns-enable').disabled = !s.supported;
+        document.getElementById('ns-test').disabled = !loggedIn;
+      },
+      toast(msg, type) {
+        if (window.BLS?.toast) BLS.toast(msg, type);
+        else alert(msg);
+      }
+    };
+
+    document.getElementById('ns-enable').addEventListener('click', async () => {
+      const btn = document.getElementById('ns-enable');
+      btn.disabled = true;
+      try {
+        await BLSPush.enable();
+        NS.toast('تم تفعيل الإشعارات على هذا الجهاز', 'success');
+      } catch (err) {
+        NS.toast(err.message || 'تعذّر تفعيل الإشعارات', 'error');
+      }
+      btn.disabled = false;
+      NS.refresh();
+    });
+
+    document.getElementById('ns-test').addEventListener('click', async () => {
+      const btn = document.getElementById('ns-test');
+      btn.disabled = true;
+      try {
+        const r = await BLSPush.sendTest();
+        if (r.skipped) NS.toast('الإشعارات غير مفعّلة على السيرفر', 'error');
+        else if (!r.sent) NS.toast('لم يُرسل شيء — فعّل الإشعارات على الجهاز أولًا', 'info');
+        else NS.toast(`تم الإرسال إلى ${r.sent} جهاز`, 'success');
+      } catch (err) {
+        NS.toast(err.message || 'فشل إرسال إشعار تجريبي', 'error');
+      }
+      btn.disabled = false;
+      NS.refresh();
+    });
+
+    document.addEventListener('DOMContentLoaded', () => NS.refresh());
+  </script>
+</body>
+</html>
+

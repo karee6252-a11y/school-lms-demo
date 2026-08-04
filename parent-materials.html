@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="theme-color" content="#0F1D45"/>
+<link rel="manifest" href="manifest.json?v=lms3"/>
+<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+<title>Bristol — School Library</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css"/>
+<link rel="stylesheet" href="assets/css/polish.css"/>
+<link rel="stylesheet" href="assets/css/parent.css"/>
+</head><body>
+<div class="main">
+  <header class="topbar" id="topbar"></header>
+  <div class="content">
+
+    <div class="filter-bar"><div class="search-box"><i class="ti ti-search"></i><input type="text" id="mat-search" placeholder="Search materials..."/></div>
+      <button class="filter-chip active" data-f="all">All</button>
+      <button class="filter-chip" data-f="library">School library</button>
+      <button class="filter-chip" data-f="files">PDFs / Docs</button>
+      <button class="filter-chip" data-f="images">Images</button>
+      <button class="filter-chip" data-f="video">Videos</button></div>
+    <div class="assign-grid" id="mat-grid"><div style="padding:20px;color:#888;">Loading…</div></div>
+  </div>
+</div>
+<script src="assets/js/nav-config.js?v=bristol-v99"></script>
+<script src="assets/js/i18n.js?v=bristol-v99"></script>
+<script src="assets/js/components.js?v=bristol-v99"></script>
+<script src="assets/js/sidebar.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script src="mock-backend.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/auth-api.js?v=bristol-v99"></script>
+<script src="assets/js/api.js?v=bristol-v99"></script>
+<script src="assets/js/player.js?v=bristol-v99"></script>
+<script src="assets/js/app.js?v=bristol-v99"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  BLS.initPage({
+    role: 'parent',
+    page: 'materials',
+    title: 'School Library — مكتبة المدرسة',
+    subtitle: 'Materials for your children & the whole school',
+    notifLink: 'parent-notifications.html',
+    profileLink: 'parent-profile.html'
+  });
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ICON = { pdf:['ti-file-type-pdf','#993C1D'], doc:['ti-file-type-doc','#1B4E8B'], image:['ti-photo','#7A5C00'], video:['ti-brand-youtube','#E24B4A'], link:['ti-link','#555'], file:['ti-file','#555'], lesson:['ti-book','#1B2E6B'] };
+  let ALL = [];
+  const BY_ID = new Map();
+
+  function isVideo(l) { return !!(window.BLSPlayer && BLSPlayer.isVideoLesson(l)); }
+  function isImage(l) { return !!(window.BLSPlayer && BLSPlayer.isImageLesson(l)); }
+
+  function cardFor(l){
+    const [ic, color] = ICON[l.type] || ICON.lesson;
+    const video = isVideo(l);
+    const image = isImage(l);
+    const btn = video
+      ? `<button type="button" class="btn btn-primary btn-sm btn-block" data-open="${esc(l.id)}"><i class="ti ti-player-play"></i> Watch</button>`
+      : image
+        ? `<button type="button" class="btn btn-primary btn-sm btn-block" data-open="${esc(l.id)}"><i class="ti ti-photo"></i> View Image</button>`
+        : (l.url ? `<button type="button" class="btn btn-primary btn-sm btn-block" data-file="${esc(l.url)}"><i class="ti ti-download"></i> View / Download</button>` : '');
+    return `<div class="assign-card mat-item" data-type="${esc(l.type)}" data-library="${l.isSchoolLibrary ? '1' : '0'}">
+      <div class="li-icon" style="background:#F0F3FF;color:${color};width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:12px;"><i class="ti ${ic}"></i></div>
+      <h5>${esc(l.title)}${l.isSchoolLibrary ? ' <span class="tag tag-done" style="font-size:10px;">Library</span>' : ''}</h5>
+      <div class="meta">${esc(l.subject || 'General')} • ${esc((l.type||'lesson').toUpperCase())}${l.grade ? ` • ${esc(l.grade)}` : ''}</div>
+      ${btn}
+    </div>`;
+  }
+
+  function wireGrid(grid) {
+    grid.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => {
+      const lesson = BY_ID.get(b.getAttribute('data-open'));
+      if (lesson && window.BLSPlayer) BLSPlayer.openModal(lesson);
+      else if (window.BLS?.toast) BLS.toast('Media unavailable', 'error');
+    }));
+    grid.querySelectorAll('[data-file]').forEach((b) => b.addEventListener('click', async () => {
+      try { await BLSAuth.openFile(b.getAttribute('data-file')); }
+      catch (e) { BLS.toast(e.message || 'Could not open file', 'error'); }
+    }));
+  }
+
+  function render(list){
+    const grid = $('mat-grid');
+    if (!list.length){ grid.innerHTML = '<div style="padding:20px;color:#888;">No materials yet.</div>'; return; }
+    grid.innerHTML = list.map(cardFor).join('');
+    wireGrid(grid);
+  }
+
+  let filter = 'all', term = '';
+  function apply(){
+    render(ALL.filter(l => {
+      const okF = filter === 'all'
+        || (filter === 'library' ? !!l.isSchoolLibrary
+          : (filter === 'video' ? isVideo(l)
+            : (filter === 'images' ? isImage(l)
+              : (filter === 'files' ? ['pdf','doc','file'].includes(l.type) : true))));
+      const okT = !term || (l.title + ' ' + (l.subject||'')).toLowerCase().includes(term);
+      return okF && okT;
+    }));
+  }
+
+  document.querySelectorAll('.filter-chip').forEach(chip => chip.addEventListener('click', () => {
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active'); filter = chip.getAttribute('data-f'); apply();
+  }));
+  $('mat-search').addEventListener('input', (e) => { term = e.target.value.trim().toLowerCase(); apply(); });
+
+  (async () => {
+    try {
+      const { lessons } = await API.lessons.list();
+      ALL = lessons || [];
+      ALL.forEach((l) => BY_ID.set(l.id, l));
+      apply();
+    }
+    catch (err) { $('mat-grid').innerHTML = `<div style="padding:20px;color:#B3261E;">Could not load: ${esc(err.message)}</div>`; }
+  })();
+});
+</script>
+</body>
+</html>

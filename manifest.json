@@ -1,0 +1,33 @@
+{
+  "id": "lms-bristol",
+  "name": "LMS",
+  "short_name": "LMS",
+  "description": "Bristol Language School — LMS for Students, Parents, Teachers & Admin",
+  "start_url": "/01_main_portal.html?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0F1D45",
+  "theme_color": "#0F1D45",
+  "orientation": "any",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    {
+      "src": "assets/images/login-hero.jpg",
+      "sizes": "1200x800",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Bristol LMS"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Student Portal", "url": "/student-dashboard.html", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Parent Portal", "url": "/parent-dashboard.html", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Teacher Portal", "url": "/teacher-dashboard.html", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}

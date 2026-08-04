@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="theme-color" content="#0A0F1E"/>
+<link rel="manifest" href="manifest.json?v=lms3"/>
+<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+<title>Bristol — Student Enrollment</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css"/>
+<link rel="stylesheet" href="assets/css/polish.css"/>
+<link rel="stylesheet" href="assets/css/admin.css"/>
+</head>
+<body>
+<div class="main">
+  <header class="topbar" id="topbar"></header>
+  <div class="content">
+    <div id="enroll-alert" class="login-msg" style="margin-bottom:12px;display:none;"></div>
+
+    <div class="sec-card" style="margin-bottom:16px;">
+      <div class="sec-header"><h4>Student Selection</h4></div>
+      <div class="filter-bar" style="margin:0 0 12px;">
+        <div class="search-box"><i class="ti ti-search"></i><input type="text" id="stu-search" placeholder="Search students by name, code, or email…"/></div>
+        <select id="stu-select" class="form-control" style="max-width:320px;"><option value="">— Select student —</option></select>
+        <button class="btn btn-outline" type="button" id="btn-new-student"><i class="ti ti-user-plus"></i> New Student</button>
+      </div>
+      <div id="stu-details" class="form-row" style="display:none;">
+        <div class="form-group"><label>Full Name</label><input class="form-control" id="stu-name" readonly/></div>
+        <div class="form-group"><label>Student Code</label><input class="form-control" id="stu-code" readonly/></div>
+        <div class="form-group"><label>Email</label><input class="form-control" id="stu-email" readonly/></div>
+        <div class="form-group"><label>Phone</label><input class="form-control" id="stu-phone" readonly/></div>
+        <div class="form-group"><label>Grade</label><input class="form-control" id="stu-grade" readonly/></div>
+        <div class="form-group"><label>Status</label><input class="form-control" id="stu-status" readonly/></div>
+        <div class="form-group"><label>Guardian</label><input class="form-control" id="stu-guardian" readonly placeholder="No guardian linked"/></div>
+      </div>
+    </div>
+
+    <div class="sec-card" style="margin-bottom:16px;">
+      <div class="sec-header"><h4>Enroll in Class</h4></div>
+      <div class="form-row">
+        <div class="form-group"><label>Class / Course</label><select id="enroll-course" class="form-control"><option value="">— Select class —</option></select></div>
+        <div class="form-group"><label>Academic Year / Term</label><select id="enroll-term" class="form-control"><option value="">— Select term —</option></select></div>
+        <div class="form-group"><label>Enrollment Date</label><input type="date" id="enroll-date" class="form-control"/></div>
+        <div class="form-group"><label>Status</label><select id="enroll-status" class="form-control"><option value="active">Active</option><option value="inactive">Inactive</option><option value="transferred">Transferred</option><option value="withdrawn">Withdrawn</option></select></div>
+      </div>
+      <button class="btn btn-gold" type="button" id="btn-enroll"><i class="ti ti-school"></i> Enroll Student</button>
+    </div>
+
+    <div class="sec-card">
+      <div class="sec-header"><h4>Current Enrollments</h4></div>
+      <div class="table-wrap">
+        <table class="data-table" id="enrollments-table">
+          <thead><tr><th>CLASS</th><th>TERM</th><th>DATE</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
+          <tbody><tr><td colspan="5" style="padding:20px;color:#888;">Select a student to view enrollments.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-new-student">
+      <div class="modal">
+        <div class="modal-header"><h3>Create Student</h3><button class="modal-close" type="button" onclick="BLS.closeModal('modal-new-student')"><i class="ti ti-x"></i></button></div>
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group"><label>Full Name *</label><input class="form-control" id="new-stu-name"/></div>
+            <div class="form-group"><label>Student Code</label><input class="form-control" id="new-stu-code" placeholder="Auto-generated if empty"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Email</label><input class="form-control" id="new-stu-email" type="email" placeholder="Auto-generated if empty"/></div>
+            <div class="form-group"><label>Phone</label><input class="form-control" id="new-stu-phone"/></div>
+          </div>
+          <div class="form-row">
+            <div id="new-stu-class-picker"></div>
+            <div class="form-group"><label>Initial Password</label><input class="form-control" id="new-stu-password" type="text" placeholder="Auto: 6-digit PIN"/></div>
+          </div>
+          <p style="font-size:12px;color:#888;margin:12px 0 8px;">Guardian (optional — email &amp; password auto-generated if empty)</p>
+          <div class="form-row">
+            <div class="form-group"><label>Parent Name</label><input class="form-control" id="new-par-name"/></div>
+            <div class="form-group"><label>Parent Email</label><input class="form-control" id="new-par-email" type="email" placeholder="Auto-generated if empty"/></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" type="button" onclick="BLS.closeModal('modal-new-student')">Cancel</button>
+          <button class="btn btn-gold" type="button" id="btn-save-student">Create &amp; Select</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-transfer">
+      <div class="modal">
+        <div class="modal-header"><h3>Transfer Class</h3><button class="modal-close" type="button" onclick="BLS.closeModal('modal-transfer')"><i class="ti ti-x"></i></button></div>
+        <div class="modal-body">
+          <input type="hidden" id="transfer-enroll-id"/>
+          <div class="form-group"><label>New Class</label><select id="transfer-course" class="form-control"></select></div>
+          <div class="form-group"><label>Term</label><select id="transfer-term" class="form-control"></select></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" type="button" onclick="BLS.closeModal('modal-transfer')">Cancel</button>
+          <button class="btn btn-gold" type="button" id="btn-confirm-transfer">Transfer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="assets/js/nav-config.js?v=93"></script>
+<script src="assets/js/i18n.js?v=93"></script>
+<script src="assets/js/components.js?v=93"></script>
+<script src="assets/js/sidebar.js"></script>
+<script src="mock-backend.js"></script>
+<script src="assets/js/config.js?v=19"></script>
+<script src="assets/js/auth-api.js?v=93"></script>
+<script src="assets/js/api.js?v=22"></script>
+<script src="assets/js/class-levels.js?v=22"></script>
+<script src="assets/js/admin-enrollment.js?v=22"></script>
+
+<script src="assets/js/app.js?v=93"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  BLS.initPage({
+    role: 'admin',
+    page: 'student-enrollment',
+    title: 'Student Enrollment — تسجيل الطلاب',
+    subtitle: 'Register students and manage class enrollments',
+    notifLink: 'admin-notifications.html',
+    profileLink: 'admin-settings.html'
+  });
+  AdminEnrollment.init();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="theme-color" content="#0A0F1E"/>
+<link rel="manifest" href="manifest.json?v=lms3"/>
+<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+<title>Bristol — Student Points</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css"/>
+<link rel="stylesheet" href="assets/css/polish.css"/>
+<link rel="stylesheet" href="assets/css/admin.css"/>
+<style>
+  .pts-grid{display:grid;grid-template-columns:minmax(280px,1fr) minmax(320px,1.2fr);gap:16px;}
+  @media(max-width:900px){.pts-grid{grid-template-columns:1fr;}}
+  .pts-list{max-height:70vh;overflow:auto;}
+  .pts-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid #EEF1F6;cursor:pointer;}
+  .pts-row:hover,.pts-row.active{background:#F4F7FF;}
+  .pts-row strong{display:block;font-size:13px;color:#0F1D45;}
+  .pts-row span{font-size:11px;color:#888;}
+  .pts-score{font-weight:800;color:#1B2E6B;white-space:nowrap;}
+  .pts-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .pts-actions .btn{font-size:13px;}
+  .pts-total{font-size:34px;font-weight:800;color:#0F1D45;margin:0;}
+  .pts-hist{font-size:12px;color:#555;max-height:240px;overflow:auto;}
+  .pts-hist div{padding:8px 0;border-bottom:1px dashed #E6EAF2;}
+  .pts-empty{padding:24px;color:#888;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="main">
+  <header class="topbar" id="topbar"></header>
+  <div class="content">
+    <p style="font-size:13px;color:#666;margin:0 0 14px;">
+      Manage student points after test logins: reset to zero, remove login points only, add/subtract, or set an exact total.
+      <span data-en="" data-ar="">إدارة نقاط الطلاب بعد تجارب الدخول: تصفير، حذف نقاط الدخول فقط، إضافة/خصم، أو تعيين رقم محدد.</span>
+    </p>
+
+    <div class="filter-bar">
+      <div class="search-box" style="flex:1;min-width:220px;">
+        <i class="ti ti-search"></i>
+        <input id="pts-search" type="search" placeholder="Search student by name, email, or code…"/>
+      </div>
+    </div>
+
+    <div class="pts-grid">
+      <div class="sec-card">
+        <div class="sec-header"><h4>Students</h4><span id="pts-count" style="font-size:12px;color:#888;"></span></div>
+        <div class="pts-list" id="pts-list"><div class="pts-empty">Loading…</div></div>
+      </div>
+
+      <div class="sec-card" id="pts-detail">
+        <div class="sec-header"><h4>Selected student</h4></div>
+        <div id="pts-detail-body" class="pts-empty">Select a student from the list.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/nav-config.js?v=95"></script>
+<script src="assets/js/i18n.js?v=95"></script>
+<script src="assets/js/components.js?v=95"></script>
+<script src="assets/js/sidebar.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script src="mock-backend.js"></script>
+<script src="assets/js/config.js?v=56"></script>
+<script src="assets/js/auth-api.js?v=95"></script>
+<script src="assets/js/api.js?v=95"></script>
+<script src="assets/js/bls-live.js?v=95"></script>
+<script src="assets/js/app.js?v=95"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  BLS.initPage({
+    role: 'admin',
+    page: 'points',
+    title: 'Student Points — نقاط الطلاب',
+    subtitle: 'Reset or adjust points for test accounts',
+    notifLink: 'admin-notifications.html',
+    profileLink: 'admin-settings.html'
+  });
+});
+</script>
+</body>
+</html>

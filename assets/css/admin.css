@@ -1,0 +1,90 @@
+:root{
+  --theme-primary:#C9A84C;
+  --theme-sidebar:#0A0F1E;
+  --theme-accent:#C9A84C;
+  --theme-avatar:#C9A84C;
+}
+body.admin-theme .sb-item.active{background:rgba(201,168,76,0.15);color:#C9A84C;}
+body.admin-theme .role-badge{background:rgba(201,168,76,0.2);color:#C9A84C;}
+body.admin-theme .sb-badge{background:#E24B4A;color:white;}
+body.admin-theme .sb-avatar{color:#0A0F1E;}
+.sec-header .link{color:#C9A84C;}
+.sec-header .add-link{background:#C9A84C;color:white;padding:5px 12px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;border:none;}
+.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px;}
+.qa-card{background:white;border:1px solid var(--border);border-radius:12px;padding:18px;text-align:center;cursor:pointer;transition:all 0.2s;}
+.qa-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);}
+.qa-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 10px;}
+.qa-card h5{font-size:12px;font-weight:700;margin-bottom:3px;}
+.qa-card p{font-size:10px;color:var(--text-light);}
+.activity-item{padding:12px 20px;border-bottom:1px solid var(--border-light);display:flex;align-items:flex-start;gap:12px;}
+.act-icon{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.act-info h5{font-size:12px;font-weight:600;margin-bottom:2px;}
+.act-info p{font-size:11px;color:var(--text-light);}
+.act-time{margin-left:auto;font-size:10px;color:#BBB;white-space:nowrap;}
+@media(max-width:767px){.quick-actions{grid-template-columns:1fr 1fr;}}
+
+/* ===== Admin Login (shared auth layout) ===== */
+body.admin-login{
+  background:#0A0F1E;
+}
+/* Same photo panel as other login pages (auth.css); keep admin body tint only. */
+body.admin-login .login-left{
+  background-color:#0F1D45;
+  background-image:
+    linear-gradient(
+      165deg,
+      rgba(8,14,32,0.42) 0%,
+      rgba(8,14,32,0.38) 40%,
+      rgba(8,14,32,0.58) 100%
+    ),
+    image-set(
+      url('../images/login-hero.webp') type('image/webp'),
+      url('../images/login-hero.jpg') type('image/jpeg')
+    );
+  background-size:cover;
+  background-position:center center;
+  background-repeat:no-repeat;
+}
+.ad-custom-pw-row:not([hidden]){display:flex;}
+.sec-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  background:rgba(201,168,76,0.1);
+  border:1px solid rgba(201,168,76,0.28);
+  color:#C9A84C;
+  padding:8px 20px;
+  border-radius:20px;
+  font-size:11px;
+  letter-spacing:2px;
+  font-weight:600;
+}
+.otp-label{
+  display:block;
+  font-size:11px;
+  font-weight:700;
+  color:var(--text-muted);
+  margin-bottom:8px;
+  letter-spacing:1px;
+}
+.otp-row{display:flex;gap:8px;margin-bottom:24px;}
+.otp-row input{
+  flex:1;
+  min-width:0;
+  width:0;
+  padding:13px 6px;
+  border:1px solid #DDE1EE;
+  border-radius:8px;
+  font-size:20px;
+  font-weight:800;
+  color:#C9A84C;
+  text-align:center;
+  outline:none;
+  background:#FAFBFF;
+  min-height:44px;
+}
+.otp-row input:focus{
+  border-color:rgba(201,168,76,0.6);
+  box-shadow:0 0 0 3px rgba(201,168,76,0.18);
+  background:white;
+}

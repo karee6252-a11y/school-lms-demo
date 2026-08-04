@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="theme-color" content="#0A0F1E"/>
+<link rel="manifest" href="manifest.json?v=lms3"/>
+<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+<title>Bristol — Teacher Assignment</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css"/>
+<link rel="stylesheet" href="assets/css/polish.css"/>
+<link rel="stylesheet" href="assets/css/admin.css"/>
+</head>
+<body>
+<div class="main">
+  <header class="topbar" id="topbar"></header>
+  <div class="content">
+    <div id="assign-alert" class="login-msg" style="margin-bottom:12px;display:none;"></div>
+
+    <div class="sec-card" style="margin-bottom:16px;">
+      <div class="sec-header"><h4>Teacher Selection</h4></div>
+      <div class="filter-bar" style="margin:0 0 12px;">
+        <div class="search-box"><i class="ti ti-search"></i><input type="text" id="tea-search" placeholder="Search teachers…"/></div>
+        <select id="tea-select" class="form-control" style="max-width:320px;"><option value="">— Select teacher —</option></select>
+        <button class="btn btn-outline" type="button" id="btn-new-teacher"><i class="ti ti-user-plus"></i> New Teacher</button>
+      </div>
+      <div id="tea-details" class="form-row" style="display:none;">
+        <div class="form-group"><label>Full Name</label><input class="form-control" id="tea-name" readonly/></div>
+        <div class="form-group"><label>Email</label><input class="form-control" id="tea-email" readonly/></div>
+        <div class="form-group"><label>Phone</label><input class="form-control" id="tea-phone" readonly/></div>
+        <div class="form-group"><label>Employee Code</label><input class="form-control" id="tea-emp" readonly/></div>
+        <div class="form-group"><label>Subjects</label><input class="form-control" id="tea-subjects" readonly/></div>
+        <div class="form-group"><label>Status</label><input class="form-control" id="tea-status" readonly/></div>
+      </div>
+    </div>
+
+    <div class="sec-card" style="margin-bottom:16px;">
+      <div class="sec-header"><h4>Assign to Class</h4></div>
+      <div class="form-row">
+        <div class="form-group"><label>Class / Course</label><select id="assign-course" class="form-control"><option value="">— Select class —</option></select></div>
+        <div class="form-group"><label>Subject</label><input class="form-control" id="assign-subject" placeholder="e.g. English"/></div>
+        <div class="form-group"><label>Academic Term</label><select id="assign-term" class="form-control"><option value="">— Select term —</option></select></div>
+        <div class="form-group"><label>Role</label><select id="assign-role" class="form-control"><option value="primary">Primary Teacher</option><option value="assistant">Assistant Teacher</option><option value="substitute">Substitute</option></select></div>
+      </div>
+      <div id="conflict-box" style="display:none;padding:12px;margin-bottom:12px;border-radius:8px;background:rgba(226,75,74,0.08);border:1px solid rgba(226,75,74,0.25);font-size:13px;"></div>
+      <button class="btn btn-gold" type="button" id="btn-assign"><i class="ti ti-chalkboard"></i> Assign Teacher</button>
+    </div>
+
+    <div class="sec-card">
+      <div class="sec-header"><h4>Current Assignments</h4></div>
+      <div class="table-wrap">
+        <table class="data-table" id="assignments-table">
+          <thead><tr><th>CLASS</th><th>SUBJECT</th><th>ROLE</th><th>TERM</th><th>SCHEDULE</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
+          <tbody><tr><td colspan="7" style="padding:20px;color:#888;">Select a teacher to view assignments.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-new-teacher">
+      <div class="modal">
+        <div class="modal-header"><h3>Create Teacher</h3><button class="modal-close" type="button" onclick="BLS.closeModal('modal-new-teacher')"><i class="ti ti-x"></i></button></div>
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group"><label>Full Name *</label><input class="form-control" id="new-tea-name"/></div>
+            <div class="form-group"><label>Subjects * (comma-separated)</label><input class="form-control" id="new-tea-subjects" placeholder="English, Literature"/></div>
+          </div>
+          <div id="new-tea-class-picker"></div>
+          <div class="form-row">
+            <div class="form-group"><label>Phone</label><input class="form-control" id="new-tea-phone"/></div>
+            <div class="form-group"><label>Employee Code</label><input class="form-control" id="new-tea-emp"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Email (optional — auto)</label><input class="form-control" id="new-tea-email" type="email" placeholder="Auto-generated if empty"/></div>
+            <div class="form-group"><label>Initial Password (optional)</label><input class="form-control" id="new-tea-password" type="password" placeholder="Auto if empty"/></div>
+          </div>
+          <p id="credentials-hint" style="font-size:12px;color:#888;display:none;"></p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" type="button" onclick="BLS.closeModal('modal-new-teacher')">Cancel</button>
+          <button class="btn btn-gold" type="button" id="btn-save-teacher">Create &amp; Select</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="assets/js/nav-config.js?v=93"></script>
+<script src="assets/js/i18n.js?v=93"></script>
+<script src="assets/js/components.js?v=93"></script>
+<script src="assets/js/sidebar.js"></script>
+<script src="mock-backend.js"></script>
+<script src="assets/js/config.js?v=19"></script>
+<script src="assets/js/auth-api.js?v=93"></script>
+<script src="assets/js/api.js?v=22"></script>
+<script src="assets/js/class-levels.js?v=22"></script>
+<script src="assets/js/admin-enrollment.js?v=22"></script>
+
+<script src="assets/js/app.js?v=93"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  BLS.initPage({
+    role: 'admin',
+    page: 'teacher-assignment',
+    title: 'Teacher Assignment — توزيع المعلمين',
+    subtitle: 'Register teachers and assign them to classes',
+    notifLink: 'admin-notifications.html',
+    profileLink: 'admin-settings.html'
+  });
+  AdminTeacherAssignment.init();
+});
+</script>
+</body>
+</html>

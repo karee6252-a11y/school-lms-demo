@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>Bristol — Redirecting…</title>
+<script src="mock-backend.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/auth-api.js?v=87"></script>
+<script>
+(function () {
+  const user = BLSAuth._store.user;
+  if (!user) {
+    location.replace('02_student_parent_login.html');
+    return;
+  }
+  if (user.role === 'teacher' || user.role === 'admin') {
+    location.replace('teacher-content-library.html');
+    return;
+  }
+  location.replace('student-materials.html');
+})();
+</script>
+</head>
+<body>
+<p>Redirecting to study materials…</p>
+</body>
+</html>

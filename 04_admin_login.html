@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="theme-color" content="#0F1D45"/>
+<link rel="manifest" href="manifest.json?v=lms3"/>
+<link rel="icon" type="image/png" href="favicon.png?v=3"/>
+<title>Bristol — Admin Login</title>
+<link rel="preload" as="image" href="assets/images/login-hero.webp" type="image/webp"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css"/>
+<link rel="stylesheet" href="assets/css/polish.css"/>
+<link rel="stylesheet" href="assets/css/auth.css"/>
+<link rel="stylesheet" href="assets/css/admin.css"/>
+<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+</head>
+<body class="admin-login auth-page">
+<div class="login-wrapper">
+  <div class="login-left">
+    <div class="login-left-mesh"></div>
+    <div class="login-logo">
+      <div class="login-logo-box"><img src="assets/images/logo-mark.png" alt="Bristol"/></div>
+      <div class="login-logo-info"><h2>BRISTOL</h2><p>LANGUAGE SCHOOL</p></div>
+    </div>
+    <div class="login-center">
+      <div class="sec-badge"><i class="ti ti-shield-lock"></i> ADMINISTRATION — RESTRICTED ACCESS</div>
+      <h3 style="margin-top:18px;">Secure School Operations</h3>
+      <p>Manage system settings, permissions, reports and school-wide announcements. All access is monitored and audited.</p>
+      <ul class="login-features">
+        <li><span class="login-fi"><i class="ti ti-activity"></i></span>Audit trail & activity log</li>
+        <li><span class="login-fi"><i class="ti ti-shield-check"></i></span>Role & permission management</li>
+        <li><span class="login-fi"><i class="ti ti-report"></i></span>Exportable reports</li>
+        <li><span class="login-fi"><i class="ti ti-speakerphone"></i></span>School-wide announcements</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="login-right">
+    <div class="tag tag-info" style="background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.3);color:#8A6B12;border-radius:6px;padding:6px 15px;display:inline-flex;gap:7px;align-items:center;font-size:11px;font-weight:800;letter-spacing:1px;margin-bottom:16px;"><i class="ti ti-user-shield"></i> ADMIN / إدارة</div>
+    <div class="form-header">
+      <h3>Admin Secure Login</h3>
+      <p>Authorized personnel only — مصرح للإدارة فقط</p>
+    </div>
+    <div class="fg">
+      <label>ADMIN USERNAME — اسم المستخدم</label>
+      <div class="fg-wrap"><i class="ti ti-user-shield"></i><input id="admin-identifier" type="text" autocomplete="username" placeholder="admin@bristol.edu.eg"/></div>
+    </div>
+    <div class="fg">
+      <label>PASSWORD — كلمة المرور</label>
+      <div class="fg-wrap"><i class="ti ti-lock"></i><input id="admin-password" type="password" autocomplete="current-password" placeholder="••••••••••••"/></div>
+    </div>
+    <div class="login-form-row">
+      <label class="remember"><input type="checkbox" id="admin-remember" checked/> Keep me signed in</label>
+      <a class="forgot" href="forgot-password.html">Forgot password?</a>
+    </div>
+    <div id="admin-2fa-block" style="display:none;">
+      <label class="otp-label">TWO-FACTOR CODE — رمز التحقق (required when 2FA enabled)</label>
+      <div class="fg-wrap" style="margin-bottom:8px;"><i class="ti ti-shield-check"></i>
+        <input id="admin-otp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit authenticator code"/></div>
+      <div class="fg-wrap"><i class="ti ti-key"></i>
+        <input id="admin-backup" type="text" placeholder="Or one-time backup code (optional)"/></div>
+    </div>
+    <div class="login-msg" id="admin-msg"></div>
+    <button class="login-btn admin" id="admin-login-btn" type="button"><i class="ti ti-lock-open"></i> SECURE LOGIN</button>
+    <div class="login-hint" style="background:rgba(226,75,74,0.06);border-color:rgba(226,75,74,0.22);color:#8B2A2A;">
+      <i class="ti ti-alert-triangle"></i>
+      <div>Unauthorized access is strictly prohibited and monitored. All login attempts are logged and reported. — الدخول غير المصرح به محظور ومراقب وتُسجَّل جميع المحاولات.</div>
+    </div>
+    <div class="login-back"><a href="01_main_portal.html">← Back to Main Portal</a></div>
+  </div>
+</div>
+<script>
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+</script>
+<script src="mock-backend.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/auth-api.js?v=87"></script>
+<script src="assets/js/login.js?v=bristol-v121"></script>
+<script>
+  BLSLogin.bind({ role:'admin', btn:'admin-login-btn', identifier:'admin-identifier', password:'admin-password', msg:'admin-msg', otpRow:'admin-2fa-block', otpBackup:'admin-backup', remember:'admin-remember' });
+</script>
+<script src="assets/js/i18n.js?v=bristol-v104"></script>
+<script src="assets/js/app.js?v=bristol-v104"></script>
+</body>
+</html>

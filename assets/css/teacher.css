@@ -1,0 +1,13 @@
+:root{
+  --theme-primary:#1B2E6B;
+  --theme-sidebar:#0F1D45;
+  --theme-accent:#C9A84C;
+  --theme-avatar:#1B2E6B;
+}
+.role-badge{background:rgba(201,168,76,0.2);color:#C9A84C;}
+.portal-card.teacher::before{background:#1B2E6B;}
+.portal-card.teacher .portal-icon{background:#E8ECF8;color:#1B2E6B;}
+.portal-card.teacher .portal-btn{background:#1B2E6B;color:white;}
+.sec-header .link{color:#1B2E6B;}
+.filter-chip.active,.filter-chip:hover{background:#1B2E6B;border-color:#1B2E6B;}
+.add-btn{background:#1B2E6B;color:white;border:none;padding:9px 18px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px;min-height:44px;}

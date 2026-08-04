@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="theme-color" content="#0F1D45"/>
+<link rel="manifest" href="manifest.json?v=lms3"/>
+<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+<title>Bristol — Content Library</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css"/>
+<link rel="stylesheet" href="assets/css/polish.css"/>
+<link rel="stylesheet" href="assets/css/teacher.css"/>
+<style>
+  .cl-form{display:flex;flex-direction:column;gap:10px;padding:4px 2px;}
+  .cl-input{width:100%;padding:11px 13px;border:1px solid #DDE1EE;border-radius:9px;font-size:14px;outline:none;font-family:inherit;}
+  .cl-input:focus{border-color:#1B2E6B;box-shadow:0 0 0 3px rgba(27,46,107,.1);}
+  .cl-msg{display:none;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:10px 13px;border-radius:9px;margin-bottom:14px;}
+  .cl-msg.ok{display:flex;background:#E8F5EE;color:#2E7D52;}
+  .cl-msg.err{display:flex;background:#FDECEC;color:#B3261E;}
+  .cl-empty{padding:18px;color:#888;font-size:13px;text-align:center;}
+  .upload-zone.drag{border-color:#1B2E6B;background:#F0F3FF;}
+  .img-preview-wrap{display:none;margin-top:12px;text-align:center;}
+  .img-preview-wrap.show{display:block;}
+  .img-preview-wrap img{max-width:100%;max-height:220px;border-radius:12px;border:1px solid #DDE1EE;object-fit:contain;background:#F8F9FC;}
+  .img-preview-wrap p{font-size:12px;color:#666;margin-top:8px;}
+</style>
+</head><body>
+<div class="main">
+  <header class="topbar" id="topbar"></header>
+  <div class="content">
+
+    <div class="cl-msg" id="cl-msg"></div>
+
+    <div class="sec-card"><div class="sec-header"><h4>Add YouTube Video / Link</h4></div>
+      <div class="cl-form">
+        <input class="cl-input" id="yt-title" placeholder="Title — e.g. Unit 7 — Present Perfect"/>
+        <input class="cl-input" id="yt-link" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..."/>
+        <input class="cl-input" id="yt-subject" placeholder="Subject (optional)"/>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="yt-school-lib"/> School library — مكتبة المدرسة (all students)
+        </label>
+        <button class="btn btn-primary btn-sm" id="yt-btn"><i class="ti ti-send"></i> Publish &amp; Notify Students</button>
+      </div>
+    </div>
+
+    <div class="sec-card"><div class="sec-header"><h4>Upload File (PDF / Word / PPT / Excel)</h4></div>
+      <div class="cl-form">
+        <input class="cl-input" id="up-title" placeholder="Title (optional — defaults to file name)"/>
+        <input class="cl-input" id="up-subject" placeholder="Subject (optional)"/>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="up-school-lib"/> School library — مكتبة المدرسة (all students)
+        </label>
+      </div>
+      <div class="upload-zone" id="upload-zone"><i class="ti ti-cloud-upload"></i><h5 id="uz-title">Drop a file here or click to upload</h5><p>PDF, Word, PowerPoint, Excel, text — max 30MB</p><input type="file" id="file-input" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none;"/><button class="btn btn-primary btn-sm mt-md" id="browse-btn">Browse Files</button></div>
+    </div>
+
+    <div class="sec-card"><div class="sec-header"><h4>Upload Image — رفع صورة</h4></div>
+      <div class="cl-form">
+        <input class="cl-input" id="img-title" placeholder="Title (optional — defaults to file name)"/>
+        <input class="cl-input" id="img-subject" placeholder="Subject (optional)"/>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="img-school-lib"/> School library — مكتبة المدرسة (all students)
+        </label>
+      </div>
+      <div class="upload-zone" id="image-zone"><i class="ti ti-photo"></i><h5 id="img-uz-title">Drop an image here or click to upload</h5><p>PNG, JPG, WEBP from your device — max 30MB</p>
+        <div class="img-preview-wrap" id="img-preview-wrap"><img id="img-preview" alt="Preview"/><p id="img-preview-name"></p></div>
+        <input type="file" id="image-input" accept="image/png,image/jpeg,image/webp,image/*,.png,.jpg,.jpeg,.webp" style="display:none;"/>
+        <button class="btn btn-primary btn-sm mt-md" id="image-browse-btn"><i class="ti ti-upload"></i> Choose Image</button>
+        <button class="btn btn-outline btn-sm mt-md" id="image-upload-btn" style="display:none;margin-inline-start:8px;"><i class="ti ti-send"></i> Publish Image</button>
+      </div>
+    </div>
+
+    <div class="sec-card"><div class="sec-header"><h4>Library</h4><div class="search-box" style="max-width:200px;"><i class="ti ti-search"></i><input id="cl-search" placeholder="Search..."/></div></div>
+      <div id="cl-list"><div class="cl-empty">Loading…</div></div>
+    </div>
+  </div>
+</div>
+<script src="assets/js/nav-config.js"></script>
+<script src="assets/js/i18n.js?v=87"></script>
+<script src="assets/js/components.js?v=87"></script>
+<script src="assets/js/sidebar.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script src="mock-backend.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/auth-api.js?v=87"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/player.js?v=18"></script>
+
+<script src="assets/js/app.js?v=87"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  BLS.initPage({
+    role: 'teacher',
+    page: 'content-library',
+    title: 'Content Library — مكتبة المحتوى',
+    subtitle: 'Upload and manage materials',
+    notifLink: 'teacher-notifications.html',
+    profileLink: 'teacher-profile.html',
+    actions: `<div class="tb-icon" onclick="location.href='teacher-announcements.html'"><i class="ti ti-bell"></i></div>`
+  });
+
+  const $ = (id) => document.getElementById(id);
+  const msg = $('cl-msg');
+  const flash = (t, type='ok') => { msg.className = 'cl-msg ' + type; msg.innerHTML = `<i class="ti ti-${type==='ok'?'check':'alert-circle'}"></i> ${t}`; if(type==='ok') setTimeout(()=>{msg.className='cl-msg';}, 5000); };
+  const esc = (s) => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ICON = { pdf:['ti-file-type-pdf','#993C1D','#FFE8E8'], doc:['ti-file-type-doc','#1B4E8B','#E6F0FF'], image:['ti-photo','#7A5C00','#FFF6DB'], video:['ti-brand-youtube','#E24B4A','#FFE8E8'], link:['ti-link','#555','#EEE'], file:['ti-file','#555','#EEE'], lesson:['ti-book','#1B2E6B','#E8F0FF'] };
+
+  async function loadLibrary(){
+    try {
+      const { lessons } = await API.lessons.list();
+      window._clLessons = lessons;
+      const box = $('cl-list');
+      if (!lessons.length){ box.innerHTML = '<div class="cl-empty">No materials yet. Add a video or upload a file above.</div>'; return; }
+      box.innerHTML = lessons.map(l => {
+        const [ic, color, bg] = ICON[l.type] || ICON.lesson;
+        const when = new Date(l.createdAt).toLocaleDateString();
+        const isFile = ['pdf','doc','file','image'].includes(l.type);
+        const isImage = l.type === 'image' || (window.BLSPlayer && BLSPlayer.isImageLesson(l));
+        const openBtn = !l.url && !l.embedUrl ? '' : isImage
+          ? `<button class="action-btn cl-open-media" type="button" data-id="${esc(l.id)}" title="View image"><i class="ti ti-photo"></i></button>`
+          : isFile
+          ? `<button class="action-btn cl-open-file" type="button" data-url="${esc(l.url)}" title="Open"><i class="ti ti-external-link"></i></button>`
+          : `<a class="action-btn" href="${esc(l.url || l.embedUrl)}" target="_blank" rel="noopener" title="Open"><i class="ti ti-external-link"></i></a>`;
+        return `<div class="list-item cl-item" data-id="${esc(l.id)}">
+          <div class="li-icon" style="background:${bg};color:${color};"><i class="ti ${ic}"></i></div>
+          <div class="li-info"><h5>${esc(l.title)}${l.isSchoolLibrary ? ' <span class="tag tag-done">School library</span>' : ''}</h5><p>${esc((l.subject||'General'))} • ${esc((l.type||'lesson').toUpperCase())} • ${esc(when)}</p></div>
+          ${openBtn}
+          <button class="action-btn cl-del" data-id="${esc(l.id)}" data-title="${esc(l.title)}" title="Delete"><i class="ti ti-trash"></i></button>
+        </div>`;
+      }).join('');
+      box.querySelectorAll('.cl-del').forEach(btn => btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id'); const title = btn.getAttribute('data-title');
+        BLS.confirmAction(`Delete "${title}"?`, async () => {
+          try { await API.lessons.remove(id); flash('Deleted.', 'ok'); loadLibrary(); }
+          catch (err) { flash(err.message || 'Delete failed.', 'err'); }
+        });
+      }));
+      box.querySelectorAll('.cl-open-file').forEach(button => button.addEventListener('click', async () => {
+        try { await BLSAuth.openFile(button.getAttribute('data-url')); }
+        catch (err) { flash(err.message || 'Could not open file.', 'err'); }
+      }));
+      box.querySelectorAll('.cl-open-media').forEach(button => button.addEventListener('click', () => {
+        const id = button.getAttribute('data-id');
+        const lesson = (window._clLessons || []).find((x) => x.id === id);
+        if (lesson && window.BLSPlayer) BLSPlayer.openModal(lesson);
+        else flash('Could not open image.', 'err');
+      }));
+    } catch (err) {
+      $('cl-list').innerHTML = `<div class="cl-empty">Could not load library: ${esc(err.message)}</div>`;
+    }
+  }
+
+  // Publish YouTube / link
+  $('yt-btn').addEventListener('click', async () => {
+    const title = $('yt-title').value.trim();
+    const link = $('yt-link').value.trim();
+    if (!title){ flash('Please enter a title.', 'err'); return; }
+    const btn = $('yt-btn'); btn.disabled = true;
+    try {
+      const res = await API.lessons.create({
+        title, link, subject: $('yt-subject').value.trim(),
+        isSchoolLibrary: !!$('yt-school-lib')?.checked,
+      });
+      flash(`Published. Students notified: ${res.notifiedCount}, push sent: ${res.push?res.push.sent:0}.`, 'ok');
+      $('yt-title').value=''; $('yt-link').value=''; $('yt-subject').value='';
+      if ($('yt-school-lib')) $('yt-school-lib').checked = false;
+      loadLibrary();
+    } catch (err) { flash(err.message || 'Failed to publish.', 'err'); }
+    finally { btn.disabled = false; }
+  });
+
+  // File upload (button + drag/drop)
+  const zone = $('upload-zone'); const fileInput = $('file-input');
+  $('browse-btn').addEventListener('click', () => fileInput.click());
+  async function doUpload(file, { titleId = 'up-title', subjectId = 'up-subject', schoolLibId = 'up-school-lib', statusEl = $('uz-title') } = {}){
+    if (!file) return;
+    const prev = statusEl.textContent; statusEl.textContent = 'Uploading ' + file.name + ' …';
+    try {
+      const fields = { title: $(titleId).value.trim(), subject: $(subjectId).value.trim() };
+      if ($(schoolLibId)?.checked) fields.isSchoolLibrary = 'true';
+      const res = await API.lessons.upload(file, fields);
+      flash(`Uploaded "${file.name}". Students notified: ${res.notifiedCount}, push sent: ${res.push?res.push.sent:0}.`, 'ok');
+      $(titleId).value='';
+      if ($(schoolLibId)) $(schoolLibId).checked = false;
+      if (titleId === 'up-title') fileInput.value='';
+      loadLibrary();
+      return true;
+    } catch (err) { flash(err.message || 'Upload failed.', 'err'); return false; }
+    finally { statusEl.textContent = prev; }
+  }
+  fileInput.addEventListener('change', () => doUpload(fileInput.files[0]));
+  ['dragover','dragenter'].forEach(e => zone.addEventListener(e, ev => { ev.preventDefault(); zone.classList.add('drag'); }));
+  ['dragleave','drop'].forEach(e => zone.addEventListener(e, ev => { ev.preventDefault(); zone.classList.remove('drag'); }));
+  zone.addEventListener('drop', ev => { const f = ev.dataTransfer.files && ev.dataTransfer.files[0]; if (f) doUpload(f); });
+
+  // Image upload (gallery / camera on mobile)
+  const imageZone = $('image-zone');
+  const imageInput = $('image-input');
+  const imgPreviewWrap = $('img-preview-wrap');
+  const imgPreview = $('img-preview');
+  const imgPreviewName = $('img-preview-name');
+  const imgUploadBtn = $('image-upload-btn');
+  let pendingImage = null;
+  let previewUrl = null;
+
+  function clearImagePreview() {
+    pendingImage = null;
+    if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
+    imgPreview.removeAttribute('src');
+    imgPreviewWrap.classList.remove('show');
+    imgPreviewName.textContent = '';
+    imgUploadBtn.style.display = 'none';
+    imageInput.value = '';
+  }
+
+  function isImageFile(file) {
+    return file && (/^image\//i.test(file.type) || /\.(png|jpe?g|webp)$/i.test(file.name || ''));
+  }
+
+  function pickImage(file) {
+    if (!isImageFile(file)) { flash('Please choose a PNG, JPG, or WEBP image.', 'err'); return; }
+    if (file.size > 30 * 1024 * 1024) { flash('Image too large (max 30 MB).', 'err'); return; }
+    pendingImage = file;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(file);
+    imgPreview.src = previewUrl;
+    imgPreviewName.textContent = file.name;
+    imgPreviewWrap.classList.add('show');
+    imgUploadBtn.style.display = 'inline-flex';
+    $('img-uz-title').textContent = 'Image ready — publish or choose another';
+  }
+
+  $('image-browse-btn').addEventListener('click', () => imageInput.click());
+  imageInput.addEventListener('change', () => { if (imageInput.files[0]) pickImage(imageInput.files[0]); });
+  ['dragover','dragenter'].forEach(e => imageZone.addEventListener(e, ev => { ev.preventDefault(); imageZone.classList.add('drag'); }));
+  ['dragleave','drop'].forEach(e => imageZone.addEventListener(e, ev => { ev.preventDefault(); imageZone.classList.remove('drag'); }));
+  imageZone.addEventListener('drop', ev => {
+    const f = ev.dataTransfer.files && ev.dataTransfer.files[0];
+    if (f) pickImage(f);
+  });
+  imgUploadBtn.addEventListener('click', async () => {
+    if (!pendingImage) return;
+    imgUploadBtn.disabled = true;
+    const ok = await doUpload(pendingImage, {
+      titleId: 'img-title', subjectId: 'img-subject', schoolLibId: 'img-school-lib', statusEl: $('img-uz-title'),
+    });
+    imgUploadBtn.disabled = false;
+    if (ok) {
+      clearImagePreview();
+      $('img-uz-title').textContent = 'Drop an image here or click to upload';
+    }
+  });
+
+  loadLibrary();
+});
+</script>
+</body>
+</html>

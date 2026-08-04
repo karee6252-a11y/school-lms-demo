@@ -1,0 +1,12 @@
+:root{
+  --theme-primary:#1B2E6B;
+  --theme-sidebar:#0F1D45;
+  --theme-accent:#C9A84C;
+  --theme-avatar:#1B2E6B;
+}
+.grade-badge{background:rgba(201,168,76,0.2);color:#C9A84C;}
+.portal-card.student::before{background:#1B2E6B;}
+.portal-card.student .portal-icon{background:#EBF0FF;color:#1B2E6B;}
+.portal-card.student .portal-btn{background:#1B2E6B;color:white;}
+.sec-header .link{color:#1B2E6B;}
+.filter-chip.active,.filter-chip:hover{background:#1B2E6B;border-color:#1B2E6B;}

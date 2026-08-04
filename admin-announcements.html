@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="theme-color" content="#0A0F1E"/>
+<link rel="manifest" href="manifest.json?v=lms3"/>
+<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+<title>Bristol — Announcements</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css"/>
+<link rel="stylesheet" href="assets/css/polish.css"/>
+<link rel="stylesheet" href="assets/css/admin.css"/>
+<style>
+  .an-msg{display:none;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:10px 13px;border-radius:9px;margin-bottom:14px;}
+  .an-msg.ok{display:flex;background:#E8F5EE;color:#2E7D52;}
+  .an-msg.err{display:flex;background:#FDECEC;color:#B3261E;}
+  .an-empty{padding:22px 14px;color:#888;font-size:13px;text-align:center;}
+</style>
+</head><body>
+<div class="main">
+  <header class="topbar" id="topbar"></header>
+  <div class="content">
+
+    <div class="an-msg" id="an-msg"></div>
+    <div class="filter-bar"><button class="btn btn-gold" onclick="BLS.openModal('admin-ann')"><i class="ti ti-plus"></i> New Announcement</button></div>
+    <div class="sec-card">
+      <div id="an-list"><div class="an-empty">Loading…</div></div>
+    </div>
+    <div class="modal-overlay" id="admin-ann"><div class="modal"><div class="modal-header"><h3>School Announcement</h3><button class="modal-close" onclick="BLS.closeModal('admin-ann')"><i class="ti ti-x"></i></button></div><div class="modal-body">
+      <div class="form-group"><label>Title</label><input class="form-control" id="an-title" placeholder="e.g. Mid-Term Exam Reminder"/></div>
+      <div class="form-group"><label>Message</label><textarea class="form-control" id="an-body" rows="4" placeholder="Write the announcement details…"></textarea></div>
+      <div class="form-group">
+        <label>Attachment (optional) — مرفق اختياري</label>
+        <input class="form-control" type="file" id="an-file"
+          accept=".pptx,.ppt,.xlsx,.xls,.png,.jpg,.jpeg,.webp,image/*,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>
+        <div style="font-size:11px;color:#888;margin-top:6px;">PowerPoint, Excel, or image — max 30 MB</div>
+      </div>
+    </div><div class="modal-footer"><button class="btn btn-outline" onclick="BLS.closeModal('admin-ann')">Cancel</button><button class="btn btn-gold" id="an-publish">Publish</button></div></div></div>
+  </div>
+</div>
+<script src="assets/js/nav-config.js?v=93"></script>
+<script src="assets/js/i18n.js?v=93"></script>
+<script src="assets/js/components.js?v=93"></script>
+<script src="assets/js/sidebar.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script src="mock-backend.js"></script>
+<script src="assets/js/config.js?v=18"></script>
+<script src="assets/js/auth-api.js?v=93"></script>
+<script src="assets/js/api.js?v=18"></script>
+<script src="assets/js/bls-live.js?v=93"></script>
+
+<script src="assets/js/app.js?v=93"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  BLS.initPage({
+    role: 'admin',
+    page: 'announcements',
+    title: 'Announcements — الإعلانات',
+    subtitle: 'School-wide notifications',
+    notifLink: 'admin-notifications.html',
+    profileLink: 'admin-settings.html'
+  });
+
+  const $ = (id) => document.getElementById(id);
+  const msg = $('an-msg');
+  const flash = (t, type='ok') => { msg.className = 'an-msg ' + type; msg.innerHTML = `<i class="ti ti-${type==='ok'?'check':'alert-circle'}"></i> ${t}`; if(type==='ok') setTimeout(()=>{msg.className='an-msg';}, 5000); };
+  const esc = (s) => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  async function apiJson(path, options) {
+    if (!window.BLSAuth || !BLSAuth.apiFetch) {
+      throw new Error('Auth client not loaded — hard refresh the page (Ctrl+Shift+R).');
+    }
+    const res = await BLSAuth.apiFetch(path, options);
+    let data = null;
+    try { data = await res.json(); } catch (_) {}
+    if (!res.ok) throw new Error((data && data.error) || `Request failed (${res.status})`);
+    return data;
+  }
+  const annList = () => apiJson('/notifications/announcements?limit=100');
+  async function annCreate({ title, body, file }) {
+    if (file && window.BLSAuth?.apiUpload) {
+      const fd = new FormData();
+      fd.append('title', title);
+      fd.append('body', body || '');
+      fd.append('file', file);
+      const res = await BLSAuth.apiUpload('/notifications/announcements', fd);
+      let data = null;
+      try { data = await res.json(); } catch (_) {}
+      if (!res.ok) throw new Error((data && data.error) || `Request failed (${res.status})`);
+      return data;
+    }
+    return apiJson('/notifications/announcements', { method: 'POST', body: JSON.stringify({ title, body }) });
+  }
+
+  function fileBtn(a) {
+    if (!a.attachmentUrl) return '';
+    const name = a.attachmentName || 'Attachment';
+    return `<button type="button" class="btn btn-outline btn-sm an-file-btn" data-url="${esc(a.attachmentUrl)}" data-name="${esc(name)}"><i class="ti ti-paperclip"></i> ${esc(name)}</button>`;
+  }
+
+  async function load(){
+    try {
+      const { announcements } = await annList();
+      const box = $('an-list');
+      if (!announcements.length){ box.innerHTML = '<div class="an-empty">No announcements yet. Click “New Announcement” to publish one.</div>'; return; }
+      box.innerHTML = announcements.map(a => {
+        const when = new Date(a.createdAt).toLocaleDateString([], {month:'short', day:'numeric'});
+        const reach = a.recipientCount != null ? `${a.recipientCount} student${a.recipientCount === 1 ? '' : 's'}` : 'All students';
+        return `<div class="list-item"><div class="li-info"><h5>${esc(a.title)}</h5><p>Published ${esc(when)} • ${esc(reach)}${a.body ? ' — ' + esc(a.body) : ''}</p>${fileBtn(a)}</div><span class="tag tag-done">Published</span></div>`;
+      }).join('');
+      box.querySelectorAll('.an-file-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          try {
+            await BLSAuth.openFile(btn.getAttribute('data-url'), btn.getAttribute('data-name'));
+          } catch (err) {
+            flash(err.message || 'Could not open file', 'err');
+          }
+        });
+      });
+    } catch (err) {
+      $('an-list').innerHTML = `<div class="an-empty">Could not load announcements: ${esc(err.message)}</div>`;
+    }
+  }
+
+  $('an-publish').addEventListener('click', async () => {
+    const title = $('an-title').value.trim();
+    const body = $('an-body').value.trim();
+    const file = $('an-file').files?.[0] || null;
+    if (!title){ flash('Please enter a title.', 'err'); return; }
+    const btn = $('an-publish'); btn.disabled = true;
+    try {
+      const res = await annCreate({ title, body, file });
+      BLS.closeModal('admin-ann');
+      $('an-title').value = ''; $('an-body').value = ''; $('an-file').value = '';
+      flash(`Announcement published. Students notified: ${res.notifiedCount}, push sent: ${res.push ? res.push.sent : 0}.`, 'ok');
+      load();
+    } catch (err) {
+      flash(err.message || 'Failed to publish announcement.', 'err');
+    } finally { btn.disabled = false; }
+  });
+
+  load();
+});
+</script>
+</body>
+</html>

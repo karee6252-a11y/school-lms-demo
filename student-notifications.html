@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="theme-color" content="#0F1D45"/>
+<link rel="manifest" href="manifest.json?v=lms3"/>
+<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+<title>Bristol — Notifications</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css"/>
+<link rel="stylesheet" href="assets/css/polish.css"/>
+<link rel="stylesheet" href="assets/css/student.css"/>
+<style>
+  .nt-empty{padding:26px 14px;color:#888;font-size:13px;text-align:center;}
+  .list-item.unread{background:#F5F8FF;}
+  .list-item.unread h5::after{content:'NEW';margin-inline-start:8px;font-size:9px;font-weight:800;color:#E24B4A;background:#FFE8E8;padding:1px 6px;border-radius:6px;vertical-align:middle;}
+  .nt-actions{display:flex;justify-content:flex-end;margin-bottom:10px;}
+</style>
+</head><body>
+<div class="main">
+  <header class="topbar" id="topbar"></header>
+  <div class="content">
+
+    <div class="filter-bar" id="nt-filters">
+      <button class="filter-chip active" data-filter="all">All</button>
+      <button class="filter-chip" data-filter="announcement">Announcements</button>
+      <button class="filter-chip" data-filter="lesson">Lessons</button>
+    </div>
+    <div class="nt-actions"><button class="btn btn-outline btn-sm" id="nt-read-all"><i class="ti ti-checks"></i> Mark all read</button></div>
+    <div class="sec-card" id="nt-card">
+      <div id="nt-list"><div class="nt-empty">Loading…</div></div>
+    </div>
+  </div>
+</div>
+<script src="assets/js/nav-config.js?v=20"></script>
+<script src="assets/js/i18n.js?v=87"></script>
+<script src="assets/js/components.js?v=87"></script>
+<script src="assets/js/sidebar.js?v=15"></script>
+<script src="assets/js/dashboard.js?v=15"></script>
+<script src="mock-backend.js"></script>
+<script src="assets/js/config.js?v=15"></script>
+<script src="assets/js/auth-api.js?v=87"></script>
+<script src="assets/js/api.js?v=15"></script>
+
+<script src="assets/js/app.js?v=87"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  BLS.initPage({
+    role: 'student',
+    page: 'notifications',
+    title: 'Notifications — الإشعارات',
+    subtitle: 'School announcements and alerts',
+    notifLink: 'student-notifications.html',
+    profileLink: 'student-profile.html'
+  });
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  async function apiJson(path, options) {
+    const res = await BLSAuth.apiFetch(path, options);
+    let data = null;
+    try { data = await res.json(); } catch (_) {}
+    if (!res.ok) throw new Error((data && data.error) || `Request failed (${res.status})`);
+    return data;
+  }
+
+  const TYPE = {
+    announcement: ['ti-speakerphone','#BA7517','#FFF3E0'],
+    lesson:       ['ti-file','#1B2E6B','#E8F0FF'],
+    general:      ['ti-bell','#2E7D52','#E8F5EE'],
+  };
+  function when(iso){
+    const d = new Date(iso); const now = new Date();
+    if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    return d.toLocaleDateString([], {month:'short', day:'numeric'});
+  }
+
+  let all = [];
+  let filter = 'all';
+
+  function render(){
+    const box = $('nt-list');
+    const items = filter === 'all' ? all : all.filter(n => (n.type||'general') === filter);
+    if (!items.length){ box.innerHTML = '<div class="nt-empty">No notifications yet.</div>'; return; }
+    box.innerHTML = items.map(n => {
+      const [ic, color, bg] = TYPE[n.type] || TYPE.general;
+      const actor = n.actorAvatar
+        ? `<img class="bls-avatar" data-bls-avatar="${esc(n.actorAvatar)}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0;"/>`
+        : `<div class="li-icon" style="background:${bg};color:${color};"><i class="ti ${ic}"></i></div>`;
+      const file = n.attachmentUrl
+        ? `<button type="button" class="btn btn-outline btn-sm nt-file" data-url="${esc(n.attachmentUrl)}" data-name="${esc(n.attachmentName || 'Attachment')}"><i class="ti ti-paperclip"></i> ${esc(n.attachmentName || 'Attachment')}</button>`
+        : '';
+      return `<div class="list-item${n.read ? '' : ' unread'}">
+        ${actor}
+        <div class="li-info"><h5>${esc(n.title)}</h5><p>${esc(n.body || '')}${n.actorName ? ` · ${esc(n.actorName)}` : ''}</p>${file}</div>
+        <span style="font-size:10px;color:#AAA;white-space:nowrap;">${esc(when(n.createdAt))}</span>
+      </div>`;
+    }).join('');
+    if (window.BLS?.hydrateAvatars) BLS.hydrateAvatars(box);
+    box.querySelectorAll('.nt-file').forEach((btn) => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        try { await BLSAuth.openFile(btn.getAttribute('data-url'), btn.getAttribute('data-name')); }
+        catch (err) { if (window.BLS?.toast) BLS.toast(err.message || 'Could not open file', 'error'); }
+      });
+    });
+  }
+
+  async function load(){
+    try {
+      const { notifications } = await apiJson('/notifications?limit=100');
+      all = notifications || [];
+      render();
+    } catch (err) {
+      $('nt-list').innerHTML = `<div class="nt-empty">Could not load notifications: ${esc(err.message)}</div>`;
+    }
+  }
+
+  $('nt-filters').addEventListener('click', (e) => {
+    const chip = e.target.closest('.filter-chip'); if (!chip) return;
+    filter = chip.getAttribute('data-filter');
+    $('nt-filters').querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c === chip));
+    render();
+  });
+
+  $('nt-read-all').addEventListener('click', async () => {
+    try {
+      await apiJson('/notifications/read', { method: 'POST', body: '{}' });
+      all = all.map(n => ({ ...n, read: true }));
+      render();
+      if (window.BLS && BLS.toast) BLS.toast('All notifications marked read');
+    } catch (_) {}
+  });
+
+  load();
+  window.addEventListener('bls:live-refresh', load);
+});
+</script>
+</body>
+</html>

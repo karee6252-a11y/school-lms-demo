@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="theme-color" content="#0A0F1E"/>
+<link rel="manifest" href="manifest.json?v=lms3"/>
+<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+<title>Bristol — Notifications</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css"/>
+<link rel="stylesheet" href="assets/css/polish.css"/>
+<link rel="stylesheet" href="assets/css/admin.css"/>
+<style>
+  .nt-empty{padding:26px 14px;color:#888;font-size:13px;text-align:center;}
+  .list-item.unread{background:#F5F8FF;}
+  .list-item.unread h5::after{content:'NEW';margin-inline-start:8px;font-size:9px;font-weight:800;color:#E24B4A;background:#FFE8E8;padding:1px 6px;border-radius:6px;vertical-align:middle;}
+  .nt-actions{display:flex;justify-content:flex-end;margin-bottom:10px;gap:8px;flex-wrap:wrap;}
+</style>
+</head><body>
+<div class="main">
+  <header class="topbar" id="topbar"></header>
+  <div class="content">
+    <div class="filter-bar" id="nt-filters">
+      <button class="filter-chip active" data-filter="all">All</button>
+      <button class="filter-chip" data-filter="password_reset">Password resets</button>
+      <button class="filter-chip" data-filter="announcement">Announcements</button>
+      <button class="filter-chip" data-filter="message">Messages</button>
+    </div>
+    <div class="nt-actions">
+      <a class="btn btn-gold btn-sm" href="admin-password-requests.html"><i class="ti ti-key"></i> Password Requests</a>
+      <button class="btn btn-outline btn-sm" id="nt-read-all"><i class="ti ti-checks"></i> Mark all read</button>
+    </div>
+    <div class="sec-card" id="nt-card">
+      <div id="nt-list"><div class="nt-empty">Loading…</div></div>
+    </div>
+  </div>
+</div>
+<script src="assets/js/nav-config.js?v=93"></script>
+<script src="assets/js/i18n.js?v=93"></script>
+<script src="assets/js/components.js?v=93"></script>
+<script src="assets/js/sidebar.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script src="mock-backend.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/auth-api.js?v=93"></script>
+<script src="assets/js/api.js?v=93"></script>
+<script src="assets/js/app.js?v=93"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  BLS.initPage({
+    role: 'admin',
+    page: 'notifications',
+    title: 'Notifications — الإشعارات',
+    subtitle: 'Password resets, messages, and school alerts',
+    notifLink: 'admin-notifications.html',
+    profileLink: 'admin-settings.html'
+  });
+
+  let all = [];
+  let filter = 'all';
+  const list = document.getElementById('nt-list');
+
+  function render() {
+    const rows = filter === 'all' ? all : all.filter((n) => n.type === filter);
+    if (!rows.length) {
+      list.innerHTML = '<div class="nt-empty">No notifications.</div>';
+      return;
+    }
+    list.innerHTML = rows.map((n) => {
+      const unread = n.read ? '' : ' unread';
+      const url = n.url || (n.type === 'password_reset' ? 'admin-password-requests.html' : '#');
+      return `<div class="list-item${unread}" data-id="${n.id}" data-url="${url.replace(/"/g, '&quot;')}" style="cursor:pointer;">
+        <div class="li-icon" style="background:#E8F0FF;color:#1B2E6B;"><i class="ti ti-bell"></i></div>
+        <div class="li-info"><h5>${(n.title || 'Notification').replace(/</g, '&lt;')}</h5>
+        <p>${(n.body || '').replace(/</g, '&lt;')}</p></div>
+      </div>`;
+    }).join('');
+    list.querySelectorAll('.list-item').forEach((el) => {
+      el.addEventListener('click', async () => {
+        const id = el.getAttribute('data-id');
+        const dest = el.getAttribute('data-url') || '#';
+        try { await API.request(`/notifications/${id}/read`, { method: 'PATCH' }); } catch (_) {}
+        if (dest && dest !== '#') location.href = dest;
+        else load();
+      });
+    });
+  }
+
+  async function load() {
+    try {
+      const data = await API.request('/notifications?limit=50');
+      all = data.notifications || [];
+      render();
+      if (window.BLS) BLS._loadNavCounts('admin');
+    } catch (e) {
+      list.innerHTML = `<div class="nt-empty">${(e.message || 'Failed to load').replace(/</g, '&lt;')}</div>`;
+    }
+  }
+
+  document.getElementById('nt-filters')?.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-filter]');
+    if (!chip) return;
+    document.querySelectorAll('#nt-filters .filter-chip').forEach((c) => c.classList.toggle('active', c === chip));
+    filter = chip.getAttribute('data-filter');
+    render();
+  });
+
+  document.getElementById('nt-read-all')?.addEventListener('click', async () => {
+    try {
+      await API.request('/notifications/read-all', { method: 'PATCH' });
+      BLS.toast('All marked as read');
+      load();
+    } catch (e) {
+      BLS.toast(e.message || 'Failed', 'error');
+    }
+  });
+
+  load();
+});
+</script>
+</body>
+</html>

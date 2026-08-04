@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="theme-color" content="#0A0F1E"/>
+<link rel="manifest" href="manifest.json?v=lms3"/>
+<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+<title>Bristol — Accounts Management</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css"/>
+<link rel="stylesheet" href="assets/css/polish.css"/>
+<link rel="stylesheet" href="assets/css/admin.css"/>
+<style>
+  .acc-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+  .acc-tab{border:1px solid #E2E6EF;background:#fff;color:#1B2E6B;font-weight:700;font-size:13px;padding:10px 16px;border-radius:10px;cursor:pointer;}
+  .acc-tab.active{background:#0F1D45;color:#fff;border-color:#0F1D45;}
+  .acc-panel{display:none;}
+  .acc-panel.active{display:block;}
+  .acc-del{background:#FFE8E8 !important;color:#B3261E !important;border:1px solid #F5C2C2;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;}
+  .acc-del:hover{background:#FFD0D0 !important;}
+  .acc-hint{font-size:12px;color:#888;padding:0 4px 12px;margin:0;}
+</style>
+</head>
+<body>
+<div class="main">
+  <header class="topbar" id="topbar"></header>
+  <div class="content">
+    <div class="filter-bar">
+      <div class="search-box" style="flex:1;min-width:220px;">
+        <i class="ti ti-search"></i>
+        <input id="acc-search" type="search" data-i18n-placeholder="acc.search" placeholder="Search by name or email…"/>
+      </div>
+      <button class="btn btn-gold" id="acc-add-admin-btn" style="display:none;" onclick="BLS.openModal('add-admin')">
+        <i class="ti ti-plus"></i> <span data-en="Add Admin" data-ar="إضافة أدمن">Add Admin</span>
+      </button>
+    </div>
+
+    <div class="acc-tabs" role="tablist">
+      <button type="button" class="acc-tab active" data-acc-tab="students"><i class="ti ti-school"></i> <span data-en="Students" data-ar="طلاب">Students</span></button>
+      <button type="button" class="acc-tab" data-acc-tab="parents"><i class="ti ti-users-group"></i> <span data-en="Parents" data-ar="أولياء أمور">Parents</span></button>
+      <button type="button" class="acc-tab" data-acc-tab="admins"><i class="ti ti-shield-lock"></i> <span data-en="Admins" data-ar="أدمن">Admins</span></button>
+    </div>
+
+    <p class="acc-hint" id="acc-hint" data-en="Choose a section, search by name, then delete an account permanently." data-ar="اختر القسم ثم ابحث بالاسم. زر الحذف يمسح الحساب والإيميل نهائيًا.">Choose a section, search by name, then delete an account permanently.</p>
+
+    <div class="sec-card acc-panel active" id="acc-panel-students" data-acc-panel="students">
+      <div class="sec-header"><h4 data-en="Students" data-ar="الطلاب">Students</h4></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th data-en="Student" data-ar="الطالب">Student</th>
+              <th class="hide-mobile" data-en="Class" data-ar="الفصل">Class</th>
+              <th class="hide-mobile" data-en="Email / Code" data-ar="إيميل / كود">Email / Code</th>
+              <th data-en="Action" data-ar="إجراء">Action</th>
+            </tr>
+          </thead>
+          <tbody id="acc-tbody-students"><tr><td colspan="4" style="padding:20px;color:#888;">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="sec-card acc-panel" id="acc-panel-parents" data-acc-panel="parents">
+      <div class="sec-header"><h4 data-en="Parents" data-ar="أولياء الأمور">Parents</h4></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th data-en="Parent" data-ar="ولي الأمر">Parent</th>
+              <th class="hide-mobile" data-en="Email" data-ar="الإيميل">Email</th>
+              <th class="hide-mobile" data-en="Phone" data-ar="الهاتف">Phone</th>
+              <th data-en="Action" data-ar="إجراء">Action</th>
+            </tr>
+          </thead>
+          <tbody id="acc-tbody-parents"><tr><td colspan="4" style="padding:20px;color:#888;">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="sec-card acc-panel" id="acc-panel-admins" data-acc-panel="admins">
+      <div class="sec-header"><h4 data-en="Admins" data-ar="حسابات الإدارة">Admins</h4></div>
+      <p class="acc-hint" data-en="Create a new admin account here, or delete an admin (except the last active admin and your own account)." data-ar="من هنا تعمل أكونت أدمن جديد، أو تحذف أدمن (ما عدا آخر أدمن نشط وحسابك أنت).">Create a new admin account here, or delete an admin (except the last active admin and your own account).</p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th data-en="Admin" data-ar="الأدمن">Admin</th>
+              <th class="hide-mobile" data-en="Email" data-ar="الإيميل">Email</th>
+              <th data-en="Status" data-ar="الحالة">Status</th>
+              <th data-en="Action" data-ar="إجراء">Action</th>
+            </tr>
+          </thead>
+          <tbody id="acc-tbody-admins"><tr><td colspan="4" style="padding:20px;color:#888;">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="add-admin">
+      <div class="modal">
+        <div class="modal-header">
+          <h3 data-en="Add Admin" data-ar="إضافة حساب أدمن">Add Admin</h3>
+          <button class="modal-close" onclick="BLS.closeModal('add-admin')"><i class="ti ti-x"></i></button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group"><label data-en="Full Name" data-ar="الاسم">Full Name</label><input class="form-control" id="adm-name" autocomplete="name"/></div>
+          <div class="form-group"><label data-en="Email" data-ar="البريد">Email</label><input class="form-control" id="adm-email" type="email" autocomplete="email"/></div>
+          <div class="form-group"><label data-en="Phone (optional)" data-ar="الهاتف (اختياري)">Phone (optional)</label><input class="form-control" id="adm-phone" type="tel"/></div>
+          <div class="form-group"><label data-en="Password (6+)" data-ar="كلمة المرور (6+)">Password (6+)</label><input class="form-control" id="adm-pass" type="password" autocomplete="new-password"/></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" onclick="BLS.closeModal('add-admin')"><span data-en="Cancel" data-ar="إلغاء">Cancel</span></button>
+          <button class="btn btn-gold" id="adm-create-btn"><i class="ti ti-check"></i> <span data-en="Create Admin" data-ar="إنشاء الأدمن">Create Admin</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="assets/js/nav-config.js?v=93"></script>
+<script src="assets/js/i18n.js?v=93"></script>
+<script src="assets/js/components.js?v=93"></script>
+<script src="assets/js/sidebar.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script src="mock-backend.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/auth-api.js?v=93"></script>
+<script src="assets/js/api.js?v=91"></script>
+<script src="assets/js/account-details.js?v=2"></script>
+<script src="assets/js/bls-live.js?v=93"></script>
+<script src="assets/js/app.js?v=93"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  BLS.initPage({
+    role: 'admin',
+    page: 'accounts',
+    title: 'Accounts Management — إدارة الحسابات',
+    subtitle: 'Search and delete students, parents, and admins — بحث وحذف طلاب وأولياء أمور وأدمن',
+    notifLink: 'admin-notifications.html',
+    profileLink: 'admin-settings.html'
+  });
+});
+</script>
+</body>
+</html>

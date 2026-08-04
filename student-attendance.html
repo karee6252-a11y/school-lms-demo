@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="theme-color" content="#0F1D45"/>
+<link rel="manifest" href="manifest.json?v=lms3"/>
+<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+<title>Bristol — Attendance</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css"/>
+<link rel="stylesheet" href="assets/css/polish.css"/>
+<link rel="stylesheet" href="assets/css/student.css"/>
+</head><body>
+<div class="main">
+  <header class="topbar" id="topbar"></header>
+  <div class="content">
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="sc-icon" style="background:#E8F5EE;color:#2E7D52;"><i class="ti ti-calendar-check"></i></div><h4>—</h4><p>Attendance Rate</p></div>
+      <div class="stat-card"><div class="sc-icon" style="background:#E8F0FF;color:#1B2E6B;"><i class="ti ti-check"></i></div><h4>—</h4><p>Days Present</p></div>
+      <div class="stat-card"><div class="sc-icon" style="background:#FFE8E8;color:#E24B4A;"><i class="ti ti-x"></i></div><h4>—</h4><p>Absences</p></div>
+      <div class="stat-card"><div class="sc-icon" style="background:#FFF3E0;color:#BA7517;"><i class="ti ti-clock"></i></div><h4>—</h4><p>Late Arrivals</p></div>
+    </div>
+    <div class="grid-2">
+      <div class="sec-card"><div class="sec-header"><h4>Attendance Overview</h4></div><div class="attendance-chart" id="att-chart" style="min-height:100px;display:flex;align-items:center;justify-content:center;color:#888;font-size:13px;">Loading…</div></div>
+      <div class="sec-card"><div class="sec-header"><h4>Absence History</h4></div>
+        <div style="padding:20px;color:#888;font-size:13px;">Loading…</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="assets/js/nav-config.js?v=92"></script>
+<script src="assets/js/i18n.js?v=92"></script>
+<script src="assets/js/components.js?v=92"></script>
+<script src="assets/js/sidebar.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script src="mock-backend.js"></script>
+<script src="assets/js/config.js?v=19"></script>
+<script src="assets/js/auth-api.js?v=92"></script>
+<script src="assets/js/api.js?v=19"></script>
+<script src="assets/js/bls-live.js?v=92"></script>
+
+<script src="assets/js/app.js?v=92"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  BLS.initPage({
+    role: 'student',
+    page: 'attendance',
+    title: 'Attendance — الحضور',
+    subtitle: 'Your attendance record',
+    notifLink: 'student-notifications.html',
+    profileLink: 'student-profile.html'
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="theme-color" content="#0F1D45"/>
+<link rel="manifest" href="manifest.json?v=lms3"/>
+<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+<title>Bristol — Student Dashboard</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css"/>
+<link rel="stylesheet" href="assets/css/polish.css"/>
+<link rel="stylesheet" href="assets/css/student.css"/>
+</head><body>
+
+<div class="main">
+  <header class="topbar" id="topbar"></header>
+  <div class="content">
+
+    <div class="welcome-bar">
+      <div><h3 style="opacity:0.5;">Welcome</h3><p class="bls-loading" style="padding:0;margin-top:8px;">Loading dashboard…</p></div>
+      <div class="welcome-stats">
+        <div class="w-stat"><h4>—</h4><p>AVERAGE</p></div>
+        <div class="w-stat"><h4>—</h4><p>LESSONS</p></div>
+        <div class="w-stat"><h4>—</h4><p>PENDING</p></div>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="sc-icon" style="background:#E8F0FF;color:#1B2E6B;"><i class="ti ti-book"></i></div><h4>—</h4><p>Active Courses</p></div>
+      <div class="stat-card"><div class="sc-icon" style="background:#FFE8E8;color:#E24B4A;"><i class="ti ti-pencil"></i></div><h4>—</h4><p>Due Assignments</p></div>
+      <div class="stat-card"><div class="sc-icon" style="background:#FFF3E0;color:#BA7517;"><i class="ti ti-clipboard-check"></i></div><h4>—</h4><p>Upcoming Exam</p></div>
+      <div class="stat-card"><div class="sc-icon" style="background:#E8F5EE;color:#2E7D52;"><i class="ti ti-chart-line"></i></div><h4>—</h4><p>Overall Grade</p></div>
+    </div>
+    <div class="grid-2">
+      <div class="sec-card">
+        <div class="sec-header"><h4>Recent Content</h4><a class="link" href="student-materials.html">View all</a></div>
+        <p class="bls-loading">Loading content…</p>
+      </div>
+      <div class="sec-card">
+        <div class="sec-header"><h4>Course Progress</h4><a class="link" href="student-grades.html">Details</a></div>
+        <p class="bls-loading">Loading progress…</p>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="assets/js/nav-config.js?v=92"></script>
+<script src="assets/js/i18n.js?v=92"></script>
+<script src="assets/js/components.js?v=92"></script>
+<script src="assets/js/sidebar.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script src="mock-backend.js"></script>
+<script src="assets/js/config.js?v=19"></script>
+<script src="assets/js/auth-api.js?v=92"></script>
+<script src="assets/js/api.js?v=19"></script>
+<script src="assets/js/bls-live.js?v=92"></script>
+
+<script src="assets/js/app.js?v=bristol-v97"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  BLS.initPage({
+    role: 'student',
+    page: 'dashboard',
+    title: 'Student Dashboard — لوحة الطالب',
+    subtitle: (window.BLSApp && BLSApp.formatDate) ? BLSApp.formatDate(new Date()) : new Date().toLocaleDateString(),
+    subtitleIsToday: true,
+    notifLink: 'student-notifications.html',
+    profileLink: 'student-profile.html',
+    actions: `<div class="tb-icon" onclick="location.href='student-notifications.html'"><i class="ti ti-bell"></i><div class="notif-dot"></div></div>`
+  });
+});
+</script>
+</body>
+</html>

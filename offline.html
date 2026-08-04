@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#0F1D45"/>
+<title>Offline — Bristol Language School</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css"/>
+<link rel="stylesheet" href="assets/css/polish.css"/>
+<style>
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#0F1D45,#1B2E6B);padding:24px;}
+.offline-card{background:white;border-radius:20px;padding:48px 40px;text-align:center;max-width:420px;width:100%;box-shadow:0 24px 64px rgba(0,0,0,0.3);}
+.offline-logo{width:64px;height:64px;background:#0F1D45;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;color:#C9A84C;margin:0 auto 24px;}
+.offline-card h1{font-size:22px;color:#0F1D45;margin-bottom:12px;}
+.offline-card p{font-size:14px;color:#888;line-height:1.7;margin-bottom:28px;}
+.offline-icon{font-size:56px;color:#C9A84C;margin-bottom:20px;display:block;}
+</style>
+</head>
+<body>
+<div class="offline-card">
+  <div class="offline-logo">B</div>
+  <i class="ti ti-wifi-off offline-icon"></i>
+  <h1>You're Offline</h1>
+  <p>It looks like you've lost your internet connection. Some cached pages may still be available. Please check your connection and try again.</p>
+  <p style="font-size:12px;color:#AAA;margin-bottom:20px;">يبدو أنك غير متصل بالإنترنت — تحقق من اتصالك وحاول مرة أخرى</p>
+  <button class="btn btn-primary btn-block" onclick="location.reload()"><i class="ti ti-refresh"></i> Try Again</button>
+  <button class="btn btn-outline btn-block mt-md" onclick="location.href='01_main_portal.html'"><i class="ti ti-home"></i> Go to Portal</button>
+</div>
+</body>
+</html>

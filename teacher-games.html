@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="theme-color" content="#0F1D45"/>
+<link rel="manifest" href="manifest.json?v=lms3"/>
+<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+<title>Bristol — Learning Games</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css"/>
+<link rel="stylesheet" href="assets/css/polish.css"/>
+<link rel="stylesheet" href="assets/css/teacher.css"/>
+<link rel="stylesheet" href="assets/css/game.css"/>
+</head><body>
+<div class="main">
+  <header class="topbar" id="topbar"></header>
+  <div class="content">
+
+    <div class="filter-bar">
+      <button class="btn btn-primary" type="button" onclick="BLS.openModal('new-game')"><i class="ti ti-plus"></i> Create Game — أضف لعبة</button>
+      <a class="btn btn-outline" href="teacher-question-bank.html"><i class="ti ti-database"></i> Question Bank</a>
+    </div>
+
+    <div class="sec-card">
+      <div class="sec-header"><h4>Learning Games — الألعاب التعليمية</h4>
+        <span style="font-size:12px;color:var(--text-muted);">Arcade practice (hearts + timer) — not graded like exams · الطلاب يكسبون نقاط</span></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>GAME</th><th class="hide-mobile">CLASS</th><th>QUESTIONS</th><th>STATUS</th><th>PLAYS</th><th>ACTION</th></tr></thead>
+          <tbody id="games-tbody"><tr><td colspan="6" class="bls-loading">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="new-game">
+      <div class="modal" style="max-width:520px;">
+        <div class="modal-header"><h3>Create Learning Game</h3>
+          <button class="modal-close" type="button" onclick="BLS.closeModal('new-game')"><i class="ti ti-x"></i></button></div>
+        <div class="modal-body">
+          <div class="form-group"><label>Title</label><input class="form-control" id="g-title" placeholder="Vocabulary Blitz"/></div>
+          <div class="form-group"><label>Description (optional)</label><textarea class="form-control" id="g-desc" rows="2" placeholder="Fun timed quiz for the class"></textarea></div>
+          <div class="form-row">
+            <div class="form-group"><label>Class — الفصل</label><select class="form-control" id="g-class"><option value="">All students</option></select></div>
+            <div class="form-group"><label>Seconds / question</label><input class="form-control" id="g-time" type="number" min="5" max="120" value="20"/></div>
+          </div>
+          <div class="form-group"><label>Lives (hearts)</label><input class="form-control" id="g-lives" type="number" min="1" max="9" value="3"/></div>
+          <p style="font-size:12px;color:var(--text-muted);">After creating: add MCQ rounds → <strong>Publish</strong> whenever you want (no fixed day).</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" type="button" onclick="BLS.closeModal('new-game')">Cancel</button>
+          <button class="btn btn-primary" type="button" id="g-create">Create</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<script src="assets/js/nav-config.js"></script>
+<script src="assets/js/i18n.js?v=87"></script>
+<script src="assets/js/components.js?v=87"></script>
+<script src="assets/js/sidebar.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script src="mock-backend.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/auth-api.js?v=87"></script>
+<script src="assets/js/api.js"></script>
+
+<script src="assets/js/app.js?v=87"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  BLS.initPage({
+    role: 'teacher',
+    page: 'games',
+    title: 'Learning Games — الألعاب',
+    subtitle: 'Arcade games (not exams) — hearts, timer, LMS points',
+    notifLink: 'teacher-notifications.html',
+    profileLink: 'teacher-profile.html'
+  });
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  async function loadClasses() {
+    try {
+      const { classes } = await API.school.myClasses();
+      const sel = document.getElementById('g-class');
+      const opts = ['<option value="">All students</option>'];
+      (classes || []).forEach((c) => {
+        const g = c.grade || c.name;
+        opts.push(`<option value="${esc(g)}">${esc(c.name)} (${esc(c.grade || '')})</option>`);
+      });
+      sel.innerHTML = opts.join('');
+    } catch (_) { /* ignore */ }
+  }
+
+  async function load() {
+    const tbody = document.getElementById('games-tbody');
+    tbody.innerHTML = '<tr><td colspan="6" class="bls-loading">Loading…</td></tr>';
+    try {
+      const { games } = await API.school.games.list();
+      if (!games.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="padding:20px;color:var(--text-muted);">No games yet. Create one and publish when ready — any day.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = games.map((g) => `
+        <tr>
+          <td><strong>${esc(g.title)}</strong>${g.description ? `<br><span style="font-size:11px;color:var(--text-muted);">${esc(g.description)}</span>` : ''}</td>
+          <td class="hide-mobile">${esc(g.grade || 'All')}</td>
+          <td>${esc(g.questionCount || 0)}</td>
+          <td>${g.published ? '<span class="tag tag-done">Live</span>' : '<span class="tag tag-pending">Draft</span>'}</td>
+          <td>${esc(g.playCount || 0)}</td>
+          <td style="white-space:nowrap;">
+            <button class="action-btn" type="button" data-qs="${esc(g.id)}" title="Questions"><i class="ti ti-list-check"></i></button>
+            ${g.published
+              ? `<button class="action-btn" type="button" data-unpub="${esc(g.id)}" title="Unpublish"><i class="ti ti-eye-off"></i></button>`
+              : `<button class="action-btn" type="button" data-pub="${esc(g.id)}" title="Publish"><i class="ti ti-rocket"></i></button>`}
+            <button class="action-btn" type="button" data-plays="${esc(g.id)}" title="Scores"><i class="ti ti-trophy"></i></button>
+            <button class="action-btn" type="button" data-del="${esc(g.id)}" title="Delete"><i class="ti ti-trash"></i></button>
+          </td>
+        </tr>`).join('');
+
+      tbody.querySelectorAll('[data-qs]').forEach((b) => b.addEventListener('click', () => openBuilder(b.getAttribute('data-qs'))));
+      tbody.querySelectorAll('[data-pub]').forEach((b) => b.addEventListener('click', async () => {
+        try {
+          await API.school.games.publish(b.getAttribute('data-pub'));
+          BLS.toast('Game is live for students');
+          load();
+        } catch (e) { BLS.toast(e.message, 'error'); }
+      }));
+      tbody.querySelectorAll('[data-unpub]').forEach((b) => b.addEventListener('click', async () => {
+        try {
+          await API.school.games.unpublish(b.getAttribute('data-unpub'));
+          BLS.toast('Game unpublished');
+          load();
+        } catch (e) { BLS.toast(e.message, 'error'); }
+      }));
+      tbody.querySelectorAll('[data-plays]').forEach((b) => b.addEventListener('click', () => showPlays(b.getAttribute('data-plays'))));
+      tbody.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
+        BLS.confirmAction('Delete this game?', () =>
+          API.school.games.remove(b.getAttribute('data-del')).then(() => { BLS.toast('Deleted'); load(); })
+            .catch((e) => BLS.toast(e.message, 'error'))
+        );
+      }));
+    } catch (e) {
+      tbody.innerHTML = `<tr><td colspan="6" style="padding:20px;color:var(--danger);">${esc(e.message)}</td></tr>`;
+    }
+  }
+
+  async function openBuilder(gameId) {
+    const data = await API.school.games.get(gameId);
+    const { game, questions } = data;
+    let qList = (questions || []).map((q) => ({
+      prompt: q.prompt,
+      options: q.options || ['', '', '', ''],
+      correctIndex: q.correctIndex ?? 0,
+      points: q.points ?? 1,
+    }));
+
+    let modal = document.getElementById('game-builder-modal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.className = 'modal-overlay';
+      modal.id = 'game-builder-modal';
+      document.body.appendChild(modal);
+    }
+
+    function render() {
+      modal.innerHTML = `
+        <div class="modal" style="max-width:640px;">
+          <div class="modal-header"><h3>Game Rounds — ${esc(game.title)}</h3>
+            <button class="modal-close" type="button" data-close><i class="ti ti-x"></i></button></div>
+          <div class="modal-body" style="max-height:60vh;overflow:auto;">
+            <div id="gq-list">${qList.map((q, i) => `
+              <div class="sec-card" style="padding:12px;margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;"><strong>Round ${i + 1}</strong>
+                  <button class="action-btn" type="button" data-del="${i}"><i class="ti ti-trash"></i></button></div>
+                <textarea class="form-control" rows="2" data-p="${i}" placeholder="Question">${esc(q.prompt)}</textarea>
+                ${[0,1,2,3].map((j) => `<input class="form-control" style="margin-top:6px;" data-o="${i}-${j}" value="${esc(q.options[j] || '')}" placeholder="Option ${j + 1}"/>`).join('')}
+                <div class="form-row" style="margin-top:8px;">
+                  <div class="form-group"><label>Correct</label>
+                    <select class="form-control" data-c="${i}">
+                      ${[0,1,2,3].map((j) => `<option value="${j}"${q.correctIndex === j ? ' selected' : ''}>Option ${j + 1}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="form-group"><label>Points</label>
+                    <input class="form-control" type="number" min="1" data-pts="${i}" value="${q.points || 1}"/>
+                  </div>
+                </div>
+              </div>`).join('') || '<p style="color:var(--text-muted);">No rounds yet.</p>'}
+            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" type="button" data-add><i class="ti ti-plus"></i> Add round</button>
+              <button class="btn btn-gold btn-sm" type="button" data-bank><i class="ti ti-database"></i> From bank</button>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-outline" type="button" data-close>Close</button>
+            <button class="btn btn-primary" type="button" data-save>Save rounds</button>
+            ${!game.published ? '<button class="btn btn-gold" type="button" data-pub>Publish now</button>' : ''}
+          </div>
+        </div>`;
+      modal.style.display = 'flex';
+      modal.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => { modal.style.display = 'none'; }));
+      modal.querySelector('[data-add]').addEventListener('click', () => {
+        collect();
+        qList.push({ prompt: '', options: ['', '', '', ''], correctIndex: 0, points: 1 });
+        render();
+      });
+      modal.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
+        collect();
+        qList.splice(parseInt(b.getAttribute('data-del'), 10), 1);
+        render();
+      }));
+      modal.querySelector('[data-bank]')?.addEventListener('click', async () => {
+        try {
+          collect();
+          const data = await API.school.questionBank.list();
+          const mcq = (data.items || []).filter((i) => i.questionType !== 'essay');
+          if (!mcq.length) { BLS.toast('No MCQ items in bank', 'error'); return; }
+          const pick = mcq.slice(0, 8);
+          pick.forEach((it) => qList.push({
+            prompt: it.prompt,
+            options: it.options || ['', '', '', ''],
+            correctIndex: it.correctIndex ?? 0,
+            points: it.points || 1,
+          }));
+          BLS.toast(`Added ${pick.length} from bank`);
+          render();
+        } catch (e) { BLS.toast(e.message, 'error'); }
+      });
+      modal.querySelector('[data-save]').addEventListener('click', async () => {
+        try {
+          collect();
+          await API.school.games.setQuestions(gameId, { questions: qList });
+          BLS.toast('Rounds saved');
+          load();
+        } catch (e) { BLS.toast(e.message, 'error'); }
+      });
+      modal.querySelector('[data-pub]')?.addEventListener('click', async () => {
+        try {
+          collect();
+          await API.school.games.setQuestions(gameId, { questions: qList });
+          await API.school.games.publish(gameId);
+          BLS.toast('Published — students can play now');
+          modal.style.display = 'none';
+          load();
+        } catch (e) { BLS.toast(e.message, 'error'); }
+      });
+    }
+
+    function collect() {
+      qList.forEach((q, i) => {
+        q.prompt = document.querySelector(`[data-p="${i}"]`)?.value?.trim() || '';
+        q.options = [0,1,2,3].map((j) => document.querySelector(`[data-o="${i}-${j}"]`)?.value?.trim() || '');
+        q.correctIndex = parseInt(document.querySelector(`[data-c="${i}"]`)?.value || '0', 10);
+        q.points = parseFloat(document.querySelector(`[data-pts="${i}"]`)?.value || '1');
+      });
+    }
+
+    render();
+  }
+
+  async function showPlays(gameId) {
+    try {
+      const { plays } = await API.school.games.plays(gameId);
+      let modal = document.getElementById('game-plays-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.className = 'modal-overlay';
+        modal.id = 'game-plays-modal';
+        document.body.appendChild(modal);
+      }
+      modal.innerHTML = `
+        <div class="modal" style="max-width:520px;">
+          <div class="modal-header"><h3>Player scores</h3>
+            <button class="modal-close" type="button" data-close><i class="ti ti-x"></i></button></div>
+          <div class="modal-body" style="max-height:55vh;overflow:auto;">
+            ${plays.length ? `<table class="data-table"><thead><tr><th>#</th><th>Student</th><th>Score</th><th>Combo</th></tr></thead><tbody>
+              ${plays.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.studentName)}</td>
+                <td>${esc(p.correctCount)}/${esc(p.totalQuestions)} (${esc(p.score)})</td>
+                <td>x${esc(p.comboMax)}</td></tr>`).join('')}
+            </tbody></table>` : '<p style="color:var(--text-muted);">No plays yet.</p>'}
+          </div>
+          <div class="modal-footer"><button class="btn btn-outline" type="button" data-close>Close</button></div>
+        </div>`;
+      modal.style.display = 'flex';
+      modal.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => { modal.style.display = 'none'; }));
+    } catch (e) { BLS.toast(e.message, 'error'); }
+  }
+
+  document.getElementById('g-create').addEventListener('click', async () => {
+    try {
+      const title = document.getElementById('g-title').value.trim();
+      if (!title) throw new Error('Title required');
+      const { game } = await API.school.games.create({
+        title,
+        description: document.getElementById('g-desc').value.trim(),
+        grade: document.getElementById('g-class').value || null,
+        timePerQuestion: parseInt(document.getElementById('g-time').value, 10) || 20,
+        lives: parseInt(document.getElementById('g-lives').value, 10) || 3,
+      });
+      BLS.closeModal('new-game');
+      BLS.toast('Game created — add rounds');
+      load();
+      openBuilder(game.id);
+    } catch (e) { BLS.toast(e.message, 'error'); }
+  });
+
+  loadClasses();
+  load();
+});
+</script>
+</body>
+</html>

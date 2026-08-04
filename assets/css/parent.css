@@ -1,0 +1,13 @@
+:root{
+  --theme-primary:#2E7D52;
+  --theme-sidebar:#0D3323;
+  --theme-accent:#C9A84C;
+  --theme-avatar:#2E7D52;
+}
+.role-badge{background:rgba(46,125,82,0.28);color:#6FCF97;}
+.portal-card.parent::before{background:#2E7D52;}
+.portal-card.parent .portal-icon{background:#E8F5EE;color:#2E7D52;}
+.portal-card.parent .portal-btn{background:#2E7D52;color:white;}
+.sec-header .link{color:#2E7D52;}
+.child-card.active{border-color:#2E7D52;box-shadow:0 0 0 3px rgba(46,125,82,0.15);}
+.filter-chip.active,.filter-chip:hover{background:#2E7D52;border-color:#2E7D52;}

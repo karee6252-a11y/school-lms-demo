@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="theme-color" content="#0A0F1E"/>
+<link rel="manifest" href="manifest.json?v=lms3"/>
+<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+<title>Bristol — Admin Dashboard</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css"/>
+<link rel="stylesheet" href="assets/css/polish.css"/>
+<link rel="stylesheet" href="assets/css/admin.css"/>
+</head><body>
+<div class="main">
+  <header class="topbar" id="topbar"></header>
+  <div class="content">
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="sc-icon" style="background:#E8F0FF;color:#1B2E6B;"><i class="ti ti-school"></i></div><h4>—</h4><p>Total Students</p></div>
+      <div class="stat-card"><div class="sc-icon" style="background:#E8ECF8;color:#1B2E6B;"><i class="ti ti-chalkboard"></i></div><h4>—</h4><p>Teaching Staff</p></div>
+      <div class="stat-card"><div class="sc-icon" style="background:#E8F5EE;color:#2E7D52;"><i class="ti ti-users"></i></div><h4>—</h4><p>Total Users</p></div>
+      <div class="stat-card"><div class="sc-icon" style="background:#FFF3E0;color:#BA7517;"><i class="ti ti-users-group"></i></div><h4>—</h4><p>Parents</p></div>
+    </div>
+    <div class="quick-actions">
+      <div class="qa-card" onclick="location.href='quick-register.html'"><div class="qa-icon" style="background:#E8F0FF;color:#1B2E6B;"><i class="ti ti-user-plus"></i></div><h5>Quick Register</h5><p>طالب + ولي أمر</p></div>
+      <div class="qa-card" onclick="location.href='teacher-register.html'"><div class="qa-icon" style="background:#E8ECF8;color:#1B2E6B;"><i class="ti ti-user-check"></i></div><h5>Add Teacher</h5><p>إنشاء حساب معلم</p></div>
+      <div class="qa-card" onclick="location.href='admin-announcements.html'"><div class="qa-icon" style="background:#E8F5EE;color:#2E7D52;"><i class="ti ti-speakerphone"></i></div><h5>Announcement</h5><p>إعلان جديد</p></div>
+      <div class="qa-card" onclick="location.href='admin-reports.html'"><div class="qa-icon" style="background:#FFF3E0;color:#BA7517;"><i class="ti ti-file-export"></i></div><h5>Export Report</h5><p>تصدير تقرير</p></div>
+    </div>
+    <div class="grid-2">
+      <div class="sec-card" style="margin-bottom:0;"><div class="sec-header"><h4>Recent Registrations</h4><button class="add-link" onclick="location.href='admin-students.html'">+ Add New</button></div>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>STUDENT</th><th class="hide-mobile">GRADE</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>
+          <tr><td colspan="4" style="padding:20px;color:#888;">Loading…</td></tr>
+        </tbody></table></div>
+      </div>
+      <div>
+        <div class="sec-card"><div class="sec-header"><h4>School Overview</h4><a class="link" href="admin-analytics.html">View All</a></div><div class="chart-area" id="enroll-chart" style="min-height:120px;display:flex;align-items:center;justify-content:center;color:#888;font-size:13px;">Loading chart…</div></div>
+        <div class="sec-card"><div class="sec-header"><h4>Recent Activity</h4><a class="link" href="admin-activity-log.html">View All</a></div>
+          <div class="activity-item"><div class="act-icon" style="background:#E8F0FF;color:#1B2E6B;"><i class="ti ti-activity"></i></div><div class="act-info"><h5>Loading…</h5><p>Please wait</p></div><div class="act-time">—</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="assets/js/nav-config.js?v=93"></script>
+<script src="assets/js/i18n.js?v=93"></script>
+<script src="assets/js/components.js?v=93"></script>
+<script src="assets/js/sidebar.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script src="mock-backend.js"></script>
+<script src="assets/js/config.js?v=19"></script>
+<script src="assets/js/auth-api.js?v=93"></script>
+<script src="assets/js/api.js?v=19"></script>
+<script src="assets/js/bls-live.js?v=93"></script>
+
+<script src="assets/js/app.js?v=bristol-v97"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  BLS.initPage({
+    role: 'admin',
+    page: 'dashboard',
+    title: 'Admin Dashboard — لوحة الإدارة',
+    subtitle: 'School administration overview',
+    notifLink: 'admin-notifications.html',
+    profileLink: 'admin-settings.html'
+  });
+});
+</script>
+</body>
+</html>

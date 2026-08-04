@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="theme-color" content="#0F1D45"/>
+<link rel="manifest" href="manifest.json?v=lms3"/>
+<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+<title>Bristol — Question Bank</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css"/>
+<link rel="stylesheet" href="assets/css/polish.css"/>
+<link rel="stylesheet" href="assets/css/teacher.css"/>
+</head><body>
+<div class="main">
+  <header class="topbar" id="topbar"></header>
+  <div class="content">
+
+    <div class="filter-bar" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+      <input class="form-control" id="qb-search" placeholder="Search questions…" style="max-width:240px;"/>
+      <button class="btn btn-primary" type="button" onclick="BLS.openModal('qb-new')"><i class="ti ti-plus"></i> Add Question</button>
+      <button class="btn btn-gold" type="button" id="qb-pdf-open"><i class="ti ti-file-type-pdf"></i> Import from PDF</button>
+      <button class="btn btn-outline" type="button" id="qb-paste-open"><i class="ti ti-clipboard"></i> لصق سريع</button>
+      <a class="btn btn-outline" href="teacher-exams.html"><i class="ti ti-clipboard-check"></i> Open Exams</a>
+    </div>
+
+    <div class="sec-card">
+      <div class="sec-header"><h4>Question Bank — بنك الأسئلة</h4>
+        <span class="link" id="qb-count" style="cursor:default;">—</span></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>TYPE</th><th>QUESTION</th><th class="hide-mobile">SUBJECT</th><th>POINTS</th><th>ACTION</th></tr></thead>
+          <tbody id="qb-tbody"><tr><td colspan="5" class="bls-loading">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="qb-new">
+      <div class="modal" style="max-width:560px;">
+        <div class="modal-header"><h3 id="qb-modal-title">Add Question</h3>
+          <button class="modal-close" type="button" onclick="BLS.closeModal('qb-new')"><i class="ti ti-x"></i></button></div>
+        <div class="modal-body">
+          <input type="hidden" id="qb-edit-id"/>
+          <div class="form-group"><label>Type</label>
+            <select class="form-control" id="qb-type">
+              <option value="mcq">Multiple Choice (MCQ)</option>
+              <option value="essay">Essay / Short answer</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Question prompt</label>
+            <textarea class="form-control" id="qb-prompt" rows="3" placeholder="What is…?"></textarea>
+          </div>
+          <div id="qb-mcq-fields">
+            <div class="form-group"><label>Option 1</label><input class="form-control" id="qb-opt-0"/></div>
+            <div class="form-group"><label>Option 2</label><input class="form-control" id="qb-opt-1"/></div>
+            <div class="form-group"><label>Option 3</label><input class="form-control" id="qb-opt-2"/></div>
+            <div class="form-group"><label>Option 4</label><input class="form-control" id="qb-opt-3"/></div>
+            <div class="form-group"><label>Correct answer</label>
+              <select class="form-control" id="qb-correct">
+                <option value="0">Option 1</option>
+                <option value="1">Option 2</option>
+                <option value="2">Option 3</option>
+                <option value="3">Option 4</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Points</label><input class="form-control" id="qb-points" type="number" min="0.5" step="0.5" value="1"/></div>
+            <div class="form-group"><label>Subject (optional)</label><input class="form-control" id="qb-subject" placeholder="English"/></div>
+          </div>
+          <div class="form-group"><label>Tags (optional)</label><input class="form-control" id="qb-tags" placeholder="grammar, unit-3"/></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" type="button" onclick="BLS.closeModal('qb-new')">Cancel</button>
+          <button class="btn btn-primary" type="button" id="qb-save">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="qb-paste">
+      <div class="modal" style="max-width:720px;">
+        <div class="modal-header"><h3>لصق سريع — أسهل طريقة</h3>
+          <button class="modal-close" type="button" onclick="BLS.closeModal('qb-paste')"><i class="ti ti-x"></i></button></div>
+        <div class="modal-body" style="max-height:70vh;overflow:auto;">
+          <div id="qb-paste-step-input">
+            <div style="background:#F0F5FF;border:1px solid #D5E0F5;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;line-height:1.55;color:#1B2E6B;">
+              <strong>الطريقة الأسهل (موصى بها):</strong> انسخ الأسئلة من ورد/ملاحظات والصقها هنا بنفس الشكل ده:<br>
+              <code style="display:block;margin-top:8px;white-space:pre-wrap;background:#fff;padding:10px;border-radius:8px;color:#333;">1. What is the past of go?
+a) goed
+b) went
+c) gone
+d) going
+Answer: b
+
+2. Write three sentences about your weekend.</code>
+              <span style="display:block;margin-top:8px;font-size:12px;opacity:.9;">لو مفيش a) b) c) السؤال هيتحوّل مقالي. بعد اللصق هتراجع وتعدّل قبل الحفظ.</span>
+            </div>
+            <div class="form-group"><label>الصق الأسئلة هنا</label>
+              <textarea class="form-control" id="qb-paste-text" rows="10" placeholder="1. What is …&#10;a) …&#10;b) …&#10;c) …&#10;d) …&#10;Answer: b"></textarea>
+            </div>
+            <details style="margin-top:8px;font-size:13px;color:var(--text-muted);">
+              <summary style="cursor:pointer;font-weight:700;color:var(--text);">طريقة إضافية (اختياري): ملف Excel</summary>
+              <p style="margin:10px 0 8px;">لو عندك جدول كبير: نزّل القالب، عبّيه في Excel، احفظه كـ CSV، وارفعه.</p>
+              <button class="btn btn-outline btn-sm" type="button" id="qb-template-dl"><i class="ti ti-download"></i> تنزيل قالب Excel (CSV)</button>
+              <div class="form-group" style="margin-top:10px;"><label>رفع ملف CSV</label>
+                <input class="form-control" id="qb-csv-file" type="file" accept=".csv,.txt,text/csv,text/plain"/>
+              </div>
+            </details>
+            <div id="qb-paste-error" style="display:none;color:var(--danger);font-size:13px;margin-top:8px;"></div>
+          </div>
+          <div id="qb-paste-step-review" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <span id="qb-paste-summary" style="font-size:13px;font-weight:700;"></span>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-outline btn-sm" type="button" id="qb-paste-select-all">Select All</button>
+                <button class="btn btn-outline btn-sm" type="button" id="qb-paste-select-none">Select None</button>
+              </div>
+            </div>
+            <div id="qb-paste-list"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" type="button" onclick="BLS.closeModal('qb-paste')">Cancel</button>
+          <button class="btn btn-gold" type="button" id="qb-paste-parse"><i class="ti ti-scan"></i> Parse</button>
+          <button class="btn btn-primary" type="button" id="qb-paste-save" style="display:none;"><i class="ti ti-database-import"></i> Add Selected</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="qb-pdf">
+      <div class="modal" style="max-width:720px;">
+        <div class="modal-header"><h3>Import Questions from PDF — استيراد من ملف PDF</h3>
+          <button class="modal-close" type="button" onclick="BLS.closeModal('qb-pdf')"><i class="ti ti-x"></i></button></div>
+        <div class="modal-body" style="max-height:70vh;overflow:auto;">
+
+          <div id="qb-pdf-step-upload">
+            <p style="font-size:13px;color:var(--text-muted);margin:0 0 12px;">
+              ارفع ملف PDF فيه أسئلة مرقّمة (مثل <code>1. …</code> أو <code>Q1:</code>) مع اختيارات بحروف
+              (<code>a) b) c) d)</code>) — لو فيه سطر <code>Answer: b</code> أو نجمة (*) قبل الاختيار الصحيح هنكتشفه أوتوماتيك.
+              أي سؤال بدون اختيارات هيتحول لسؤال مقالي. هتقدر تراجع وتعدّل كل سؤال قبل الحفظ النهائي.
+            </p>
+            <div class="form-group">
+              <label>PDF File</label>
+              <input class="form-control" id="qb-pdf-file" type="file" accept="application/pdf,.pdf"/>
+            </div>
+            <div id="qb-pdf-error" style="display:none;color:var(--danger);font-size:13px;margin-top:8px;"></div>
+          </div>
+
+          <div id="qb-pdf-step-review" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+              <span style="font-size:13px;font-weight:700;color:var(--text);" id="qb-pdf-summary"></span>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-outline btn-sm" type="button" id="qb-pdf-select-all">Select All</button>
+                <button class="btn btn-outline btn-sm" type="button" id="qb-pdf-select-none">Select None</button>
+              </div>
+            </div>
+            <div id="qb-pdf-list"></div>
+          </div>
+
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" type="button" onclick="BLS.closeModal('qb-pdf')">Cancel</button>
+          <button class="btn btn-gold" type="button" id="qb-pdf-extract"><i class="ti ti-scan"></i> Extract Questions</button>
+          <button class="btn btn-primary" type="button" id="qb-pdf-save" style="display:none;"><i class="ti ti-database-import"></i> Add Selected to Bank</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<script src="assets/js/nav-config.js"></script>
+<script src="assets/js/i18n.js?v=87"></script>
+<script src="assets/js/components.js?v=87"></script>
+<script src="assets/js/sidebar.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script src="mock-backend.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/auth-api.js?v=87"></script>
+<script src="assets/js/api.js"></script>
+
+<script src="assets/js/app.js?v=87"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  BLS.initPage({
+    role: 'teacher',
+    page: 'question-bank',
+    title: 'Question Bank — بنك الأسئلة',
+    subtitle: 'Reusable MCQ & essay questions for exams',
+    notifLink: 'teacher-notifications.html',
+    profileLink: 'teacher-profile.html'
+  });
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const typeEl = document.getElementById('qb-type');
+  const mcqFields = document.getElementById('qb-mcq-fields');
+  typeEl.addEventListener('change', () => {
+    mcqFields.style.display = typeEl.value === 'mcq' ? '' : 'none';
+    if (typeEl.value === 'essay' && !document.getElementById('qb-points').value) {
+      document.getElementById('qb-points').value = '5';
+    }
+  });
+
+  function resetForm() {
+    document.getElementById('qb-edit-id').value = '';
+    document.getElementById('qb-modal-title').textContent = 'Add Question';
+    document.getElementById('qb-type').value = 'mcq';
+    document.getElementById('qb-prompt').value = '';
+    [0,1,2,3].forEach((i) => { document.getElementById('qb-opt-' + i).value = ''; });
+    document.getElementById('qb-correct').value = '0';
+    document.getElementById('qb-points').value = '1';
+    document.getElementById('qb-subject').value = '';
+    document.getElementById('qb-tags').value = '';
+    mcqFields.style.display = '';
+  }
+
+  function fillForm(item) {
+    document.getElementById('qb-edit-id').value = item.id;
+    document.getElementById('qb-modal-title').textContent = 'Edit Question';
+    document.getElementById('qb-type').value = item.questionType || 'mcq';
+    document.getElementById('qb-prompt').value = item.prompt || '';
+    const opts = item.options || ['', '', '', ''];
+    [0,1,2,3].forEach((i) => { document.getElementById('qb-opt-' + i).value = opts[i] || ''; });
+    document.getElementById('qb-correct').value = String(item.correctIndex ?? 0);
+    document.getElementById('qb-points').value = item.points ?? 1;
+    document.getElementById('qb-subject').value = item.subject || '';
+    document.getElementById('qb-tags').value = item.tags || '';
+    mcqFields.style.display = (item.questionType === 'essay') ? 'none' : '';
+  }
+
+  async function load() {
+    const q = document.getElementById('qb-search').value.trim();
+    const tbody = document.getElementById('qb-tbody');
+    tbody.innerHTML = '<tr><td colspan="5" class="bls-loading">Loading…</td></tr>';
+    try {
+      const data = await API.school.questionBank.list(q ? { q } : {});
+      const items = data.items || [];
+      document.getElementById('qb-count').textContent = items.length + ' question' + (items.length === 1 ? '' : 's');
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="padding:20px;color:var(--text-muted);">No questions yet. Add MCQ or essay items, then import them when building an exam.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = items.map((it) => `
+        <tr>
+          <td><span class="tag ${it.questionType === 'essay' ? 'tag-pending' : 'tag-done'}">${esc((it.questionType || 'mcq').toUpperCase())}</span></td>
+          <td><strong>${esc(it.prompt)}</strong>${it.tags ? `<br><span style="font-size:11px;color:var(--text-muted);">${esc(it.tags)}</span>` : ''}</td>
+          <td class="hide-mobile">${esc(it.subject || '—')}</td>
+          <td>${esc(it.points)}</td>
+          <td style="white-space:nowrap;">
+            <button class="action-btn" type="button" data-edit="${esc(it.id)}" title="Edit"><i class="ti ti-pencil"></i></button>
+            <button class="action-btn" type="button" data-del="${esc(it.id)}" title="Delete"><i class="ti ti-trash"></i></button>
+          </td>
+        </tr>`).join('');
+
+      const byId = Object.fromEntries(items.map((i) => [i.id, i]));
+      tbody.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => {
+        fillForm(byId[b.getAttribute('data-edit')]);
+        BLS.openModal('qb-new');
+      }));
+      tbody.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
+        if (!confirm('Delete this question from the bank?')) return;
+        try {
+          await API.school.questionBank.remove(b.getAttribute('data-del'));
+          BLS.toast('Deleted');
+          load();
+        } catch (e) { BLS.toast(e.message, 'error'); }
+      }));
+    } catch (e) {
+      tbody.innerHTML = `<tr><td colspan="5" style="padding:20px;color:var(--danger);">${esc(e.message)}</td></tr>`;
+    }
+  }
+
+  document.getElementById('qb-search').addEventListener('input', () => {
+    clearTimeout(window._qbT);
+    window._qbT = setTimeout(load, 280);
+  });
+
+  const addBtn = document.querySelector('[onclick*="qb-new"]');
+  if (addBtn) addBtn.addEventListener('click', resetForm);
+
+  document.getElementById('qb-save').addEventListener('click', async () => {
+    const type = document.getElementById('qb-type').value;
+    const body = {
+      questionType: type,
+      prompt: document.getElementById('qb-prompt').value,
+      points: parseFloat(document.getElementById('qb-points').value || '1'),
+      subject: document.getElementById('qb-subject').value,
+      tags: document.getElementById('qb-tags').value,
+    };
+    if (type === 'mcq') {
+      body.options = [0,1,2,3].map((i) => document.getElementById('qb-opt-' + i).value);
+      body.correctIndex = parseInt(document.getElementById('qb-correct').value, 10);
+    }
+    const editId = document.getElementById('qb-edit-id').value;
+    try {
+      if (editId) await API.school.questionBank.update(editId, body);
+      else await API.school.questionBank.create(body);
+      BLS.closeModal('qb-new');
+      BLS.toast(editId ? 'Updated' : 'Added to bank');
+      load();
+    } catch (e) { BLS.toast(e.message, 'error'); }
+  });
+
+  load();
+
+  // ---- Import from PDF ----
+  let pdfDraftQuestions = [];
+
+  function resetPdfModal() {
+    pdfDraftQuestions = [];
+    document.getElementById('qb-pdf-file').value = '';
+    document.getElementById('qb-pdf-error').style.display = 'none';
+    document.getElementById('qb-pdf-error').textContent = '';
+    document.getElementById('qb-pdf-step-upload').style.display = '';
+    document.getElementById('qb-pdf-step-review').style.display = 'none';
+    document.getElementById('qb-pdf-extract').style.display = '';
+    document.getElementById('qb-pdf-save').style.display = 'none';
+    document.getElementById('qb-pdf-list').innerHTML = '';
+  }
+
+  function pdfReviewRow(q, idx) {
+    const isMcq = q.questionType === 'mcq';
+    const opts = q.options || ['', '', '', ''];
+    const warn = q.needsReview
+      ? '<span class="tag tag-pending" style="margin-left:8px;" title="Correct answer not detected — please verify"><i class="ti ti-alert-triangle"></i> Verify answer</span>'
+      : '';
+    return `
+      <div class="qb-review-item" data-idx="${idx}" style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--surface);">
+        <div style="display:flex;align-items:flex-start;gap:10px;">
+          <input type="checkbox" class="qb-review-check" checked style="margin-top:6px;width:16px;height:16px;flex-shrink:0;"/>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
+              <span style="font-size:11px;font-weight:700;color:var(--text-muted);">#${idx + 1}</span>
+              <select class="form-control qb-review-type" style="width:auto;padding:4px 8px;font-size:12px;">
+                <option value="mcq" ${isMcq ? 'selected' : ''}>MCQ</option>
+                <option value="essay" ${!isMcq ? 'selected' : ''}>Essay</option>
+              </select>
+              ${warn}
+            </div>
+            <textarea class="form-control qb-review-prompt" rows="2" style="margin-bottom:8px;">${esc(q.prompt || '')}</textarea>
+            <div class="qb-review-mcq" style="display:${isMcq ? '' : 'none'};">
+              <div class="form-row">
+                <input class="form-control qb-review-opt" data-i="0" value="${esc(opts[0] || '')}" placeholder="Option 1"/>
+                <input class="form-control qb-review-opt" data-i="1" value="${esc(opts[1] || '')}" placeholder="Option 2"/>
+              </div>
+              <div class="form-row">
+                <input class="form-control qb-review-opt" data-i="2" value="${esc(opts[2] || '')}" placeholder="Option 3"/>
+                <input class="form-control qb-review-opt" data-i="3" value="${esc(opts[3] || '')}" placeholder="Option 4"/>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label style="font-size:11px;">Correct answer</label>
+                <select class="form-control qb-review-correct">
+                  <option value="0" ${(q.correctIndex ?? 0) === 0 ? 'selected' : ''}>Option 1</option>
+                  <option value="1" ${q.correctIndex === 1 ? 'selected' : ''}>Option 2</option>
+                  <option value="2" ${q.correctIndex === 2 ? 'selected' : ''}>Option 3</option>
+                  <option value="3" ${q.correctIndex === 3 ? 'selected' : ''}>Option 4</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderPdfReview() {
+    const list = document.getElementById('qb-pdf-list');
+    list.innerHTML = pdfDraftQuestions.map((q, i) => pdfReviewRow(q, i)).join('');
+    const needsReviewCount = pdfDraftQuestions.filter((q) => q.needsReview).length;
+    document.getElementById('qb-pdf-summary').textContent =
+      `Detected ${pdfDraftQuestions.length} question(s)` +
+      (needsReviewCount ? ` — ${needsReviewCount} need answer verification` : '');
+
+    list.querySelectorAll('.qb-review-type').forEach((sel) => sel.addEventListener('change', () => {
+      const row = sel.closest('.qb-review-item');
+      row.querySelector('.qb-review-mcq').style.display = sel.value === 'mcq' ? '' : 'none';
+    }));
+  }
+
+  document.getElementById('qb-pdf-open').addEventListener('click', () => {
+    resetPdfModal();
+    BLS.openModal('qb-pdf');
+  });
+
+  document.getElementById('qb-pdf-select-all').addEventListener('click', () => {
+    document.querySelectorAll('.qb-review-check').forEach((c) => { c.checked = true; });
+  });
+  document.getElementById('qb-pdf-select-none').addEventListener('click', () => {
+    document.querySelectorAll('.qb-review-check').forEach((c) => { c.checked = false; });
+  });
+
+  document.getElementById('qb-pdf-extract').addEventListener('click', async () => {
+    const fileInput = document.getElementById('qb-pdf-file');
+    const errorEl = document.getElementById('qb-pdf-error');
+    errorEl.style.display = 'none';
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) {
+      errorEl.textContent = 'Please choose a PDF file first.';
+      errorEl.style.display = 'block';
+      return;
+    }
+    const btn = document.getElementById('qb-pdf-extract');
+    const label = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="ti ti-loader"></i> Extracting…';
+    try {
+      const data = await API.school.questionBank.importPdf(file);
+      pdfDraftQuestions = data.questions || [];
+      renderPdfReview();
+      document.getElementById('qb-pdf-step-upload').style.display = 'none';
+      document.getElementById('qb-pdf-step-review').style.display = '';
+      btn.style.display = 'none';
+      document.getElementById('qb-pdf-save').style.display = '';
+    } catch (e) {
+      errorEl.textContent = e.message || 'Could not extract questions from this PDF.';
+      errorEl.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = label;
+    }
+  });
+
+  document.getElementById('qb-pdf-save').addEventListener('click', async () => {
+    const rows = Array.from(document.querySelectorAll('#qb-pdf-list .qb-review-item'));
+    const items = [];
+    rows.forEach((row) => {
+      if (!row.querySelector('.qb-review-check').checked) return;
+      const type = row.querySelector('.qb-review-type').value;
+      const prompt = row.querySelector('.qb-review-prompt').value.trim();
+      if (!prompt) return;
+      const item = { questionType: type, prompt, points: type === 'essay' ? 5 : 1 };
+      if (type === 'mcq') {
+        item.options = Array.from(row.querySelectorAll('.qb-review-opt')).map((inp) => inp.value);
+        item.correctIndex = parseInt(row.querySelector('.qb-review-correct').value, 10);
+      }
+      items.push(item);
+    });
+    if (!items.length) {
+      BLS.toast('Select at least one question to import', 'error');
+      return;
+    }
+    const btn = document.getElementById('qb-pdf-save');
+    const label = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="ti ti-loader"></i> Saving…';
+    try {
+      const res = await API.school.questionBank.bulkCreate(items);
+      BLS.toast(`${res.count} question(s) added to bank` + (res.skipped?.length ? ` — ${res.skipped.length} skipped` : ''));
+      BLS.closeModal('qb-pdf');
+      load();
+    } catch (e) {
+      BLS.toast(e.message || 'Import failed', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = label;
+    }
+  });
+
+  // ---- Paste / CSV import (reuses PDF review UI helpers) ----
+  let pasteDraftQuestions = [];
+
+  function resetPasteModal() {
+    pasteDraftQuestions = [];
+    document.getElementById('qb-paste-text').value = '';
+    document.getElementById('qb-csv-file').value = '';
+    document.getElementById('qb-paste-error').style.display = 'none';
+    document.getElementById('qb-paste-step-input').style.display = '';
+    document.getElementById('qb-paste-step-review').style.display = 'none';
+    document.getElementById('qb-paste-parse').style.display = '';
+    document.getElementById('qb-paste-save').style.display = 'none';
+    document.getElementById('qb-paste-list').innerHTML = '';
+  }
+
+  document.getElementById('qb-paste-open').addEventListener('click', () => {
+    resetPasteModal();
+    BLS.openModal('qb-paste');
+  });
+
+  document.getElementById('qb-template-dl')?.addEventListener('click', () => {
+    const rows = [
+      ['prompt', 'option1', 'option2', 'option3', 'option4', 'correct', 'points', 'type'],
+      ['What is the past of go?', 'goed', 'went', 'gone', 'going', '2', '1', 'mcq'],
+      ['Write three sentences about your weekend.', '', '', '', '', '', '5', 'essay'],
+    ];
+    const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'bristol-question-bank-template.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    BLS.toast('تم تنزيل القالب — افتحه بـ Excel');
+  });
+
+  document.getElementById('qb-paste-parse').addEventListener('click', async () => {
+    const errEl = document.getElementById('qb-paste-error');
+    errEl.style.display = 'none';
+    let csv = '';
+    const file = document.getElementById('qb-csv-file').files?.[0];
+    if (file) {
+      csv = await file.text();
+    }
+    const text = document.getElementById('qb-paste-text').value.trim();
+    if (!text && !csv) {
+      errEl.textContent = 'Paste questions or choose a CSV file.';
+      errEl.style.display = 'block';
+      return;
+    }
+    const btn = document.getElementById('qb-paste-parse');
+    btn.disabled = true;
+    try {
+      const res = await API.school.questionBank.parseText(csv ? { csv } : { text });
+      pasteDraftQuestions = res.questions || [];
+      document.getElementById('qb-paste-step-input').style.display = 'none';
+      document.getElementById('qb-paste-step-review').style.display = '';
+      document.getElementById('qb-paste-parse').style.display = 'none';
+      document.getElementById('qb-paste-save').style.display = '';
+      document.getElementById('qb-paste-summary').textContent =
+        `${pasteDraftQuestions.length} question(s) detected — review then save`;
+      document.getElementById('qb-paste-list').innerHTML = pasteDraftQuestions.map((q, i) => pdfReviewRow(q, i)).join('');
+      document.getElementById('qb-paste-list').querySelectorAll('.qb-review-type').forEach((sel) => {
+        sel.addEventListener('change', () => {
+          const row = sel.closest('.qb-review-item');
+          const mcq = row.querySelector('.qb-review-mcq');
+          if (mcq) mcq.style.display = sel.value === 'mcq' ? '' : 'none';
+        });
+      });
+    } catch (e) {
+      errEl.textContent = e.message || 'Parse failed';
+      errEl.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  document.getElementById('qb-paste-select-all')?.addEventListener('click', () => {
+    document.getElementById('qb-paste-list').querySelectorAll('.qb-review-check').forEach((c) => { c.checked = true; });
+  });
+  document.getElementById('qb-paste-select-none')?.addEventListener('click', () => {
+    document.getElementById('qb-paste-list').querySelectorAll('.qb-review-check').forEach((c) => { c.checked = false; });
+  });
+
+  document.getElementById('qb-paste-save').addEventListener('click', async () => {
+    const items = [];
+    document.getElementById('qb-paste-list').querySelectorAll('.qb-review-item').forEach((row) => {
+      if (!row.querySelector('.qb-review-check').checked) return;
+      const type = row.querySelector('.qb-review-type').value;
+      const prompt = row.querySelector('.qb-review-prompt').value.trim();
+      if (!prompt) return;
+      const item = { questionType: type, prompt, points: type === 'essay' ? 5 : 1 };
+      if (type === 'mcq') {
+        item.options = Array.from(row.querySelectorAll('.qb-review-opt')).map((inp) => inp.value);
+        item.correctIndex = parseInt(row.querySelector('.qb-review-correct').value, 10);
+      }
+      items.push(item);
+    });
+    if (!items.length) { BLS.toast('Select at least one question', 'error'); return; }
+    const btn = document.getElementById('qb-paste-save');
+    btn.disabled = true;
+    try {
+      const res = await API.school.questionBank.bulkCreate(items);
+      BLS.toast(`${res.count} question(s) added`);
+      BLS.closeModal('qb-paste');
+      load();
+    } catch (e) {
+      BLS.toast(e.message || 'Import failed', 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+});
+</script>
+</body>
+</html>
