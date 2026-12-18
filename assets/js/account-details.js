@@ -1,6 +1,6 @@
 /* Bristol — Admin "Account Details" modal: full view + edit of any user account,
-   including admin-controlled password reset. Shared across admin-students.html
-   and admin-teachers.html. */
+   including admin-controlled password reset. Shared across /admin/students
+   and /admin/teachers. */
 (function () {
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -8,6 +8,9 @@
   const STATUS_OPTIONS = ['active', 'pending', 'inactive', 'suspended'];
   const METADATA_LABELS = {
     grade: 'Grade / Class', department: 'Department', subject: 'Subject',
+    // Edited via dedicated Second Language dropdown (not listed twice)
+    secondLanguage: null,
+    second_language: null,
     guardian_name: 'Guardian Name', guardian_phone: 'Guardian Phone',
     avatar_url: null, // hidden — internal use only
   };
@@ -41,7 +44,12 @@
 
   function close() {
     const modal = document.getElementById('account-details-modal');
-    if (modal) modal.style.display = 'none';
+    if (!modal) return;
+    if (window.BLS?.closeModal) {
+      BLS.closeModal(modal.id);
+      modal.style.removeProperty('display');
+    }
+    else modal.style.display = 'none';
   }
 
   function credentialBox(label, password) {
@@ -110,7 +118,11 @@
   async function open(userId, onSaved) {
     const modal = ensureModal();
     modal.innerHTML = `<div class="modal" style="max-width:560px;"><div class="modal-body" style="padding:40px;text-align:center;"><p class="bls-loading">Loading account…</p></div></div>`;
-    modal.style.display = 'flex';
+    if (window.BLS?.openModal) {
+      modal.style.removeProperty('display');
+      BLS.openModal(modal.id);
+    }
+    else modal.style.display = 'flex';
 
     let user;
     try {
@@ -142,6 +154,17 @@
             </select>
           </div>
 
+          ${user.role === 'student' ? `
+          <div class="form-group">
+            <label>Second Language / اللغة التانية</label>
+            <select class="form-control" id="ad-second-lang">
+              <option value="">— Not set —</option>
+              <option value="French" ${(user.metadata?.secondLanguage || user.metadata?.second_language) === 'French' ? 'selected' : ''}>French — الفرنسية</option>
+              <option value="German" ${(user.metadata?.secondLanguage || user.metadata?.second_language) === 'German' ? 'selected' : ''}>German — الألمانية</option>
+            </select>
+            <p style="margin:6px 0 0;font-size:11.5px;color:var(--text-muted);">Per-student academic subject. Independent of other students.</p>
+          </div>` : ''}
+
           <div style="margin:14px 0;">
             <h5 style="margin:0 0 6px;font-size:13px;color:var(--text);">Additional Details</h5>
             ${metadataRows(user.metadata)}
@@ -162,13 +185,29 @@
     modal.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
     wireResetSection(modal, user.id);
 
-    modal.querySelector('#ad-save').addEventListener('click', async () => {
+    modal.querySelector('#ad-save').addEventListener('click', async (event) => {
+      const saveButton = event.currentTarget;
+      if (saveButton.disabled) return;
       const body = {
         full_name: modal.querySelector('#ad-full-name').value.trim(),
         email: modal.querySelector('#ad-email').value.trim() || null,
         phone: modal.querySelector('#ad-phone').value.trim() || null,
         status: modal.querySelector('#ad-status').value,
       };
+      if (user.role === 'student') {
+        const sl = modal.querySelector('#ad-second-lang')?.value || '';
+        body.metadata = {
+          ...(user.metadata || {}),
+          secondLanguage: sl || null,
+        };
+        if ('second_language' in (body.metadata || {})) {
+          if (sl) body.metadata.second_language = sl;
+          else delete body.metadata.second_language;
+        }
+      }
+      saveButton.disabled = true;
+      saveButton.dataset.originalHtml = saveButton.innerHTML;
+      saveButton.innerHTML = '<i class="ti ti-loader-2"></i> Saving…';
       try {
         await API.users.update(user.id, body);
         BLS.toast('Account updated');
@@ -176,6 +215,9 @@
         if (typeof onSaved === 'function') onSaved();
       } catch (e) {
         BLS.toast(e.message || 'Update failed', 'error');
+      } finally {
+        saveButton.disabled = false;
+        saveButton.innerHTML = saveButton.dataset.originalHtml || '<i class="ti ti-device-floppy"></i> Save Changes';
       }
     });
   }

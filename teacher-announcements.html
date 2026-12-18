@@ -1,17 +1,23 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<script src="demo/api-data.js"></script><script src="demo/demo-mock.js"></script>
+<base href="index.html"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="LMS"/>
 <meta name="theme-color" content="#0F1D45"/>
-<link rel="manifest" href="manifest.json?v=lms3"/>
+<link rel="apple-touch-startup-image" href="assets/images/splash.jpg?v=pwa7"/>
+<script id="bls-pwa-boot">
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__blsDeferredInstall=e;});
+if('serviceWorker' in navigator){(function(){var r=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__blsSwReloading||r)return;r=true;window.__blsSwReloading=true;location.reload();});navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');}).catch(function(){});})();}
+</script>
 <link rel="apple-touch-icon" href="icon-180.png?v=3"/>
 <title>Bristol — Announcements</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/></noscript>
 <link rel="stylesheet" href="assets/css/main.css"/>
 <link rel="stylesheet" href="assets/css/polish.css"/>
 <link rel="stylesheet" href="assets/css/teacher.css"/>
@@ -20,6 +26,8 @@
   .an-msg.ok{display:flex;background:#E8F5EE;color:#2E7D52;}
   .an-msg.err{display:flex;background:#FDECEC;color:#B3261E;}
   .an-empty{padding:22px 14px;color:#888;font-size:13px;text-align:center;}
+  .an-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center;}
+  .an-edit-grade{font-size:12px;color:#555;background:#F5F7FB;border:1px solid #E4E8F0;border-radius:8px;padding:10px 12px;}
 </style>
 </head><body>
 <div class="main">
@@ -27,40 +35,55 @@
   <div class="content">
 
     <div class="an-msg" id="an-msg"></div>
-    <div class="filter-bar"><button class="btn btn-primary" onclick="BLS.openModal('new-ann')"><i class="ti ti-plus"></i> New Announcement</button></div>
+    <div class="filter-bar"><button class="btn btn-primary" id="an-new-btn" type="button"><i class="ti ti-plus"></i> New Announcement</button></div>
     <div class="sec-card">
       <div id="an-list"><div class="an-empty">Loading…</div></div>
     </div>
-    <div class="modal-overlay" id="new-ann"><div class="modal"><div class="modal-header"><h3>New Announcement</h3><button class="modal-close" onclick="BLS.closeModal('new-ann')"><i class="ti ti-x"></i></button></div><div class="modal-body">
+    <div class="modal-overlay" id="new-ann"><div class="modal"><div class="modal-header"><h3 id="an-modal-title">New Announcement</h3><button class="modal-close" type="button" id="an-modal-close"><i class="ti ti-x"></i></button></div><div class="modal-body">
       <div class="form-group"><label>Title</label><input class="form-control" id="an-title" placeholder="e.g. Mid-Term Exam Reminder"/></div>
+      <div class="form-group" id="an-grade-wrap"><label>Send to classes — إرسال للفصول</label>
+        <div id="an-grade" class="grade-checks">Loading…</div>
+        <div style="font-size:11px;color:#888;margin-top:6px;">الإعلان هيوصل لكل طلاب الفصول المختارة + أولياء أمورهم. للرسالة لشخص واحد استخدم Messages.</div>
+      </div>
+      <div class="form-group" id="an-edit-grade-wrap" style="display:none;">
+        <label>Audience — الجمهور</label>
+        <div class="an-edit-grade" id="an-edit-grade-label"></div>
+        <div style="font-size:11px;color:#888;margin-top:6px;">الفصول مش بتتغير عند التعديل. لو محتاج فصول تانية انشر إعلان جديد.</div>
+      </div>
       <div class="form-group"><label>Message</label><textarea class="form-control" id="an-body" rows="4" placeholder="Write the announcement details…"></textarea></div>
       <div class="form-group">
-        <label>Attachment (optional) — مرفق اختياري</label>
-        <input class="form-control" type="file" id="an-file"
-          accept=".pptx,.ppt,.xlsx,.xls,.png,.jpg,.jpeg,.webp,image/*,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>
-        <div style="font-size:11px;color:#888;margin-top:6px;">PowerPoint, Excel, or image — max 30 MB</div>
+        <label>Attachments (optional) — مرفقات اختيارية</label>
+        <div id="an-current-file" style="display:none;font-size:12px;margin-bottom:8px;color:#555;"></div>
+        <input class="form-control" type="file" id="an-file" multiple
+          accept=".pdf,.doc,.docx,.pptx,.ppt,.xlsx,.xls,.png,.jpg,.jpeg,.webp,.mp3,.wav,.m4a,.aac,.ogg,.flac,image/*,audio/*,application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>
+        <label id="an-clear-file-wrap" style="display:none;font-size:12px;margin-top:8px;gap:6px;align-items:center;">
+          <input type="checkbox" id="an-clear-file"/> Remove current attachments — حذف المرفقات الحالية
+        </label>
+        <div id="an-file-status" style="display:none;font-size:12px;margin-top:6px;color:#2E7D52;"></div>
+        <div style="font-size:11px;color:#888;margin-top:6px;">Up to 10 files — PDF, PowerPoint, Excel, image, or audio — max 200 MB each</div>
+        <div class="bls-upload-bar" id="an-progress" style="margin-top:10px;"><div class="bls-upload-bar-track"><div class="bls-upload-bar-fill"></div></div><span class="bls-upload-bar-txt"></span></div>
       </div>
-    </div><div class="modal-footer"><button class="btn btn-outline" onclick="BLS.closeModal('new-ann')">Cancel</button><button class="btn btn-primary" id="an-publish">Publish</button></div></div></div>
+      <div class="an-msg" id="an-modal-msg" style="margin:0;"></div>
+    </div><div class="modal-footer"><button class="btn btn-outline" type="button" id="an-cancel">Cancel</button><button class="btn btn-primary" type="button" id="an-publish">Publish</button></div></div></div>
   </div>
 </div>
-<script src="assets/js/nav-config.js?v=20"></script>
-<script src="assets/js/i18n.js?v=87"></script>
-<script src="assets/js/components.js?v=87"></script>
-<script src="assets/js/sidebar.js?v=15"></script>
-<script src="assets/js/dashboard.js?v=15"></script>
-<script src="mock-backend.js"></script>
-<script src="assets/js/config.js?v=15"></script>
-<script src="assets/js/auth-api.js?v=87"></script>
-<script src="assets/js/api.js?v=15"></script>
-
-<script src="assets/js/app.js?v=87"></script>
+<script src="assets/js/nav-config.js?v=annFix1"></script>
+<script src="assets/js/i18n.js?v=i18nDevice1"></script>
+<script src="assets/js/components.js?v=annFix1"></script>
+<script src="assets/js/sidebar.js?v=annFix1"></script>
+<script src="assets/js/dashboard.js?v=annFix1"></script>
+<script src="assets/js/urls.js?v=pretty1"></script>
+<script src="assets/js/config.js?v=annFix1"></script>
+<script src="assets/js/auth-api.js?v=avatarDedupe20261119"></script>
+<script src="assets/js/api.js?v=annFix1"></script>
+<script src="assets/js/app.js?v=annFix1"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   BLS.initPage({
     role: 'teacher',
     page: 'announcements',
     title: 'Announcements — الإعلانات',
-    subtitle: 'Create and publish notices',
+    subtitle: 'إعلان للفصل كامل وأولياء الأمور',
     notifLink: 'teacher-notifications.html',
     profileLink: 'teacher-profile.html',
     actions: `<div class="tb-icon" onclick="location.href='teacher-announcements.html'"><i class="ti ti-bell"></i></div><button class="add-btn" onclick="location.href='teacher-content-library.html'"><i class="ti ti-plus"></i> Add Content</button>`
@@ -68,11 +91,30 @@ document.addEventListener('DOMContentLoaded', function() {
 
   const $ = (id) => document.getElementById(id);
   const msg = $('an-msg');
-  const flash = (t, type='ok') => { msg.className = 'an-msg ' + type; msg.innerHTML = `<i class="ti ti-${type==='ok'?'check':'alert-circle'}"></i> ${t}`; if(type==='ok') setTimeout(()=>{msg.className='an-msg';}, 5000); };
+  const modalMsg = $('an-modal-msg');
+  const flash = (t, type='ok', { inModal = false } = {}) => {
+    const el = (inModal && modalMsg) ? modalMsg : msg;
+    if (el) {
+      el.className = 'an-msg ' + type;
+      el.innerHTML = `<i class="ti ti-${type==='ok'?'check':'alert-circle'}"></i> ${t}`;
+      if (type==='ok' && el === msg) setTimeout(()=>{ msg.className='an-msg'; }, 5000);
+    }
+    if (window.BLS?.toast) BLS.toast(t, type === 'err' ? 'error' : 'success');
+  };
+  const clearModalMsg = () => { if (modalMsg) { modalMsg.className = 'an-msg'; modalMsg.innerHTML = ''; } };
   const esc = (s) => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-  // Call the backend directly via BLSAuth — no dependency on window.API
-  // (avoids stale service-worker cached api.js missing announcements helpers).
+  let editingId = null;
+  let editingAttachment = null;
+  /** @type {File[]} */
+  let pendingFiles = [];
+  const byId = new Map();
+  const attachList = (a) => {
+    if (Array.isArray(a?.attachments) && a.attachments.length) return a.attachments;
+    if (a?.attachmentUrl) return [{ url: a.attachmentUrl, name: a.attachmentName || 'Attachment' }];
+    return [];
+  };
+
   async function apiJson(path, options) {
     if (!window.BLSAuth || !BLSAuth.apiFetch) {
       throw new Error('Auth client not loaded — hard refresh the page (Ctrl+Shift+R).');
@@ -83,38 +125,184 @@ document.addEventListener('DOMContentLoaded', function() {
     if (!res.ok) throw new Error((data && data.error) || `Request failed (${res.status})`);
     return data;
   }
-  const annList = () => apiJson('/notifications/announcements?limit=100');
-  async function annCreate({ title, body, file }) {
-    if (file && window.BLSAuth?.apiUpload) {
+  const ANNOUNCEMENT_PAGE_SIZE = 100;
+  let loadedAnnouncements = [];
+  const annList = (offset = 0) => apiJson(`/notifications/announcements?limit=${ANNOUNCEMENT_PAGE_SIZE}&offset=${offset}`);
+  async function annCreate({ title, body, files, grade, grades, onProgress }) {
+    const gradeStr = grades || grade;
+    const list = files && files.length ? [...files] : [];
+    if (list.length && window.BLSAuth?.apiUpload) {
       const fd = new FormData();
       fd.append('title', title);
       fd.append('body', body || '');
-      fd.append('file', file);
-      const res = await BLSAuth.apiUpload('/notifications/announcements', fd);
+      if (gradeStr) fd.append('grades', gradeStr);
+      list.forEach((f) => fd.append('files', f));
+      const res = await BLSAuth.apiUpload('/notifications/announcements', fd, { onProgress });
       let data = null;
       try { data = await res.json(); } catch (_) {}
       if (!res.ok) throw new Error((data && data.error) || `Request failed (${res.status})`);
       return data;
     }
-    return apiJson('/notifications/announcements', { method: 'POST', body: JSON.stringify({ title, body }) });
+    return apiJson('/notifications/announcements', { method: 'POST', body: JSON.stringify({ title, body, grades: gradeStr || undefined }) });
   }
+  async function annUpdate(id, { title, body, files, clearAttachment, onProgress }) {
+    const list = files && files.length ? [...files] : [];
+    if (list.length && window.BLSAuth?.apiUpload) {
+      const fd = new FormData();
+      fd.append('title', title);
+      fd.append('body', body || '');
+      if (clearAttachment) fd.append('clearAttachment', 'true');
+      list.forEach((f) => fd.append('files', f));
+      const res = await BLSAuth.apiUpload(`/notifications/announcements/${id}`, fd, { method: 'PATCH', onProgress });
+      let data = null;
+      try { data = await res.json(); } catch (_) {}
+      if (!res.ok) throw new Error((data && data.error) || `Request failed (${res.status})`);
+      return data;
+    }
+    return apiJson(`/notifications/announcements/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ title, body, clearAttachment: clearAttachment || undefined }),
+    });
+  }
+  const annDelete = (id) => apiJson(`/notifications/announcements/${id}`, { method: 'DELETE' });
 
   function fileBtn(a) {
-    if (!a.attachmentUrl) return '';
-    const name = a.attachmentName || 'Attachment';
-    return `<button type="button" class="btn btn-outline btn-sm an-file-btn" data-url="${esc(a.attachmentUrl)}" data-name="${esc(name)}"><i class="ti ti-paperclip"></i> ${esc(name)}</button>`;
+    return attachList(a).map((f) =>
+      `<button type="button" class="btn btn-outline btn-sm an-file-btn" data-url="${esc(f.url)}" data-name="${esc(f.name || 'Attachment')}"><i class="ti ti-paperclip"></i> ${esc(f.name || 'Attachment')}</button>`
+    ).join(' ');
   }
 
-  async function load(){
+  function resetModal() {
+    editingId = null;
+    editingAttachment = null;
+    pendingFiles = [];
+    $('an-modal-title').textContent = 'New Announcement';
+    $('an-publish').textContent = 'Publish';
+    $('an-title').value = '';
+    $('an-body').value = '';
+    $('an-file').value = '';
+    $('an-clear-file').checked = false;
+    $('an-grade-wrap').style.display = '';
+    $('an-edit-grade-wrap').style.display = 'none';
+    $('an-current-file').style.display = 'none';
+    $('an-current-file').textContent = '';
+    $('an-clear-file-wrap').style.display = 'none';
+    const st = $('an-file-status');
+    if (st) { st.style.display = 'none'; st.textContent = ''; }
+    clearModalMsg();
+    if ($('an-grade') && window.BLSGradePick) BLSGradePick.fill($('an-grade'), window._anClasses || []);
+  }
+
+  function openCreate() {
+    resetModal();
+    BLS.openModal('new-ann');
+  }
+
+  function openEdit(a) {
+    editingId = a.id;
+    const files = attachList(a);
+    editingAttachment = files[0] || null;
+    pendingFiles = [];
+    $('an-modal-title').textContent = 'Edit Announcement — تعديل الإعلان';
+    $('an-publish').textContent = 'Save changes';
+    $('an-title').value = a.title || '';
+    $('an-body').value = a.body || '';
+    $('an-file').value = '';
+    $('an-clear-file').checked = false;
+    $('an-grade-wrap').style.display = 'none';
+    $('an-edit-grade-wrap').style.display = '';
+    $('an-edit-grade-label').textContent = a.targetGrade
+      ? `${a.targetGrade} · طلاب وأولياء أمور`
+      : (a.recipientCount != null ? `${a.recipientCount} recipients` : 'School-wide');
+    if (files.length) {
+      $('an-current-file').style.display = 'block';
+      $('an-current-file').textContent = `Current files: ${files.map((f) => f.name).join(', ')}`;
+      $('an-clear-file-wrap').style.display = 'flex';
+    } else {
+      $('an-current-file').style.display = 'none';
+      $('an-clear-file-wrap').style.display = 'none';
+    }
+    const st = $('an-file-status');
+    if (st) { st.style.display = 'none'; st.textContent = ''; }
+    clearModalMsg();
+    BLS.openModal('new-ann');
+  }
+
+  async function stageAnnouncementFiles(fileList) {
+    const raw = Array.from(fileList || []).filter(Boolean);
+    const st = $('an-file-status');
+    pendingFiles = [];
+    if (!raw.length) {
+      if (st) { st.style.display = 'none'; st.textContent = ''; }
+      return;
+    }
+    if (st) { st.style.display = 'block'; st.style.color = '#555'; st.textContent = 'Preparing files… جاري تجهيز الملفات…'; }
     try {
-      const { announcements } = await annList();
+      const ready = [];
+      for (const f of raw) {
+        if (window.BLSAuth?.ensureReadableFile) {
+          ready.push(await BLSAuth.ensureReadableFile(f, {
+            onStatus: (t) => { if (st) st.textContent = t; },
+          }));
+        } else {
+          ready.push(f);
+        }
+      }
+      pendingFiles = ready;
+      if (st) {
+        st.style.color = '#2E7D52';
+        st.textContent = ready.length === 1
+          ? `جاهز: ${ready[0].name}`
+          : `جاهز: ${ready.length} ملفات — اضغط Publish`;
+      }
+    } catch (err) {
+      pendingFiles = [];
+      $('an-file').value = '';
+      if (st) {
+        st.style.color = '#B3261E';
+        st.textContent = (window.BLSAuth && BLSAuth.friendlyUploadError(err)) || err.message || 'Could not read file';
+      }
+      flash((window.BLSAuth && BLSAuth.friendlyUploadError(err)) || err.message || 'Could not read file', 'err', { inModal: true });
+    }
+  }
+
+  async function load(reset = true){
+    try {
+      if (reset) loadedAnnouncements = [];
+      const { announcements = [] } = await annList(loadedAnnouncements.length);
+      loadedAnnouncements = loadedAnnouncements.concat(announcements);
       const box = $('an-list');
-      if (!announcements.length){ box.innerHTML = '<div class="an-empty">No announcements yet. Click “New Announcement” to publish one.</div>'; return; }
-      box.innerHTML = announcements.map(a => {
+      byId.clear();
+      loadedAnnouncements.forEach((a) => byId.set(a.id, a));
+      if (!loadedAnnouncements.length){ box.innerHTML = '<div class="an-empty">No announcements yet. Click “New Announcement” to publish one.</div>'; return; }
+      box.innerHTML = loadedAnnouncements.map(a => {
         const when = new Date(a.createdAt).toLocaleDateString([], {month:'short', day:'numeric'});
-        const reach = a.recipientCount != null ? `${a.recipientCount} student${a.recipientCount === 1 ? '' : 's'}` : 'All students';
-        return `<div class="list-item"><div class="li-info"><h5>${esc(a.title)}</h5><p>Published ${esc(when)} • ${esc(reach)}${a.body ? ' — ' + esc(a.body) : ''}</p>${fileBtn(a)}</div><span class="tag tag-done">Published</span></div>`;
+        const reach = a.targetGrade
+          ? `${a.targetGrade} · طلاب وأولياء أمور`
+          : (a.recipientCount != null ? `${a.recipientCount} students & parents` : 'School-wide');
+        return `<div class="list-item">
+          <div class="li-info">
+            <h5 class="announcement-title" data-authored-content data-announcement-authored data-no-translate translate="no">${esc(a.title)}</h5>
+            <p class="announcement-meta" data-bls-ui>Published ${esc(when)} • ${esc(reach)}</p>
+            ${a.body ? `<p class="announcement-body" data-authored-content data-announcement-authored data-no-translate translate="no">${esc(a.body)}</p>` : ''}
+            <div class="an-actions">
+              ${fileBtn(a)}
+              <button type="button" class="btn btn-outline btn-sm" data-edit="${esc(a.id)}"><i class="ti ti-pencil"></i> Edit</button>
+              <button type="button" class="btn btn-outline btn-sm" data-del="${esc(a.id)}" style="color:#B3261E;"><i class="ti ti-trash"></i> Delete</button>
+            </div>
+          </div>
+          <span class="tag tag-done">Published</span>
+        </div>`;
       }).join('');
+      if (announcements.length === ANNOUNCEMENT_PAGE_SIZE) {
+        box.insertAdjacentHTML('beforeend', `<div class="an-load-more-wrap" style="display:flex;justify-content:center;padding:16px;"><button type="button" class="btn btn-outline" data-load-more>Show more / عرض المزيد</button></div>`);
+        box.querySelector('[data-load-more]').addEventListener('click', async (event) => {
+          const button = event.currentTarget;
+          button.disabled = true;
+          button.textContent = 'Loading… جاري التحميل';
+          await load(false);
+        });
+      }
       box.querySelectorAll('.an-file-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
           try {
@@ -124,29 +312,108 @@ document.addEventListener('DOMContentLoaded', function() {
           }
         });
       });
+      box.querySelectorAll('[data-edit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const a = byId.get(btn.getAttribute('data-edit'));
+          if (a) openEdit(a);
+        });
+      });
+      box.querySelectorAll('[data-del]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-del');
+          const a = byId.get(id);
+          if (!window.confirm(`حذف الإعلان؟\n\n${a?.title || ''}\n\nهيختفي من عند الطلاب وأولياء الأمور.`)) return;
+          btn.disabled = true;
+          try {
+            await annDelete(id);
+            flash('تم حذف الإعلان.', 'ok');
+            load();
+          } catch (err) {
+            flash(err.message || 'Delete failed', 'err');
+            btn.disabled = false;
+          }
+        });
+      });
     } catch (err) {
       $('an-list').innerHTML = `<div class="an-empty">Could not load announcements: ${esc(err.message)}</div>`;
     }
   }
 
+  $('an-new-btn').addEventListener('click', openCreate);
+  $('an-modal-close').addEventListener('click', () => { BLS.closeModal('new-ann'); resetModal(); });
+  $('an-cancel').addEventListener('click', () => { BLS.closeModal('new-ann'); resetModal(); });
+  $('an-file').addEventListener('change', () => stageAnnouncementFiles($('an-file').files));
+
   $('an-publish').addEventListener('click', async () => {
     const title = $('an-title').value.trim();
     const body = $('an-body').value.trim();
-    const file = $('an-file').files?.[0] || null;
-    if (!title){ flash('Please enter a title.', 'err'); return; }
-    const btn = $('an-publish'); btn.disabled = true;
+    const files = pendingFiles.length ? pendingFiles.slice() : [];
+    const clearAttachment = !!$('an-clear-file')?.checked && !files.length;
+    clearModalMsg();
+    if (!title){ flash('اكتب عنوان الإعلان.', 'err', { inModal: true }); return; }
+
+    if (!editingId) {
+      const grade = $('an-grade') && window.BLSGradePick ? BLSGradePick.selected($('an-grade')).join(',') : '';
+      if (!grade){ flash('اختَر فصل واحد على الأقل قبل النشر.', 'err', { inModal: true }); return; }
+    }
+
+    // No window.confirm() — it blocks mobile File handles and hides errors behind the dialog.
+    const btn = $('an-publish');
+    const prevLabel = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = files.length ? 'Uploading…' : 'Publishing…';
+    const bar = $('an-progress');
+    const fill = bar?.querySelector('.bls-upload-bar-fill');
+    const txt = bar?.querySelector('.bls-upload-bar-txt');
     try {
-      const res = await annCreate({ title, body, file });
+      if (files.length && bar) {
+        bar.classList.add('show');
+        if (fill) fill.style.width = '0%';
+        if (txt) txt.textContent = 'Uploading 0%';
+      }
+      const onProgress = (p) => {
+        if (!bar) return;
+        const pct = (p && p.percent) || 0;
+        const processing = p && (p.phase === 'processing' || pct >= 100);
+        if (fill) fill.style.width = `${processing ? 100 : pct}%`;
+        if (txt) txt.textContent = processing ? 'Saving…' : `Uploading ${pct}%`;
+      };
+      if (editingId) {
+        await annUpdate(editingId, { title, body, files, clearAttachment, onProgress });
+        flash('تم حفظ التعديلات.', 'ok');
+      } else {
+        const grade = $('an-grade') && window.BLSGradePick ? BLSGradePick.selected($('an-grade')).join(',') : '';
+        const res = await annCreate({ title, body, files, grades: grade, onProgress });
+        flash(`تم النشر. طلاب: ${res.notifiedCount || 0} — أولياء أمور: ${res.parentCount || 0}.`, 'ok');
+      }
       BLS.closeModal('new-ann');
-      $('an-title').value = ''; $('an-body').value = ''; $('an-file').value = '';
-      flash(`Announcement published. Students notified: ${res.notifiedCount}, push sent: ${res.push ? res.push.sent : 0}.`, 'ok');
+      resetModal();
       load();
     } catch (err) {
-      flash(err.message || 'Failed to publish announcement.', 'err');
-    } finally { btn.disabled = false; }
+      flash((window.BLSAuth && BLSAuth.friendlyUploadError(err)) || err.message || (editingId ? 'Failed to save.' : 'Failed to publish announcement.'), 'err', { inModal: true });
+    } finally {
+      btn.disabled = false;
+      btn.textContent = prevLabel;
+      bar?.classList.remove('show');
+    }
   });
 
   load();
+
+  (async () => {
+    const box = $('an-grade');
+    if (!box) return;
+    try {
+      const data = await apiJson('/school/my-classes');
+      window._anClasses = data.classes || [];
+      const unique = window.BLSGradePick ? BLSGradePick.fill(box, window._anClasses) : [];
+      if (!unique.length) {
+        flash('No classes assigned yet — ask admin to assign a class first.', 'err');
+      }
+    } catch (_) {
+      flash('Could not load classes. Refresh and try again.', 'err');
+    }
+  })();
 });
 </script>
 </body>

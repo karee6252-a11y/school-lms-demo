@@ -1,17 +1,23 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<script src="demo/api-data.js"></script><script src="demo/demo-mock.js"></script>
+<base href="index.html"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="apple-mobile-web-app-title" content="LMS ADMIN"/>
 <meta name="theme-color" content="#0A0F1E"/>
-<link rel="manifest" href="manifest.json?v=lms3"/>
-<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+<link rel="apple-touch-startup-image" href="assets/images/splash.jpg?v=pwa7"/>
+<script id="bls-pwa-boot">
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__blsDeferredInstall=e;});
+if('serviceWorker' in navigator){(function(){var r=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__blsSwReloading||r)return;r=true;window.__blsSwReloading=true;location.reload();});navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');}).catch(function(){});})();}
+</script>
+<link rel="apple-touch-icon" href="icon-admin-180.png?v=pwa-admin9"/>
 <title>Bristol — Activity Log</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/></noscript>
 <link rel="stylesheet" href="assets/css/main.css"/>
 <link rel="stylesheet" href="assets/css/polish.css"/>
 <link rel="stylesheet" href="assets/css/admin.css"/>
@@ -20,30 +26,21 @@
   <header class="topbar" id="topbar"></header>
   <div class="content">
 
-    <div class="filter-bar"><div class="search-box"><i class="ti ti-search"></i><input type="text" id="act-search" placeholder="Search activities..."/></div>
-      <select class="form-control" style="width:auto;"><option>All Actions</option><option>Registration</option><option>Content</option><option>Attendance</option></select></div>
-    <div class="sec-card">
-      <div class="activity-item act-row"><div class="act-icon" style="background:#E8F0FF;color:#1B2E6B;"><i class="ti ti-user-plus"></i></div><div class="act-info"><h5>New student registered</h5><p>Layla Mostafa — Grade 8A • Admin User</p></div><div class="act-time">2m ago</div></div>
-      <div class="activity-item act-row"><div class="act-icon" style="background:#F3E8FF;color:#6B3FA0;"><i class="ti ti-video"></i></div><div class="act-info"><h5>Content uploaded</h5><p>Mr. Hassan — Grammar Unit 7</p></div><div class="act-time">15m ago</div></div>
-      <div class="activity-item act-row"><div class="act-icon" style="background:#FFF3E0;color:#BA7517;"><i class="ti ti-pencil"></i></div><div class="act-info"><h5>Assignment submitted</h5><p>18 students — English Essay</p></div><div class="act-time">1h ago</div></div>
-      <div class="activity-item act-row"><div class="act-icon" style="background:#E8F5EE;color:#2E7D52;"><i class="ti ti-check"></i></div><div class="act-info"><h5>Attendance recorded</h5><p>Grade 9A — 36/38 present • Mr. Hassan</p></div><div class="act-time">2h ago</div></div>
-      <div class="activity-item act-row"><div class="act-icon" style="background:#E8F0FF;color:#1B2E6B;"><i class="ti ti-file-check"></i></div><div class="act-info"><h5>Exam submitted</h5><p>12 students — Mid-Term English</p></div><div class="act-time">3h ago</div></div>
-    </div>
-    <script>document.addEventListener('DOMContentLoaded',()=>BLSDashboard.initSearch('act-search','.act-row'));</script>
+    <div class="filter-bar"><div class="search-box"><i class="ti ti-search"></i><input type="text" id="act-search" placeholder="Search activities..."/></div></div>
+    <div class="sec-card" id="act-list"><div class="an-empty" style="padding:22px 14px;color:#888;font-size:13px;text-align:center;">Loading…</div></div>
   </div>
 </div>
-<script src="assets/js/nav-config.js?v=93"></script>
-<script src="assets/js/i18n.js?v=93"></script>
-<script src="assets/js/components.js?v=93"></script>
-<script src="assets/js/sidebar.js"></script>
-<script src="assets/js/dashboard.js"></script>
-<script src="mock-backend.js"></script>
-<script src="assets/js/config.js?v=18"></script>
-<script src="assets/js/auth-api.js?v=93"></script>
-<script src="assets/js/api.js?v=18"></script>
-<script src="assets/js/bls-live.js?v=93"></script>
-
-<script src="assets/js/app.js?v=93"></script>
+<script src="assets/js/nav-config.js?v=adminFix1"></script>
+<script src="assets/js/i18n.js?v=i18nDevice1"></script>
+<script src="assets/js/components.js?v=adminFix1"></script>
+<script src="assets/js/sidebar.js?v=adminFix1"></script>
+<script src="assets/js/dashboard.js?v=adminFix1"></script>
+<script src="assets/js/urls.js?v=pretty1"></script>
+<script src="assets/js/config.js?v=adminFix1"></script>
+<script src="assets/js/auth-api.js?v=avatarDedupe20261119"></script>
+<script src="assets/js/api.js?v=adminFix1"></script>
+<script src="assets/js/bls-live.js?v=mobileKeyboard2"></script>
+<script src="assets/js/app.js?v=adminFix1"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   BLS.initPage({

@@ -2,21 +2,24 @@
 (function earlyLang() {
   try {
     const v = localStorage.getItem('bls_lang');
-    if (v === 'ar' || v === 'en') {
-      document.documentElement.lang = v;
-      document.documentElement.dir = v === 'ar' ? 'rtl' : 'ltr';
-      document.documentElement.dataset.lang = v;
-    } else {
-      document.documentElement.dataset.lang = 'en';
-    }
+    const deviceLanguages = Array.isArray(navigator.languages) ? navigator.languages : [navigator.language || ''];
+    const deviceDefault = deviceLanguages.some((language) => /^ar(?:-|$)/i.test(String(language))) ? 'ar' : 'en';
+    const selected = v === 'ar' || v === 'en' ? v : deviceDefault;
+    document.documentElement.lang = selected;
+    document.documentElement.dir = selected === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.dataset.lang = selected;
   } catch (_) {
-    document.documentElement.dataset.lang = 'en';
+    const deviceDefault = /^ar(?:-|$)/i.test(String(navigator.language || '')) ? 'ar' : 'en';
+    document.documentElement.lang = deviceDefault;
+    document.documentElement.dir = deviceDefault === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.dataset.lang = deviceDefault;
   }
 })();
 
 const BLSLang = {
   KEY: 'bls_lang',
   _lang: 'en',
+  _langReady: false,
   _delegated: false,
   _textSrc: typeof WeakMap !== 'undefined' ? new WeakMap() : null,
   _attrSrc: typeof WeakMap !== 'undefined' ? new WeakMap() : null,
@@ -54,25 +57,54 @@ const BLSLang = {
     'Notifications': 'الإشعارات',
     'Profile': 'الملف الشخصي',
     'Settings': 'الإعدادات',
-    'Child Progress': 'تقدم الأبناء',
+    'Child Progress': 'تقدم الطالب',
     'Reports': 'التقارير',
+    'Engagement & Participation': 'مشاركة وتفاعل المستخدمين',
+    'Student Engagement': 'تفاعل الطلاب',
+    'Parent Engagement': 'تفاعل أولياء الأمور',
+    'Active Students': 'الطلاب المتفاعلون',
+    'Inactive Students': 'الطلاب غير المتفاعلين',
+    'Active Parents': 'أولياء الأمور المتفاعلون',
+    'Inactive Parents': 'أولياء الأمور غير المتفاعلين',
+    'Login Rate': 'نسبة تسجيل الدخول',
+    'Engagement Rate': 'نسبة التفاعل',
+    'Total Students': 'إجمالي الطلاب',
+    'Total Parents': 'إجمالي أولياء الأمور',
+    'Student Engagement %': 'نسبة تفاعل الطلاب',
+    'Parent Engagement %': 'نسبة تفاعل أولياء الأمور',
+    'Student Login %': 'نسبة تسجيل دخول الطلاب',
+    'Parent Login %': 'نسبة تسجيل دخول أولياء الأمور',
+    'No activity recorded during this period.': 'لا يوجد نشاط مسجل خلال هذه الفترة.',
+    'Linked Children': 'الأبناء المرتبطون',
+    'Last Activity': 'آخر نشاط',
+    'Overview': 'نظرة عامة',
+    'Parents': 'أولياء الأمور',
     'My Classes': 'فصولي',
     'Students': 'الطلاب',
     'Question Bank': 'بنك الأسئلة',
-    'Leaderboard': 'المتصدرون',
+    'Leaderboard': 'لوحة المتصدرين',
     'Content Library': 'مكتبة المحتوى',
     'Announcements': 'الإعلانات',
     'Analytics': 'التحليلات',
     'Activity Log': 'سجل النشاط',
     'Student Enrollment': 'تسجيل الطلاب',
     'Teachers': 'المعلمون',
+    'HODs': 'رؤساء الأقسام',
+    'Head of Department': 'رئيس القسم',
+    'My Teachers': 'معلمو القسم',
+    'Teacher Uploads': 'محتوى المعلمين',
+    'MONITORING': 'المراقبة',
+    'Read only': 'عرض فقط',
     'Teacher Assignment': 'توزيع المعلمين',
     'Courses': 'المقررات',
-    'Schedule': 'الجدول',
+    'Schedule': 'الجدول الدراسي',
+    'Weekly Plan': 'الخطة الأسبوعية',
+    'School Library': 'مكتبة المدرسة',
     'Password Requests': 'طلبات كلمة المرور',
     'Sign Out': 'تسجيل الخروج',
     'Language': 'اللغة',
     'LANGUAGE SCHOOL': 'مدرسة اللغات',
+    'INTERNATIONAL SCHOOL': 'المدرسة الدولية',
     'MAIN': 'الرئيسية',
     'COMMUNICATION': 'التواصل',
     'ACCOUNT': 'الحساب',
@@ -81,10 +113,10 @@ const BLSLang = {
     'MANAGEMENT': 'الإدارة',
     'SYSTEM': 'النظام',
     'Home': 'الرئيسية',
-    'Tasks': 'واجبات',
-    'Chat': 'رسائل',
-    'Alerts': 'تنبيهات',
-    'Progress': 'تقدم',
+    'Tasks': 'المهام',
+    'Chat': 'المحادثات',
+    'Alerts': 'التنبيهات',
+    'Progress': 'التقدم',
     'Open menu': 'فتح القائمة',
     'STUDENT': 'طالب',
     'PARENT': 'ولي الأمر',
@@ -108,8 +140,28 @@ const BLSLang = {
     'Loading games…': 'جاري تحميل الألعاب…',
     'Loading reports…': 'جاري تحميل التقارير…',
     'Welcome': 'مرحباً',
-    'Recent Content': 'المحتوى الأخير',
+    'Recent Content': 'أحدث المحتوى',
     'Course Progress': 'تقدم المقررات',
+    'Attendance Rate': 'نسبة الحضور',
+    'Pending Tasks': 'المهام المعلقة',
+    'New Messages': 'رسائل جديدة',
+    'Academic Performance': 'الأداء الأكاديمي',
+    'School Notifications': 'إشعارات المدرسة',
+    'Overall Average': 'المتوسط العام',
+    'Subject Performance': 'أداء المواد',
+    'Performance Chart': 'مخطط الأداء',
+    'New Weekly Plan': 'خطة أسبوعية جديدة',
+    'Online Exams': 'الامتحانات الإلكترونية',
+    'Review Answers': 'مراجعة الإجابات',
+    'Allow New Attempt': 'السماح بمحاولة جديدة',
+    'Teacher Activity': 'نشاط المعلمين',
+    'Inactive Teachers': 'المعلمون غير النشطين',
+    'Time Remaining': 'الوقت المتبقي',
+    'Submit Exam': 'تسليم الامتحان',
+    'Save Answer': 'حفظ الإجابة',
+    'Save Questions': 'حفظ الأسئلة',
+    'Your answer…': 'إجابتك…',
+    'Timed exam': 'امتحان محدد بوقت',
     'Save': 'حفظ',
     'Cancel': 'إلغاء',
     'Delete': 'حذف',
@@ -292,6 +344,7 @@ const BLSLang = {
     'Sign in to access lessons, assignments and your academic progress.': 'سجّل الدخول للوصول إلى الدروس والواجبات وتقدّمك الدراسي.',
     "Follow your children's progress, attendance and school updates in one place.": 'تابع تقدّم أبنائك والحضور وتحديثات المدرسة في مكان واحد.',
     'Your Student ID is printed on your school card.': 'رقم الطالب مطبوع على بطاقة المدرسة.',
+    'Your ID is printed on your school card.': 'الرقم التعريفي مطبوع على بطاقة المدرسة.',
     "Your account is linked to your child's enrollment.": 'حسابك مرتبط بتسجيل ابنك في المدرسة.',
     'Assignments': 'الواجبات',
     'Points': 'النقاط',
@@ -347,6 +400,7 @@ const BLSLang = {
     'Account security and notifications': 'أمان الحساب والإشعارات',
     'Timetable management': 'إدارة الجدول الدراسي',
     'Review requests and set a new password for the account': 'مراجعة الطلبات وتعيين كلمة مرور جديدة',
+    'Review files, assignments, and exams uploaded by teachers': 'راجع الملفات والواجبات والامتحانات التي رفعها المعلمون',
     'Exportable school reports (PDF & CSV)': 'تقارير مدرسية قابلة للتصدير (PDF و CSV)',
     'School administration overview': 'نظرة عامة على إدارة المدرسة',
     'Course management': 'إدارة المقررات',
@@ -355,6 +409,7 @@ const BLSLang = {
     'Audit trail and user actions': 'سجل التدقيق وإجراءات المستخدمين',
     'Audit trail & activity log': 'سجل التدقيق والنشاط',
     'Performance and attendance reports': 'تقارير الأداء والحضور',
+    'Class performance reports': 'تقارير أداء الفصل',
     'Reusable MCQ & essay questions for exams': 'أسئلة اختيار من متعدد ومقالية قابلة لإعادة الاستخدام',
     'Student submissions, exams, and alerts': 'تسليم الطلاب والامتحانات والتنبيهات',
     'Student & parent communication': 'التواصل مع الطلاب وأولياء الأمور',
@@ -383,7 +438,7 @@ const BLSLang = {
     'Days Present': 'أيام الحضور',
     'Absence History': 'سجل الغياب',
     'Attendance Overview': 'نظرة عامة على الحضور',
-    'Academic Performance': 'الأداء الدراسي',
+    'Academic Performance': 'الأداء الأكاديمي',
     'Learning Engagement': 'التفاعل التعليمي',
     'Current Assignments': 'الواجبات الحالية',
     'Current Enrollments': 'التسجيلات الحالية',
@@ -393,6 +448,32 @@ const BLSLang = {
     'All Classes': 'كل الفصول',
     'All Actions': 'كل الإجراءات',
     'All requests': 'كل الطلبات',
+    'All types': 'كل الأنواع',
+    'All uploads': 'كل الرفعات',
+    'Files': 'الملفات',
+    'Files / materials': 'ملفات / مواد',
+    'All teachers': 'كل المعلمين',
+    'Content Review — مراجعة المحتوى': 'مراجعة المحتوى',
+    'Files uploaded': 'ملفات مرفوعة',
+    'Open file': 'فتح الملف',
+    'Open link': 'فتح الرابط',
+    'Review exam': 'مراجعة الامتحان',
+    'Review game': 'مراجعة اللعبة',
+    'Remove': 'حذف',
+    'No teacher uploads yet.': 'لا توجد رفعات من المعلمين بعد.',
+    'Remove this item from students?': 'حذف هذا العنصر عن الطلاب؟',
+    'Draft': 'مسودة',
+    'Published': 'منشور',
+    'Library': 'المكتبة',
+    'Search title, teacher, or class...': 'ابحث بالعنوان أو المعلم أو الفصل...',
+    'Upload Audio — رفع صوت': 'رفع صوت',
+    'Drop an audio file here or click to upload': 'أسقط ملف صوت هنا أو اضغط للرفع',
+    'Send to class — إرسال لفصل': 'إرسال لفصل',
+    'All students — كل الطلاب': 'كل الطلاب',
+    'One person — شخص واحد': 'شخص واحد',
+    'Whole class — فصل كامل': 'فصل كامل',
+    'Play Audio': 'تشغيل الصوت',
+    'Audio': 'صوت',
     'All students': 'كل الطلاب',
     'Default Class View': 'عرض الفصل الافتراضي',
 
@@ -437,7 +518,7 @@ const BLSLang = {
     'e.g. BLS-2025-0142': 'مثال: BLS-2025-0142',
     'Write the announcement details…': 'اكتب تفاصيل الإعلان…',
     'Attachment (optional) — مرفق اختياري': 'مرفق اختياري',
-    'PowerPoint, Excel, or image — max 30 MB': 'بوربوينت أو إكسل أو صورة — بحد أقصى 30 ميجا',
+    'PowerPoint, Excel, or image — max 80 MB': 'بوربوينت أو إكسل أو صورة — بحد أقصى 80 ميجا',
     'Title (optional — defaults to file name)': 'العنوان (اختياري — اسم الملف افتراضياً)',
     'Drop a file here or click to upload': 'أسقط ملفاً هنا أو اضغط للرفع',
     'Drop an image here or click to upload': 'أسقط صورة هنا أو اضغط للرفع',
@@ -473,13 +554,18 @@ const BLSLang = {
     'Content uploaded': 'تم رفع المحتوى',
 
     /* —— Misc labels —— */
-    'Mathematics': 'الرياضيات',
-    'Science': 'العلوم',
-    'Arabic': 'العربية',
-    'English': 'الإنجليزية',
-    'English Language': 'اللغة الإنجليزية',
-    'Social Studies': 'الدراسات الاجتماعية',
-    'Advanced English': 'إنجليزية متقدمة',
+    /* Academic subject names are NOT translated here — use BLSSubjects.displayLabel(). */
+    'Exam Questions': 'أسئلة الامتحان',
+    'Add MCQ': 'إضافة اختيار من متعدد',
+    'Add Essay': 'إضافة مقال',
+    'Import from Bank': 'استيراد من البنك',
+    'Grade Exam': 'تصحيح الامتحان',
+    'Grade Submissions': 'تصحيح التسليمات',
+    'No student submissions yet.': 'لا توجد تسليمات طلاب بعد.',
+    'Results': 'النتائج',
+    'Loading attempts…': 'جاري تحميل المحاولات…',
+    'The exam submits automatically when time runs out.': 'يُسلَّم الامتحان تلقائيًا عند انتهاء الوقت.',
+    'Time is up — submit your answers now. Auto-submit follows shortly.': 'انتهى الوقت — سلّم إجاباتك الآن. سيتم التسليم التلقائي بعد لحظات.',
     'DIGITAL': 'رقمي',
     'Learning Games — الألعاب': 'الألعاب التعليمية',
     'Learning Games — الألعاب التعليمية': 'الألعاب التعليمية',
@@ -502,13 +588,14 @@ const BLSLang = {
     [/^Could not load announcements:\s*(.+)$/i, (_, m) => `تعذر تحميل الإعلانات: ${m}`],
     [/^Announcement published\.\s*Students notified:\s*(\d+),\s*push sent:\s*(\d+)\.?$/i,
       (_, n, p) => `تم نشر الإعلان. تم إشعار ${n} طالب، وإرسال ${p} إشعار فوري.`],
-    [/^Published\s+(.+)\s+[•·]\s*(.+)$/i, (_, when, reach) => `نُشر ${when} • ${reach}`],
-    [/^No announcements yet\. Click .New Announcement. to publish one\.$/i,
-      () => 'لا توجد إعلانات بعد. اضغط «إعلان جديد» للنشر.'],
+    // Do NOT match "Published … — {authored body}" — announcements stay protected.
     [/^Please enter a title\.$/i, () => 'يرجى إدخال عنوان.'],
     [/^Failed to publish announcement\.$/i, () => 'فشل نشر الإعلان.'],
     [/^Could not open file$/i, () => 'تعذر فتح الملف'],
+    [/^File too large \(max 100 MB\)\.$/i, () => 'الملف كبير جداً (الحد الأقصى 100 ميجا). للحصة الطويلة استخدم يوتيوب.'],
+    [/^File too large \(max 80 MB\)\.$/i, () => 'الملف كبير جداً (الحد الأقصى 80 ميجا).'],
     [/^File too large \(max 30 MB\)\.$/i, () => 'الملف كبير جداً (الحد الأقصى 30 ميجا).'],
+    [/^Failed to fetch$/i, () => 'فشل الرفع. خلّي الشاشة مفتوحة وجرب تاني على واي فاي.'],
     [/^Loading.+$/i, (full) => {
       const map = {
         'Loading…': 'جاري التحميل…',
@@ -538,12 +625,12 @@ const BLSLang = {
     notifications: { en: 'Notifications', ar: 'الإشعارات' },
     profile: { en: 'Profile', ar: 'الملف الشخصي' },
     settings: { en: 'Settings', ar: 'الإعدادات' },
-    'child-progress': { en: 'Child Progress', ar: 'تقدم الأبناء' },
+    'child-progress': { en: 'Child Progress', ar: 'تقدم الطالب' },
     reports: { en: 'Reports', ar: 'التقارير' },
     classes: { en: 'My Classes', ar: 'فصولي' },
     students: { en: 'Students', ar: 'الطلاب' },
     'question-bank': { en: 'Question Bank', ar: 'بنك الأسئلة' },
-    leaderboard: { en: 'Leaderboard', ar: 'المتصدرون' },
+    leaderboard: { en: 'Leaderboard', ar: 'لوحة المتصدرين' },
     'content-library': { en: 'Content Library', ar: 'مكتبة المحتوى' },
     announcements: { en: 'Announcements', ar: 'الإعلانات' },
     analytics: { en: 'Analytics', ar: 'التحليلات' },
@@ -555,8 +642,12 @@ const BLSLang = {
     'teacher-assignment': { en: 'Teacher Assignment', ar: 'توزيع المعلمين' },
     admins: { en: 'Admins', ar: 'حسابات الإدارة' },
     courses: { en: 'Courses', ar: 'المقررات' },
-    schedule: { en: 'Schedule', ar: 'الجدول' },
+    schedule: { en: 'Schedule', ar: 'الجدول الدراسي' },
+    'weekly-plan': { en: 'Weekly Plan', ar: 'الخطة الأسبوعية' },
     'password-requests': { en: 'Password Requests', ar: 'طلبات كلمة المرور' },
+    'content-review': { en: 'Content Review', ar: 'مراجعة المحتوى' },
+    hods: { en: 'HODs', ar: 'رؤساء الأقسام' },
+    points: { en: 'Student Points', ar: 'نقاط الطلاب' },
   },
 
   sections: {
@@ -566,6 +657,7 @@ const BLSLang = {
     OVERVIEW: { en: 'OVERVIEW', ar: 'نظرة عامة' },
     CONTENT: { en: 'CONTENT', ar: 'المحتوى' },
     MANAGEMENT: { en: 'MANAGEMENT', ar: 'الإدارة' },
+    MONITORING: { en: 'MONITORING', ar: 'المراقبة' },
     SYSTEM: { en: 'SYSTEM', ar: 'النظام' },
   },
 
@@ -585,7 +677,10 @@ const BLSLang = {
   },
 
   init() {
-    this._lang = this.get();
+    this._buildReverse();
+    const stored = this._readStored();
+    this._lang = stored || 'en';
+    this._langReady = true;
     this._bindClicks();
     this.apply();
     this.mountSwitcher();
@@ -594,10 +689,52 @@ const BLSLang = {
     window.addEventListener('storage', (e) => {
       if (e.key === this.KEY && e.newValue) {
         this._lang = e.newValue === 'ar' ? 'ar' : 'en';
-        this.apply();
+        this._langReady = true;
         this._refreshUi();
       }
     });
+  },
+
+  _readStored() {
+    try {
+      const v = localStorage.getItem(this.KEY);
+      if (v === 'ar' || v === 'en') return v;
+    } catch (_) { /* ignore */ }
+    const d = document.documentElement.dataset.lang;
+    return (d === 'ar' || d === 'en') ? d : '';
+  },
+
+  _buildReverse() {
+    if (this._arToEn) return;
+    const map = {};
+    const add = (en, ar) => {
+      if (!en || !ar || en === ar) return;
+      map[String(ar).trim()] = String(en).trim();
+    };
+    Object.entries(this.phrases || {}).forEach(([en, ar]) => add(en, ar));
+    Object.values(this.dict || {}).forEach((pack) => {
+      if (pack && pack !== this.dict.en) {
+        Object.entries(pack).forEach(([key, ar]) => add((this.dict.en && this.dict.en[key]) || key, ar));
+      }
+    });
+    ['nav', 'sections', 'mobileBar'].forEach((group) => {
+      Object.values(this[group] || {}).forEach((pack) => {
+        if (pack && pack.en && pack.ar) add(pack.en, pack.ar);
+      });
+    });
+    this._arToEn = map;
+  },
+
+  /**
+   * Capture a stable UI English source for chrome nodes.
+   * NEVER reverse-map Arabic → English — that turned authored Arabic into UI English.
+   */
+  _englishSource(text) {
+    const s = String(text || '').trim();
+    if (!s) return s;
+    if (this.phrases[s]) return s; // already an English UI key
+    // Do not strip " — " tails. Do not _arToEn reverse.
+    return s;
   },
 
   _bindClicks() {
@@ -615,13 +752,8 @@ const BLSLang = {
   },
 
   get() {
-    try {
-      const v = localStorage.getItem(this.KEY);
-      if (v === 'ar' || v === 'en') return v;
-    } catch (_) { /* ignore */ }
-    const d = document.documentElement.dataset.lang;
-    if (d === 'ar' || d === 'en') return d;
-    return 'en';
+    if (this._langReady && (this._lang === 'ar' || this._lang === 'en')) return this._lang;
+    return this._readStored() || 'en';
   },
 
   isAr() {
@@ -667,15 +799,18 @@ const BLSLang = {
     return hasArabic && enLooksUi;
   },
 
+  /**
+   * UI dictionary only.
+   * - AR mode: English UI key → Arabic (phrases / patterns)
+   * - EN mode: leave text unchanged (never reverse Arabic authored → English)
+   * Never bilingual-split. Never language-detect authored content.
+   */
   phrase(text) {
     if (!text) return text;
     const s = String(text).trim();
-    if (!this.isAr()) {
-      // English: only collapse known bilingual UI labels, never live content.
-      if (this._isKnownBilingual(s)) return this.bilingual(s);
-      return s;
-    }
-    if (this._isKnownBilingual(s)) return this.bilingual(s);
+    if (this._looksAuthored(s)) return s;
+    // EN UI: keep as written. Chrome restore uses WeakMap English keys, not AR→EN.
+    if (!this.isAr()) return s;
     if (this.phrases[s]) return this.phrases[s];
     for (let i = 0; i < this.patterns.length; i++) {
       const [re, fn] = this.patterns[i];
@@ -718,9 +853,19 @@ const BLSLang = {
 
   set(lang) {
     const next = lang === 'ar' ? 'ar' : 'en';
+    if (this._langReady && this._lang === next) {
+      this.apply();
+      this._syncSwitcher();
+      return;
+    }
     this._lang = next;
+    this._langReady = true;
     try { localStorage.setItem(this.KEY, next); } catch (_) { /* ignore */ }
-    this.apply();
+    try {
+      document.documentElement.lang = next;
+      document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
+      document.documentElement.dataset.lang = next;
+    } catch (_) { /* ignore */ }
     this._refreshUi();
     this._syncSwitcher();
   },
@@ -729,54 +874,237 @@ const BLSLang = {
     this.set(this.get() === 'ar' ? 'en' : 'ar');
   },
 
+  /**
+   * Regions the TreeWalker must NEVER enter.
+   * Authored / live / identity content stays byte-stable across language switches.
+   * Rule: if uncertain whether text is UI or authored → protect it.
+   */
+  PROTECTED_CLOSEST: [
+    '[data-authored-content]',
+    '[data-no-translate]',
+    '[data-exam-authored]',
+    '[data-no-i18n]',
+    '[translate="no"]',
+    '[contenteditable="true"]',
+    'textarea',
+    'input',
+    '.bls-lang-switch',
+    '.sb-lang',
+    '.sb-user',
+    '.i18n-en',
+    '.i18n-ar',
+    '.data-table tbody',
+    '.msg-thread',
+    '.msg-body',
+    '.msg-bubble',
+    '.msg-bubble-body',
+    '[data-msg-body]',
+    '.msg-preview',
+    '.toast-container',
+    '[data-live]',
+    '.portal-hero-media',
+    '.portal-icon',
+    '.chart-area',
+    '.academic-subject',
+    '.teacher-label',
+    '.exam-subject',
+    '.exam-authored',
+    '.exam-li-info h5',
+    '.exam-question-prompt',
+    '.exam-question-header',
+    '.exam-choice-text',
+    '.exam-choice',
+    '.exam-question-points',
+    '.exam-choices',
+    '.exam-q-card',
+    '#exam-take-modal [data-exam-authored]',
+    '#exam-builder-modal [data-exam-authored]',
+    '#exam-grader-modal [data-exam-authored]',
+    '#exam-student-review-modal [data-exam-authored]',
+    '#exam-attempt-review-modal [data-exam-authored]',
+    '.announcement-body',
+    '.announcement-title',
+    '.announcement-meta',
+    '.assign-body',
+    '.assign-title',
+    '.assign-card h5',
+    '.assign-card > p',
+    '.wp-card-title',
+    '.wp-card-notes',
+    '.nt-detail-title',
+    '.nt-detail-body',
+    '.nt-detail-meta',
+    '.list-item .li-info h5',
+    '.list-item .li-info p',
+    '.lg-q-prompt',
+    '.lg-start-title',
+    '.lg-ans',
+    '[data-game-authored]',
+    '[data-lesson-authored]',
+    '[data-message-authored]',
+    '[data-announcement-authored]',
+    '[data-assignment-authored]',
+    '[data-schedule-authored]',
+    '[data-material-authored]',
+    '[data-weekly-plan-authored]',
+    '[data-notification-authored]',
+    '.person-name',
+    '.student-name',
+    '.user-name',
+  ].join(', '),
+
+  /**
+   * Chrome-only roots — NEVER walk document.body or .content.
+   * TreeWalker only touches known chrome shells.
+   * Authored content inside these roots must use data-no-translate / data-*-authored.
+   */
+  _chromeScopes() {
+    return [
+      document.getElementById('sidebar'),
+      document.getElementById('topbar'),
+      document.querySelector('.topbar'),
+      document.querySelector('.bls-mobile-bar'),
+      document.querySelector('.login-card'),
+      document.querySelector('.login-wrap'),
+      document.querySelector('.login-wrapper'),
+      document.querySelector('.auth-panel'),
+      document.querySelector('.portal-nav'),
+      document.querySelector('.portal-actions'),
+      ...document.querySelectorAll('[data-bls-ui]'),
+      ...document.querySelectorAll('.sec-header'),
+      ...document.querySelectorAll('.modal-footer, .modal-header h3.bls-ui-label'),
+      ...document.querySelectorAll('.filter-chips, .filter-chip'),
+      ...document.querySelectorAll('.stat-card > p, .qa-card > h5, .qa-card > p'),
+    ].filter(Boolean);
+  },
+
+  /** True if this node sits inside protected / authored content. */
+  isProtectedNode(node) {
+    const el = node?.nodeType === 1 ? node : node?.parentElement;
+    if (!el || !el.closest) return true;
+    if (el.closest(this.PROTECTED_CLOSEST)) return true;
+    // Authored exam content only — UI chrome inside exam modals remains free to translate.
+    if (el.closest('[data-exam-authored], [translate="no"], .exam-authored, .exam-question-prompt, .exam-question-header, .exam-choice-text, .exam-choice, .exam-question-points, .exam-choices, .exam-q-card')) return true;
+    return false;
+  },
+
+  /**
+   * Heuristic refuse for free-text (JS tx/phrase callers).
+   * Dictionary collisions must NOT force translation of authored text —
+   * DOM walking is opt-in via _isUiTranslateTarget instead.
+   */
+  _looksAuthored(text) {
+    const s = String(text || '').trim();
+    if (!s) return false;
+    // Mixed EN+AR long strings stay untouched.
+    const hasAr = /[\u0600-\u06FF]/.test(s);
+    const hasLat = /[A-Za-z]{3,}/.test(s);
+    if (hasAr && hasLat && s.length >= 12) return true;
+    // Any Arabic free text that is not being walked as UI chrome stays as-is in phrase().
+    // (UI Arabic labels are restored via WeakMap English keys / sidebar rebuild, not AR→EN.)
+    if (hasAr && s.length >= 2 && !this.phrases[s]) return true;
+    // Foreign-language academic content (German / French diacritics).
+    if (/[äöüÄÖÜßéèêëàâçœŒîïùûÉÈÊÀÂÇÎÏÙÛ]/.test(s)) return true;
+    if (/\?\s*$/.test(s) && s.length > 18) return true;
+    if (s.length > 90) return true;
+    if ((s.match(/[.!?](\s|$)/g) || []).length >= 2 && s.length > 40) return true;
+    return false;
+  },
+
+  /** Opt-in UI chrome only — never translate arbitrary content nodes. */
+  _isUiTranslateTarget(el) {
+    if (!el || !el.closest) return false;
+    return !!el.closest([
+      '[data-bls-ui]',
+      '[data-i18n]',
+      '[data-en][data-ar]',
+      '[data-bls-bi]',
+      '[data-i18n-placeholder]',
+      '.bls-ui-label',
+      '.filter-chip',
+      '.filter-chips',
+      '.sb-nav',
+      '.sb-link',
+      '.sb-section-title',
+      '.mobile-nav',
+      '.bls-mobile-bar',
+      '.topbar .tb-actions',
+      'label.remember',
+      '.login-card',
+      '.login-wrap',
+      '.auth-panel',
+      '.portal-nav',
+      '.portal-actions',
+      '.modal-footer',
+      '.stat-card > p',
+      '.qa-card > h5',
+      '.qa-card > p',
+    ].join(', '));
+  },
+
   _translateAttr(el, attr) {
+    if (this.isProtectedNode(el)) return;
+    if (!this._isUiTranslateTarget(el)) return;
     const cur = el.getAttribute(attr);
     if (!cur) return;
+    if (this._looksAuthored(cur)) return;
     if (!this._attrSrc) this._attrSrc = new WeakMap();
     let bag = this._attrSrc.get(el);
     if (!bag) { bag = {}; this._attrSrc.set(el, bag); }
-    if (bag[attr] == null) bag[attr] = cur;
-    const src = bag[attr];
-    el.setAttribute(attr, this.isAr() ? this.phrase(src) : (
-      /\s[—–]\s/.test(src) ? this.bilingual(src) : src
-    ));
+    if (bag[attr] == null) bag[attr] = this._englishSource(cur);
+    const src = bag[attr] || cur;
+    if (this._looksAuthored(src)) return;
+    // Only rewrite known English UI keys / patterns.
+    if (!(this.phrases[src] || this._matchedPattern(src))) return;
+    el.setAttribute(attr, this.phrase(src));
   },
 
   _translateTextNode(node) {
+    if (this.isProtectedNode(node)) return;
+    const parent = node.parentElement;
+    if (!this._isUiTranslateTarget(parent)) return;
     const raw = node.nodeValue;
     if (raw == null) return;
     const trimmed = raw.trim();
     if (!trimmed) return;
-    // Skip pure numbers / codes / emails
     if (/^[\d.%+\-\s:/]+$/.test(trimmed)) return;
     if (/@/.test(trimmed) && !/\s/.test(trimmed)) return;
+    if (this._looksAuthored(trimmed)) return;
     if (!this._textSrc) this._textSrc = new WeakMap();
-    if (!this._textSrc.has(node)) this._textSrc.set(node, trimmed);
-    const src = this._textSrc.get(node);
+    if (!this._textSrc.has(node)) this._textSrc.set(node, this._englishSource(trimmed));
+    const src = this._textSrc.get(node) || trimmed;
+    if (this._looksAuthored(src)) return;
+    // Opt-in chrome: only known English UI keys / AR patterns.
+    if (!(this.phrases[src] || this._matchedPattern(src))) return;
     const out = this.phrase(src);
     if (out !== trimmed) {
       node.nodeValue = raw.replace(trimmed, out);
-    } else if (!this.isAr() && trimmed !== src) {
-      node.nodeValue = raw.replace(trimmed, src);
     }
   },
 
+  _matchedPattern(s) {
+    if (!this.isAr()) return false;
+    for (let i = 0; i < this.patterns.length; i++) {
+      if (this.patterns[i][0].test(s)) return true;
+    }
+    return false;
+  },
+
   _walkTranslate(root) {
-    if (!root) return;
-    const skipTags = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE', 'SVG', 'NOSCRIPT']);
-    // Skip live/API regions — only chrome labels should be auto-walked.
-    const skipClosest = '.bls-lang-switch, .sb-lang, .i18n-en, .i18n-ar, [data-no-i18n], [contenteditable="true"], .content, .sec-card, .data-table, .msg-layout, .toast-container, [data-live]';
+    if (!root || this.isProtectedNode(root)) return;
+    const skipTags = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE', 'SVG', 'NOSCRIPT', 'INPUT']);
+    const skipClosest = this.PROTECTED_CLOSEST;
 
     root.querySelectorAll('input[placeholder], textarea[placeholder]').forEach((el) => {
-      if (el.closest(skipClosest)) return;
+      if (el.closest(skipClosest) || this.isProtectedNode(el)) return;
       this._translateAttr(el, 'placeholder');
     });
     root.querySelectorAll('[title]').forEach((el) => {
-      if (el.closest(skipClosest)) return;
+      if (el.closest(skipClosest) || this.isProtectedNode(el)) return;
       this._translateAttr(el, 'title');
     });
     root.querySelectorAll('[aria-label]').forEach((el) => {
-      if (el.closest(skipClosest)) return;
+      if (el.closest(skipClosest) || this.isProtectedNode(el)) return;
       this._translateAttr(el, 'aria-label');
     });
 
@@ -787,8 +1115,7 @@ const BLSLang = {
         const p = node.parentElement;
         if (!p || skipTags.has(p.tagName)) return NodeFilter.FILTER_REJECT;
         if (p.closest(skipClosest)) return NodeFilter.FILTER_REJECT;
-        if (p.closest('option') && p.tagName === 'OPTION') return NodeFilter.FILTER_ACCEPT;
-        // Don't translate user-typed values inside inputs
+        if (this.isProtectedNode(node)) return NodeFilter.FILTER_REJECT;
         if (p.tagName === 'INPUT' || p.tagName === 'TEXTAREA') return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       },
@@ -806,54 +1133,41 @@ const BLSLang = {
     root.dataset.lang = lang;
 
     document.querySelectorAll('[data-i18n]').forEach((el) => {
+      if (this.isProtectedNode(el)) return;
       const key = el.getAttribute('data-i18n');
       if (!key) return;
       el.textContent = this.t(key);
     });
 
     document.querySelectorAll('[data-en][data-ar]').forEach((el) => {
+      if (this.isProtectedNode(el)) return;
       el.textContent = this.isAr() ? el.getAttribute('data-ar') : el.getAttribute('data-en');
     });
 
     document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      if (this.isProtectedNode(el)) return;
       const key = el.getAttribute('data-i18n-placeholder');
       if (key) el.placeholder = this.t(key);
     });
 
-    // Preferred explicit bilingual sources
-    document.querySelectorAll('[data-bls-bi], .sec-header h4, .sec-header .link, .topbar h2, .topbar p, .form-header h3, .form-header p, .fg > label, .login-hint > div, .login-center > p').forEach((el) => {
-      if (el.closest('[data-i18n], [data-en], .i18n-en, .i18n-ar, .bls-lang-switch, .sb-lang')) return;
-      const raw = el.getAttribute('data-bls-bi-src') || el.textContent;
+    // Explicit bilingual UI only — never auto-split arbitrary headers (exam titles).
+    document.querySelectorAll('[data-bls-bi]').forEach((el) => {
+      if (this.isProtectedNode(el)) return;
+      const raw = el.getAttribute('data-bls-bi-src') || el.getAttribute('data-bls-bi') || el.textContent;
       if (!raw || !/\s[—–]\s/.test(raw)) return;
-      if (!el.getAttribute('data-bls-bi-src')) el.setAttribute('data-bls-bi-src', raw.trim());
-      if (el.children.length) {
-        const src = el.getAttribute('data-bls-bi-src');
-        el.textContent = this.bilingual(src.replace(/<[^>]+>/g, ''));
-      } else {
-        el.textContent = this.bilingual(el.getAttribute('data-bls-bi-src'));
-      }
+      if (!el.getAttribute('data-bls-bi-src')) el.setAttribute('data-bls-bi-src', String(raw).trim());
+      el.textContent = this.bilingual(el.getAttribute('data-bls-bi-src'));
     });
 
-    // Walk chrome only — never hydrate/API content trees (names, bodies, grades).
-    const scopes = [
-      document.getElementById('sidebar'),
-      document.getElementById('topbar'),
-      document.querySelector('.topbar'),
-      document.querySelector('.bls-mobile-bar'),
-      document.querySelector('.login-card'),
-      document.querySelector('.login-wrap'),
-      document.querySelector('.portal-page'),
-      ...document.querySelectorAll('.modal .modal-header, .modal-overlay .modal-header'),
-    ].filter(Boolean);
-
+    // Chrome / explicit UI only — do NOT walk .content (that caused bad + exam translations).
+    const scopes = this._chromeScopes();
     if (scopes.length) {
       scopes.forEach((el) => this._walkTranslate(el));
-    } else {
-      this._walkTranslate(document.body);
     }
 
     // Remember-me label: keep checkbox, translate trailing text
     document.querySelectorAll('label.remember').forEach((el) => {
+      if (this.isProtectedNode(el)) return;
       const input = el.querySelector('input');
       if (!input) return;
       const src = el.getAttribute('data-bls-ph-src') || 'Remember me';
@@ -865,22 +1179,30 @@ const BLSLang = {
   },
 
   _refreshUi() {
-    if (window.BLS && BLS._lastPageOpts && window.BLS_NAV) {
-      const opts = BLS._lastPageOpts;
-      const config = BLS_NAV[opts.role];
-      if (config) {
-        try {
-          BLS._renderSidebar(opts.role, config, opts.page);
-          BLS._renderTopbar(opts);
-          BLS._renderMobileBar(opts.role, opts.page);
-          BLS._bindNavClose();
-          if (window.BLSApp?.applyStoredPrefs) BLSApp.applyStoredPrefs();
-        } catch (_) { /* ignore */ }
+    if (this._refreshing) return;
+    this._refreshing = true;
+    try {
+      if (window.BLS && BLS._lastPageOpts && (typeof BLS_NAV !== 'undefined' || window.BLS_NAV)) {
+        const opts = BLS._lastPageOpts;
+        const navCfg = typeof BLS_NAV !== 'undefined' ? BLS_NAV : window.BLS_NAV;
+        const config = navCfg[opts.role];
+        if (config) {
+          try {
+            BLS._renderSidebar(opts.role, config, opts.page);
+            BLS._renderTopbar(opts);
+            BLS._renderMobileBar(opts.role, opts.page);
+            BLS._bindNavClose();
+            if (window.BLSApp?.applyStoredPrefs) BLSApp.applyStoredPrefs();
+          } catch (_) { /* ignore */ }
+        }
       }
+      this.apply();
+      this.mountSwitcher();
+      this._syncSwitcher();
+      window.dispatchEvent(new CustomEvent('bls:lang', { detail: { lang: this.get() } }));
+    } finally {
+      this._refreshing = false;
     }
-    this.apply();
-    this.mountSwitcher();
-    window.dispatchEvent(new CustomEvent('bls:lang', { detail: { lang: this.get() } }));
   },
 
   /** Floating EN/عربي on public pages; portal + dashboards use in-page controls */

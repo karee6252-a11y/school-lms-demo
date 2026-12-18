@@ -1,33 +1,41 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<script src="demo/api-data.js"></script><script src="demo/demo-mock.js"></script>
+<base href="index.html"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="bls-school-slug" content="stanford"/>
 <meta name="theme-color" content="#0F1D45"/>
-<link rel="manifest" href="manifest.json?v=lms3"/>
-<link rel="icon" type="image/png" href="favicon.png?v=3"/>
-<title>Bristol — Login</title>
-<link rel="preload" as="image" href="assets/images/login-hero.webp" type="image/webp"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<link rel="apple-touch-startup-image" href="assets/images/splash.jpg?v=pwa7"/>
+<script id="bls-pwa-boot">
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__blsDeferredInstall=e;});
+if('serviceWorker' in navigator){(function(){var r=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__blsSwReloading||r)return;r=true;window.__blsSwReloading=true;location.reload();});navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');}).catch(function(){});})();}
+</script>
+<link rel="icon" type="image/png" href="favicon.png?v=stanford-tab"/>
+<title>Stanford — Login</title>
+<link rel="preload" as="image" href="assets/images/login-hero.webp?v=pwa7" type="image/webp"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/></noscript>
 <link rel="stylesheet" href="assets/css/main.css"/>
 <link rel="stylesheet" href="assets/css/polish.css"/>
-<link rel="stylesheet" href="assets/css/auth-immersive.css?v=bristol-v120"/>
-<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+<link rel="stylesheet" href="assets/css/auth-immersive.css?v=pwa7"/>
+<link rel="apple-touch-icon" href="icon-180.png?v=pwa7"/>
 </head>
 <body class="auth-immersive">
 <div class="auth-stage">
   <div class="auth-photo" aria-hidden="true">
     <picture>
-      <source srcset="assets/images/login-hero.webp" type="image/webp"/>
-      <img src="assets/images/login-hero.jpg" alt="" width="1200" height="800" decoding="async" fetchpriority="high"/>
+      <source srcset="assets/images/login-hero.webp?v=pwa7" type="image/webp"/>
+      <img src="assets/images/login-hero.jpg?v=pwa7" alt="" width="1600" height="1000" decoding="async" fetchpriority="high"/>
     </picture>
     <div class="auth-photo-scrim"></div>
   </div>
@@ -47,8 +55,8 @@
 
       <div id="form-student">
         <div class="fg">
-          <label>Student ID / Email</label>
-          <div class="fg-wrap"><i class="ti ti-id-badge"></i><input id="student-identifier" type="text" autocomplete="username" placeholder="e.g. BLS-2025-0142"/></div>
+          <label>ID / Email</label>
+          <div class="fg-wrap"><i class="ti ti-id-badge"></i><input id="student-identifier" type="text" autocomplete="username" placeholder="e.g. SLS-2025-0142"/></div>
         </div>
         <div class="fg">
           <label>Password</label>
@@ -60,7 +68,7 @@
         </div>
         <div class="login-msg" id="student-msg"></div>
         <button class="auth-submit" id="student-login-btn" type="button">Sign In</button>
-        <div class="auth-hint"><i class="ti ti-info-circle"></i><div>Your Student ID is printed on your school card.</div></div>
+        <div class="auth-hint"><i class="ti ti-info-circle"></i><div>Your ID is printed on your school card.</div></div>
       </div>
 
       <div id="form-parent" style="display:none;">
@@ -81,7 +89,7 @@
         <div class="auth-hint"><i class="ti ti-info-circle"></i><div>Your account is linked to your child's enrollment.</div></div>
       </div>
 
-      <div class="auth-back"><a href="01_main_portal.html">← Back to Main Portal</a></div>
+      <div class="auth-back"><a href="index.html">← Back to Main Portal</a></div>
     </div>
   </div>
 </div>
@@ -89,7 +97,8 @@
 <script>
 (function () {
   const params = new URLSearchParams(location.search);
-  const role = params.get('role') === 'parent' ? 'parent' : 'student';
+  const path = (location.pathname || '').replace(/\/+$/, '');
+  const role = (path === '02_student_parent_login.html?role=parent' || params.get('role') === 'parent') ? 'parent' : 'student';
   const isParent = role === 'parent';
 
   function tx(en) {
@@ -97,7 +106,7 @@
   }
 
   function applyRole() {
-    document.title = isParent ? tx('Bristol — Parent Login') : tx('Bristol — Student Login');
+    document.title = isParent ? tx('Stanford — Parent Login') : tx('Stanford — Student Login');
     document.getElementById('form-student').style.display = isParent ? 'none' : 'block';
     document.getElementById('form-parent').style.display = isParent ? 'block' : 'none';
 
@@ -151,18 +160,18 @@
 })();
 </script>
 <script>
-if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {}); }
 </script>
-<script src="mock-backend.js"></script>
-<script src="assets/js/config.js"></script>
-<script src="assets/js/auth-api.js?v=bristol-v120"></script>
-<script src="assets/js/login.js?v=bristol-v121"></script>
+<script src="assets/js/urls.js?v=pretty1"></script>
+<script src="assets/js/config.js?v=slugfix5"></script>
+<script src="assets/js/auth-api.js?v=avatarDedupe20261119"></script>
+<script src="assets/js/login.js?v=stanford-v1"></script>
 <script>
   BLSLogin.bind({ role:'student', btn:'student-login-btn', identifier:'student-identifier', password:'student-password', msg:'student-msg', remember:'student-remember' });
   BLSLogin.bind({ role:'parent',  btn:'parent-login-btn',  identifier:'parent-identifier',  password:'parent-password',  msg:'parent-msg', remember:'parent-remember' });
 </script>
-<script src="assets/js/i18n.js?v=bristol-v120"></script>
-<script src="assets/js/app.js?v=bristol-v120"></script>
+<script src="assets/js/i18n.js?v=i18nDevice1"></script>
+<script src="assets/js/app.js?v=pdfand3"></script>
 <script>
   try { if (window.__blsApplyLoginRole) window.__blsApplyLoginRole(); } catch (_) {}
 </script>

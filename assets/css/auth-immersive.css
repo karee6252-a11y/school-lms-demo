@@ -1,15 +1,15 @@
 /* Shared immersive login (student / parent / teacher) */
 :root{ --pwa-yellow:#F5C518; --pwa-yellow-deep:#E0AE00; --ink:#0B1638; }
-html,body{height:100%;}
+html,body{min-height:100%;}
 body.auth-immersive{
   --font-heading:'Manrope','Segoe UI',var(--font);
-  margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
-  background:#0B1638;color:#fff;overflow-x:hidden;
+  margin:0;min-height:100vh;min-height:100dvh;height:auto;display:flex;flex-direction:column;
+  background:#0B1638;color:#fff;overflow:visible;
 }
 .auth-stage{position:relative;flex:1;display:flex;align-items:stretch;min-height:0;width:100%;}
-.auth-photo{position:absolute;inset:0;z-index:0;}
+.auth-photo{position:absolute;inset:0;z-index:0;overflow:hidden;}
 .auth-photo picture,.auth-photo img{
-  width:100%;height:100%;object-fit:cover;object-position:center 30%;
+  width:100%;height:100%;object-fit:cover;object-position:center 42%;
   display:block;transform:scale(1.06);
 }
 .auth-photo-scrim{
@@ -140,24 +140,40 @@ body.auth-immersive{
 .auth-back a:hover{color:#0F1D45;}
 
 /* Arabic / RTL */
-html[dir="rtl"] .auth-stage{flex-direction:row-reverse;}
 html[dir="rtl"] .auth-copy{text-align:right;}
 html[dir="rtl"] .auth-panel{text-align:right;}
 html[dir="rtl"] .auth-panel .fg-wrap i{left:auto;right:12px;}
 html[dir="rtl"] .auth-panel .fg-wrap input{padding:12px 40px 12px 14px;}
 html[dir="rtl"] .auth-hint{flex-direction:row-reverse;text-align:right;}
-html[dir="rtl"] .auth-role{flex-direction:row-reverse;}
 html[dir="rtl"] .auth-pills{justify-content:flex-end;}
 html[dir="rtl"] .auth-pills span{flex-direction:row-reverse;}
+@media(min-width:821px){
+  html[dir="rtl"] .auth-stage{flex-direction:row-reverse;}
+  html, body.auth-immersive{
+    height:100%;
+    overflow:hidden;
+  }
+  body.auth-immersive{
+    height:100dvh;
+    min-height:100dvh;
+    max-height:100dvh;
+    overflow:hidden;
+  }
+  .auth-stage{height:100%;min-height:0;overflow:hidden;}
+}
 
 @media(max-width:820px){
-  body.auth-immersive{min-height:100dvh;}
-  .auth-stage{flex-direction:column;justify-content:flex-start;min-height:100dvh;}
+  html,body{height:auto;min-height:100%;}
+  body.auth-immersive{
+    min-height:100dvh;height:auto;max-height:none;
+    overflow:visible !important;
+  }
+  .auth-stage{flex-direction:column;justify-content:flex-start;min-height:0;height:auto;overflow:visible;}
   .auth-photo{
     position:relative;inset:auto;flex:0 0 auto;
     height:clamp(170px, 30vh, 240px);width:100%;
   }
-  .auth-photo picture,.auth-photo img{transform:scale(1.08);object-position:center 25%;}
+  .auth-photo picture,.auth-photo img{transform:scale(1.08);object-position:center 42%;}
   .auth-photo-scrim{
     background:
       linear-gradient(180deg, rgba(8,14,32,.2) 0%, rgba(8,14,32,.45) 50%, #0B1638 100%),
@@ -170,6 +186,10 @@ html[dir="rtl"] .auth-pills span{flex-direction:row-reverse;}
   .auth-brand p{display:none;}
   .auth-copy{display:none;}
   html[dir="rtl"] .auth-stage{flex-direction:column;}
+  html[dir="rtl"] .auth-panel .fg-wrap i{left:auto;right:12px;}
+  html[dir="rtl"] .auth-panel .fg-wrap input{padding:12px 40px 12px 14px;}
+  html[dir="rtl"] body.auth-immersive,
+  html[dir="rtl"] .auth-stage{overflow-x:hidden;}
   .auth-panel-wrap{
     flex:1 1 auto;width:100%;align-items:stretch;justify-content:flex-start;
     padding:0;padding-bottom:env(safe-area-inset-bottom, 0);

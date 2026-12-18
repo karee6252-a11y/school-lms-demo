@@ -1,128 +1,370 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<script src="demo/api-data.js"></script><script src="demo/demo-mock.js"></script>
+<base href="index.html"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="LMS"/>
 <meta name="theme-color" content="#0F1D45"/>
-<link rel="manifest" href="manifest.json?v=lms3"/>
+<link rel="apple-touch-startup-image" href="assets/images/splash.jpg?v=pwa7"/>
+<script id="bls-pwa-boot">
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__blsDeferredInstall=e;});
+if('serviceWorker' in navigator){(function(){var r=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__blsSwReloading||r)return;r=true;window.__blsSwReloading=true;location.reload();});navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');}).catch(function(){});})();}
+</script>
 <link rel="apple-touch-icon" href="icon-180.png?v=3"/>
 <title>Bristol — School Library</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
-<link rel="stylesheet" href="assets/css/main.css"/>
-<link rel="stylesheet" href="assets/css/polish.css"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css?v=lms-teaSubj1"/>
+<link rel="stylesheet" href="assets/css/polish.css?v=subjFolders2"/>
 <link rel="stylesheet" href="assets/css/parent.css"/>
 </head><body>
 <div class="main">
   <header class="topbar" id="topbar"></header>
   <div class="content">
 
+    <div class="child-switch"><div class="bls-loading">Loading children…</div></div>
     <div class="filter-bar"><div class="search-box"><i class="ti ti-search"></i><input type="text" id="mat-search" placeholder="Search materials..."/></div>
       <button class="filter-chip active" data-f="all">All</button>
       <button class="filter-chip" data-f="library">School library</button>
       <button class="filter-chip" data-f="files">PDFs / Docs</button>
       <button class="filter-chip" data-f="images">Images</button>
+      <button class="filter-chip" data-f="audio">Audio</button>
       <button class="filter-chip" data-f="video">Videos</button></div>
-    <div class="assign-grid" id="mat-grid"><div style="padding:20px;color:#888;">Loading…</div></div>
+
+    <nav class="mat-crumb" id="mat-crumb" aria-label="Breadcrumb"></nav>
+    <div id="mat-grid"><div style="padding:20px;color:#888;">Loading…</div></div>
   </div>
 </div>
-<script src="assets/js/nav-config.js?v=bristol-v99"></script>
-<script src="assets/js/i18n.js?v=bristol-v99"></script>
-<script src="assets/js/components.js?v=bristol-v99"></script>
-<script src="assets/js/sidebar.js"></script>
-<script src="assets/js/dashboard.js"></script>
-<script src="mock-backend.js"></script>
-<script src="assets/js/config.js"></script>
-<script src="assets/js/auth-api.js?v=bristol-v99"></script>
-<script src="assets/js/api.js?v=bristol-v99"></script>
-<script src="assets/js/player.js?v=bristol-v99"></script>
-<script src="assets/js/app.js?v=bristol-v99"></script>
+<script src="assets/js/nav-config.js?v=subjFolders2"></script>
+<script src="assets/js/i18n.js?v=i18nDevice1"></script>
+<script src="assets/js/components.js?v=subjFolders2"></script>
+<script src="assets/js/sidebar.js?v=subjFolders2"></script>
+<script src="assets/js/dashboard.js?v=subjFolders2"></script>
+<script src="assets/js/urls.js?v=pretty1"></script>
+<script src="assets/js/config.js?v=subjFolders2"></script>
+<script src="assets/js/subjects.js?v=subjStable1"></script>
+<script src="assets/js/auth-api.js?v=avatarDedupe20261119"></script>
+<script src="assets/js/api.js?v=subjFolders2"></script>
+<script src="assets/js/parent-child.js?v=subjFolders2"></script>
+<script src="assets/js/player.js?v=lms-iosMedia1"></script>
+<script src="assets/js/app.js?v=subjFolders2"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   BLS.initPage({
     role: 'parent',
     page: 'materials',
     title: 'School Library — مكتبة المدرسة',
-    subtitle: 'Materials for your children & the whole school',
+    subtitle: 'مجلد لكل مادة يدرسها الابن',
     notifLink: 'parent-notifications.html',
     profileLink: 'parent-profile.html'
   });
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const ICON = { pdf:['ti-file-type-pdf','#993C1D'], doc:['ti-file-type-doc','#1B4E8B'], image:['ti-photo','#7A5C00'], video:['ti-brand-youtube','#E24B4A'], link:['ti-link','#555'], file:['ti-file','#555'], lesson:['ti-book','#1B2E6B'] };
+  const ICON = { pdf:['ti-file-type-pdf','#993C1D'], doc:['ti-file-type-doc','#1B4E8B'], image:['ti-photo','#7A5C00'], video:['ti-brand-youtube','#E24B4A'], audio:['ti-music','#6B3FA0'], link:['ti-link','#555'], file:['ti-file','#555'], lesson:['ti-book','#1B2E6B'] };
+  const OTHER_ID = (window.BLSSubjects && BLSSubjects.LEGACY_UNCATEGORIZED) || 'Uncategorized';
+
   let ALL = [];
   const BY_ID = new Map();
+  let MY_SUBJECTS = [];
+  let filter = 'all';
+  let term = '';
+  let openSubject = null;
+  let activeStudentId = null;
 
+  function subjectKey(l) {
+    if (l.subjectId && String(l.subjectId).trim()) {
+      const n = (window.BLSSubjects && BLSSubjects.normalize) ? BLSSubjects.normalize(l.subjectId) : null;
+      return n || String(l.subjectId).trim();
+    }
+    if (l.folderSubject && l.folderSubject !== OTHER_ID) return l.folderSubject;
+    if (window.BLSSubjects?.materialSubjectId) return BLSSubjects.materialSubjectId(l);
+    return OTHER_ID;
+  }
+  function subjectLabel(id) {
+    if (window.BLSSubjects?.metaFor) {
+      const m = BLSSubjects.metaFor(id);
+      return `${m.label} — ${m.labelAr}`;
+    }
+    return id;
+  }
   function isVideo(l) { return !!(window.BLSPlayer && BLSPlayer.isVideoLesson(l)); }
   function isImage(l) { return !!(window.BLSPlayer && BLSPlayer.isImageLesson(l)); }
+  function isAudio(l) { return !!(window.BLSPlayer && BLSPlayer.isAudioLesson && BLSPlayer.isAudioLesson(l)); }
+  function typeOk(l) {
+    if (filter === 'all') return true;
+    if (filter === 'library') return !!l.isSchoolLibrary;
+    if (filter === 'video') return isVideo(l);
+    if (filter === 'images') return isImage(l);
+    if (filter === 'audio') return isAudio(l);
+    if (filter === 'files') return ['pdf','doc','file'].includes(l.type);
+    return true;
+  }
+  function termOk(l) {
+    if (!term) return true;
+    return (l.title + ' ' + (l.subject || '') + ' ' + (l.folderSubject || '')).toLowerCase().includes(term);
+  }
+  function lessonsInSubject(subjectId) {
+    return ALL.filter((l) => subjectKey(l) === subjectId && typeOk(l) && termOk(l));
+  }
+  function countInSubject(subjectId) {
+    return ALL.filter((l) => subjectKey(l) === subjectId && typeOk(l) && termOk(l)).length;
+  }
+  /** Keep real my-subjects only. Never invent folders from lesson free-text. */
+  function mergeFoldersFromLessons(base) {
+    const map = new Map();
+    (base || []).forEach((s) => {
+      if (!s || !s.id || s.id === OTHER_ID) return;
+      map.set(s.id, s);
+    });
+    return [...map.values()].sort((a, b) => String(a.label).localeCompare(String(b.label)));
+  }
+
+  function fmtUploaded(d) {
+    if (window.BLSApp?.formatDateTime) return BLSApp.formatDateTime(d);
+    if (window.BLS?.formatDateTime) return BLS.formatDateTime(d);
+    if (!d) return '—';
+    return new Date(d).toLocaleString('en-GB', {
+      timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', year: 'numeric',
+      hour: 'numeric', minute: '2-digit', hour12: true,
+    });
+  }
 
   function cardFor(l){
     const [ic, color] = ICON[l.type] || ICON.lesson;
     const video = isVideo(l);
     const image = isImage(l);
-    const btn = video
+    const audio = isAudio(l);
+    const openBtn = video
       ? `<button type="button" class="btn btn-primary btn-sm btn-block" data-open="${esc(l.id)}"><i class="ti ti-player-play"></i> Watch</button>`
       : image
         ? `<button type="button" class="btn btn-primary btn-sm btn-block" data-open="${esc(l.id)}"><i class="ti ti-photo"></i> View Image</button>`
-        : (l.url ? `<button type="button" class="btn btn-primary btn-sm btn-block" data-file="${esc(l.url)}"><i class="ti ti-download"></i> View / Download</button>` : '');
-    return `<div class="assign-card mat-item" data-type="${esc(l.type)}" data-library="${l.isSchoolLibrary ? '1' : '0'}">
+        : audio
+          ? `<button type="button" class="btn btn-primary btn-sm btn-block" data-open="${esc(l.id)}"><i class="ti ti-music"></i> Play Audio</button>`
+          : (l.url
+            ? `<button type="button" class="btn btn-primary btn-sm btn-block" data-file="${esc(l.url)}"><i class="ti ti-download"></i> View / Download</button>`
+            : `<div class="meta" style="margin-top:8px;color:#888;"><i class="ti ti-info-circle"></i> No file or link attached</div>`);
+    const dlBtn = (l.id && (image || audio || (video && !(window.BLSPlayer && BLSPlayer.isYouTubeLesson && BLSPlayer.isYouTubeLesson(l)))))
+      ? `<button type="button" class="btn btn-outline btn-sm btn-block" data-dl="${esc(l.id)}" style="margin-top:6px;"><i class="ti ti-download"></i> Download</button>`
+      : '';
+    const uploaded = l.createdAt
+      ? `<div class="due" style="margin-top:4px;"><i class="ti ti-clock"></i> Uploaded: ${esc(fmtUploaded(l.createdAt))}</div>`
+      : '';
+    const teacherLbl = (window.BLSSubjects?.formatTeacherFromItem
+      ? BLSSubjects.formatTeacherFromItem(l)
+      : (l.teacherName || ''));
+    const teacherLine = teacherLbl
+      ? `<div class="meta teacher-label" style="margin-top:2px;">${esc(teacherLbl)}</div>`
+      : '';
+    return `<div class="assign-card mat-item">
       <div class="li-icon" style="background:#F0F3FF;color:${color};width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:12px;"><i class="ti ${ic}"></i></div>
-      <h5>${esc(l.title)}${l.isSchoolLibrary ? ' <span class="tag tag-done" style="font-size:10px;">Library</span>' : ''}</h5>
-      <div class="meta">${esc(l.subject || 'General')} • ${esc((l.type||'lesson').toUpperCase())}${l.grade ? ` • ${esc(l.grade)}` : ''}</div>
-      ${btn}
+      <h5 data-lesson-authored data-no-translate>${esc(l.title)}${l.isSchoolLibrary ? ' <span class="tag tag-done" style="font-size:10px;">Library</span>' : ''}</h5>
+      ${teacherLine}
+      <div class="meta">${esc((l.type||'lesson').toUpperCase())}${l.subject && l.folderSubject && l.subject !== l.folderSubject ? ` · ${esc(l.subject)}` : ''}</div>
+      ${uploaded}
+      ${openBtn}${dlBtn}
     </div>`;
   }
 
-  function wireGrid(grid) {
-    grid.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => {
+  function wireCards(root) {
+    root.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => {
       const lesson = BY_ID.get(b.getAttribute('data-open'));
       if (lesson && window.BLSPlayer) BLSPlayer.openModal(lesson);
       else if (window.BLS?.toast) BLS.toast('Media unavailable', 'error');
     }));
-    grid.querySelectorAll('[data-file]').forEach((b) => b.addEventListener('click', async () => {
+    root.querySelectorAll('[data-dl]').forEach((b) => b.addEventListener('click', async () => {
+      const lesson = BY_ID.get(b.getAttribute('data-dl'));
+      try {
+        if (!lesson || !window.BLSPlayer?.downloadLesson) throw new Error('Download unavailable');
+        await BLSPlayer.downloadLesson(lesson);
+        if (window.BLS?.toast) BLS.toast('Download started', 'success');
+      } catch (e) {
+        const msg = e.message || 'Download failed';
+        BLS.toast(msg, /YouTube/i.test(msg) ? 'info' : 'error');
+      }
+    }));
+    root.querySelectorAll('[data-file]').forEach((b) => b.addEventListener('click', async () => {
       try { await BLSAuth.openFile(b.getAttribute('data-file')); }
       catch (e) { BLS.toast(e.message || 'Could not open file', 'error'); }
     }));
   }
 
-  function render(list){
+  function renderCrumb() {
+    const el = $('mat-crumb');
+    if (!el) return;
+    if (!openSubject) {
+      el.innerHTML = `<span class="mat-crumb-here"><i class="ti ti-folders"></i> مواد الابن — Child subjects</span>`;
+      return;
+    }
+    el.innerHTML = `
+      <button type="button" class="mat-crumb-back" id="mat-back"><i class="ti ti-arrow-left"></i> كل المواد</button>
+      <span class="mat-crumb-sep">/</span>
+      <span class="mat-crumb-here"><i class="ti ti-folder-open"></i> ${esc(subjectLabel(openSubject))}</span>`;
+    el.querySelector('#mat-back')?.addEventListener('click', () => { openSubject = null; apply(); });
+  }
+
+  function renderFolders() {
     const grid = $('mat-grid');
-    if (!list.length){ grid.innerHTML = '<div style="padding:20px;color:#888;">No materials yet.</div>'; return; }
-    grid.innerHTML = list.map(cardFor).join('');
-    wireGrid(grid);
+    const folders = MY_SUBJECTS.slice();
+    const otherCount = countInSubject(OTHER_ID);
+    if (otherCount > 0) {
+      folders.push({ id: OTHER_ID, label: 'Other', labelAr: 'أخرى' });
+    }
+    if (!folders.length) {
+      grid.innerHTML = '<div style="padding:20px;color:#888;">لا توجد مواد مسجّلة لفصل الابن بعد.</div>';
+      return;
+    }
+    if (term) {
+      const hits = ALL.filter((l) => typeOk(l) && termOk(l));
+      if (!hits.length) {
+        grid.innerHTML = '<div style="padding:20px;color:#888;">No matching materials.</div>';
+        return;
+      }
+      grid.innerHTML = `<div class="assign-grid">${hits.map(cardFor).join('')}</div>`;
+      wireCards(grid);
+      return;
+    }
+    grid.innerHTML = `<div class="mat-folder-grid">${folders.map((s) => {
+      const n = countInSubject(s.id);
+      return `<button type="button" class="mat-folder" data-open-folder="${esc(s.id)}">
+        <span class="mat-folder-icon"><i class="ti ti-folder-filled"></i></span>
+        <span class="mat-folder-name">${esc(subjectLabel(s.id))}</span>
+        <span class="mat-folder-meta">${n}${ALL.length < _matTotal ? '+' : ''} ${n === 1 ? 'item' : 'items'}</span>
+      </button>`;
+    }).join('')}</div>`;
+    grid.querySelectorAll('[data-open-folder]').forEach((btn) => {
+      btn.addEventListener('click', () => { openSubject = btn.getAttribute('data-open-folder'); apply(); });
+    });
   }
 
-  let filter = 'all', term = '';
-  function apply(){
-    render(ALL.filter(l => {
-      const okF = filter === 'all'
-        || (filter === 'library' ? !!l.isSchoolLibrary
-          : (filter === 'video' ? isVideo(l)
-            : (filter === 'images' ? isImage(l)
-              : (filter === 'files' ? ['pdf','doc','file'].includes(l.type) : true))));
-      const okT = !term || (l.title + ' ' + (l.subject||'')).toLowerCase().includes(term);
-      return okF && okT;
-    }));
+  function renderInside() {
+    const grid = $('mat-grid');
+    const list = lessonsInSubject(openSubject);
+    if (!list.length) {
+      grid.innerHTML = '<div style="padding:20px;color:#888;">مفيش مواد في المجلد ده لسه.</div>';
+      return;
+    }
+    grid.innerHTML = `<div class="assign-grid">${list.map(cardFor).join('')}</div>`;
+    wireCards(grid);
   }
 
-  document.querySelectorAll('.filter-chip').forEach(chip => chip.addEventListener('click', () => {
-    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
-    chip.classList.add('active'); filter = chip.getAttribute('data-f'); apply();
+  let _matOffset = 0;
+  let _matTotal = 0;
+  let _matLoading = false;
+  let _searchTimer = null;
+  let _loadGen = 0;
+  const MAT_PAGE = 50;
+
+  function renderLoadMore() {
+    let wrap = document.getElementById('mat-load-more-wrap');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'mat-load-more-wrap';
+      wrap.style.cssText = 'padding:12px;text-align:center;';
+      $('mat-grid')?.after(wrap);
+    }
+    const hasMore = ALL.length < _matTotal;
+    if (!hasMore) {
+      wrap.innerHTML = _matTotal
+        ? `<span style="font-size:12px;color:#888;">${ALL.length} of ${_matTotal}</span>`
+        : '';
+      return;
+    }
+    wrap.innerHTML = `<button type="button" class="btn btn-outline btn-sm" id="mat-load-more">Load more (${ALL.length} / ${_matTotal})</button>`;
+    document.getElementById('mat-load-more')?.addEventListener('click', () => loadPage(false));
+  }
+
+  function apply() {
+    renderCrumb();
+    if (openSubject) renderInside();
+    else renderFolders();
+    renderLoadMore();
+  }
+
+  async function loadPage(reset) {
+    if (_matLoading && !reset) return;
+    _matLoading = true;
+    const gen = _loadGen;
+    try {
+      if (reset) {
+        _matOffset = 0;
+        ALL = [];
+        BY_ID.clear();
+        $('mat-grid').innerHTML = '<div style="padding:20px;color:#888;">Loading…</div>';
+      }
+      const deepLessonId = reset ? new URLSearchParams(location.search).get('lessonId') : null;
+      const params = { limit: deepLessonId ? 2000 : MAT_PAGE, offset: _matOffset };
+      if (activeStudentId) params.studentId = activeStudentId;
+      const res = await API.lessons.list(params);
+      if (gen !== _loadGen) return;
+      const batch = res.lessons || [];
+      _matTotal = typeof res.total === 'number' ? res.total : (_matOffset + batch.length);
+      ALL = reset ? batch : ALL.concat(batch);
+      batch.forEach((l) => BY_ID.set(l.id, l));
+      _matOffset = (typeof res.offset === 'number' ? res.offset : _matOffset) + batch.length;
+      apply();
+      if (deepLessonId) {
+        const lesson = BY_ID.get(String(deepLessonId));
+        if (lesson) {
+          openSubject = subjectKey(lesson);
+          apply();
+          requestAnimationFrame(() => {
+            const button = $('mat-grid').querySelector(`[data-open="${CSS.escape(String(deepLessonId))}"]`);
+            if (button) { button.classList.add('notification-target'); button.click(); return; }
+            const file = $('mat-grid').querySelector(`[data-file="${CSS.escape(String(lesson.url || ''))}"]`);
+            if (file) { file.classList.add('notification-target'); file.click(); }
+          });
+        } else if (window.BLS?.toast) BLS.toast('This study material is no longer available.', 'info');
+      }
+    } catch (err) {
+      if (gen !== _loadGen) return;
+      $('mat-grid').innerHTML = `<div style="padding:20px;color:#B3261E;">Could not load: ${esc(err.message)}</div>`;
+    } finally {
+      if (gen === _loadGen) _matLoading = false;
+    }
+  }
+
+  document.querySelectorAll('.filter-bar .filter-chip').forEach((chip) => chip.addEventListener('click', () => {
+    document.querySelectorAll('.filter-bar .filter-chip').forEach((c) => c.classList.remove('active'));
+    chip.classList.add('active');
+    filter = chip.getAttribute('data-f');
+    apply();
   }));
-  $('mat-search').addEventListener('input', (e) => { term = e.target.value.trim().toLowerCase(); apply(); });
+  $('mat-search').addEventListener('input', (e) => {
+    clearTimeout(_searchTimer);
+    const v = e.target.value.trim().toLowerCase();
+    _searchTimer = setTimeout(() => { term = v; apply(); }, 250);
+  });
+
+  async function loadForChild(studentId) {
+    _loadGen += 1;
+    activeStudentId = studentId || null;
+    openSubject = null;
+    const subjectsRes = studentId
+      ? await API.school.mySubjects({ studentId }).catch(() => ({ subjects: [] }))
+      : { subjects: [] };
+    MY_SUBJECTS = subjectsRes.subjects || [];
+    await loadPage(true);
+    MY_SUBJECTS = mergeFoldersFromLessons(subjectsRes.subjects || []);
+    apply();
+  }
 
   (async () => {
     try {
-      const { lessons } = await API.lessons.list();
-      ALL = lessons || [];
-      ALL.forEach((l) => BY_ID.set(l.id, l));
-      apply();
+      const ctx = window.BLSParentChild ? await BLSParentChild.getActiveChild() : { child: null };
+      await loadForChild(ctx.child?.id || null);
+      document.addEventListener('bls:child-changed', async (ev) => {
+        const id = ev?.detail?.child?.id || ev?.detail?.id || null;
+        try { await loadForChild(id); }
+        catch (err) { $('mat-grid').innerHTML = `<div style="padding:20px;color:#B3261E;">${esc(err.message)}</div>`; }
+      });
+    } catch (err) {
+      $('mat-grid').innerHTML = `<div style="padding:20px;color:#B3261E;">Could not load: ${esc(err.message)}</div>`;
     }
-    catch (err) { $('mat-grid').innerHTML = `<div style="padding:20px;color:#B3261E;">Could not load: ${esc(err.message)}</div>`; }
   })();
 });
 </script>

@@ -1,35 +1,97 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<script src="demo/api-data.js"></script><script src="demo/demo-mock.js"></script>
+<base href="index.html"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="LMS"/>
 <meta name="theme-color" content="#0F1D45"/>
-<link rel="manifest" href="manifest.json?v=lms3"/>
+<link rel="apple-touch-startup-image" href="assets/images/splash.jpg?v=pwa7"/>
+<script id="bls-pwa-boot">
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__blsDeferredInstall=e;});
+if('serviceWorker' in navigator){(function(){var r=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__blsSwReloading||r)return;r=true;window.__blsSwReloading=true;location.reload();});navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');}).catch(function(){});})();}
+</script>
 <link rel="apple-touch-icon" href="icon-180.png?v=3"/>
 <title>Bristol — Notifications</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
-<link rel="stylesheet" href="assets/css/main.css"/>
-<link rel="stylesheet" href="assets/css/polish.css"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css?v=notif22"/>
+<link rel="stylesheet" href="assets/css/polish.css?v=notif22"/>
 <link rel="stylesheet" href="assets/css/student.css"/>
 <style>
-  .nt-empty{padding:26px 14px;color:#888;font-size:13px;text-align:center;}
-  .list-item.unread{background:#F5F8FF;}
-  .list-item.unread h5::after{content:'NEW';margin-inline-start:8px;font-size:9px;font-weight:800;color:#E24B4A;background:#FFE8E8;padding:1px 6px;border-radius:6px;vertical-align:middle;}
-  .nt-actions{display:flex;justify-content:flex-end;margin-bottom:10px;}
+  body.dashboard-layout[data-bls-page="notifications"]{
+    overflow:hidden;height:100vh;height:100dvh;
+  }
+  body.dashboard-layout[data-bls-page="notifications"] .main{
+    height:100vh;height:100dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;min-width:0;
+  }
+  body[data-bls-page="notifications"] .content{
+    padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  body[data-bls-page="notifications"] .filter-bar{
+    position:sticky;top:0;z-index:30;display:flex;gap:8px;align-items:center;flex-wrap:nowrap;
+    overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 0 12px;
+    padding:8px 0 10px;border-bottom:1px solid var(--border);
+    background:color-mix(in srgb, var(--bg, #F2F4F9) 94%, transparent);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  }
+  body[data-bls-page="notifications"] .filter-bar::-webkit-scrollbar{display:none;}
+  body[data-bls-page="notifications"] .filter-chip{flex-shrink:0;}
+  body[data-bls-page="notifications"] .nt-actions{display:flex;justify-content:flex-end;margin-bottom:12px;}
+  body[data-bls-page="notifications"] #nt-card{margin-bottom:12px;overflow:visible;}
+  body[data-bls-page="notifications"] .list-item{align-items:flex-start;gap:12px;padding:14px 16px;cursor:pointer;}
+  body[data-bls-page="notifications"] .list-item .li-info{flex:1;min-width:0;}
+  body[data-bls-page="notifications"] .list-item .li-info h5{white-space:normal;line-height:1.35;font-size:14px;color:var(--text);}
+  body[data-bls-page="notifications"] .list-item .li-info p{
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+    line-height:1.45;margin-top:4px;color:var(--text-muted);
+  }
+  body[data-bls-page="notifications"] .list-item > span{flex-shrink:0;align-self:flex-start;font-size:11px !important;margin-top:2px;}
+  body[data-bls-page="notifications"] .nt-empty{padding:28px 16px;color:var(--text-muted,#888);font-size:13px;text-align:center;}
+  body[data-bls-page="notifications"] .list-item.unread{background:color-mix(in srgb, var(--theme-primary, #1B2E6B) 7%, #fff);}
+  body[data-bls-page="notifications"] .list-item.unread h5::after{
+    content:'NEW';margin-inline-start:8px;font-size:9px;font-weight:800;color:#E24B4A;background:#FFE8E8;padding:1px 6px;border-radius:6px;vertical-align:middle;
+  }
+  body[data-bls-page="notifications"] .nt-file{margin-top:8px;}
+  body[data-bls-page="notifications"] .nt-more{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--theme-primary,#1B2E6B);}
+  body[data-bls-page="notifications"] .nt-detail{position:fixed;inset:0;z-index:1200;display:none;align-items:flex-end;justify-content:center;}
+  body[data-bls-page="notifications"] .nt-detail.open{display:flex;}
+  body[data-bls-page="notifications"] .nt-detail-backdrop{position:absolute;inset:0;background:rgba(15,29,69,.45);}
+  body[data-bls-page="notifications"] .nt-detail-panel{
+    position:relative;width:min(560px,100%);max-height:min(88dvh,880px);overflow:auto;-webkit-overflow-scrolling:touch;
+    background:#fff;border-radius:18px 18px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom,0px));
+    box-shadow:0 -8px 32px rgba(0,0,0,.18);
+  }
+  body[data-bls-page="notifications"] .nt-detail-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px;}
+  body[data-bls-page="notifications"] .nt-detail-type{
+    display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;text-transform:uppercase;
+    color:#BA7517;background:#FFF3E0;padding:4px 10px;border-radius:999px;
+  }
+  body[data-bls-page="notifications"] .nt-detail-title{margin:8px 0 6px;font-size:18px;line-height:1.35;color:var(--text);}
+  body[data-bls-page="notifications"] .nt-detail-meta{font-size:12px;color:var(--text-muted,#888);margin-bottom:14px;}
+  body[data-bls-page="notifications"] .nt-detail-body{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.6;color:var(--text);}
+  body[data-bls-page="notifications"] .nt-detail-files{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
+  body[data-bls-page="notifications"] .nt-detail-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;}
+  @media (min-width:768px){
+    body[data-bls-page="notifications"] .nt-detail{align-items:center;padding:24px;}
+    body[data-bls-page="notifications"] .nt-detail-panel{border-radius:18px;max-height:min(82vh,820px);}
+  }
+  @media (max-width:767px){
+    body.dashboard-layout[data-bls-page="notifications"] .main{padding-bottom:calc(72px + env(safe-area-inset-bottom, 0px));}
+  }
 </style>
 </head><body>
 <div class="main">
   <header class="topbar" id="topbar"></header>
   <div class="content">
-
     <div class="filter-bar" id="nt-filters">
       <button class="filter-chip active" data-filter="all">All</button>
       <button class="filter-chip" data-filter="announcement">Announcements</button>
       <button class="filter-chip" data-filter="lesson">Lessons</button>
+      <button class="filter-chip" data-filter="weekly_plan">Weekly Plan</button>
     </div>
     <div class="nt-actions"><button class="btn btn-outline btn-sm" id="nt-read-all"><i class="ti ti-checks"></i> Mark all read</button></div>
     <div class="sec-card" id="nt-card">
@@ -37,17 +99,32 @@
     </div>
   </div>
 </div>
+
+<div class="nt-detail" id="nt-detail" aria-hidden="true">
+  <div class="nt-detail-backdrop" id="nt-detail-backdrop"></div>
+  <div class="nt-detail-panel" role="dialog" aria-modal="true" aria-labelledby="nt-detail-title">
+    <div class="nt-detail-top">
+      <span class="nt-detail-type" id="nt-detail-type">Announcement</span>
+      <button type="button" class="btn btn-ghost btn-sm" id="nt-detail-close" aria-label="Close"><i class="ti ti-x"></i> Close</button>
+    </div>
+    <h3 class="nt-detail-title" id="nt-detail-title"></h3>
+    <div class="nt-detail-meta" id="nt-detail-meta"></div>
+    <div class="nt-detail-body" id="nt-detail-body"></div>
+    <div class="nt-detail-files" id="nt-detail-files"></div>
+    <div class="nt-detail-actions" id="nt-detail-actions"></div>
+  </div>
+</div>
+
 <script src="assets/js/nav-config.js?v=20"></script>
-<script src="assets/js/i18n.js?v=87"></script>
-<script src="assets/js/components.js?v=87"></script>
+<script src="assets/js/i18n.js?v=i18nDevice1"></script>
+<script src="assets/js/components.js?v=152"></script>
 <script src="assets/js/sidebar.js?v=15"></script>
 <script src="assets/js/dashboard.js?v=15"></script>
-<script src="mock-backend.js"></script>
+<script src="assets/js/urls.js?v=pretty1"></script>
 <script src="assets/js/config.js?v=15"></script>
-<script src="assets/js/auth-api.js?v=87"></script>
+<script src="assets/js/auth-api.js?v=avatarDedupe20261119"></script>
 <script src="assets/js/api.js?v=15"></script>
-
-<script src="assets/js/app.js?v=87"></script>
+<script src="assets/js/app.js?v=pdfand3"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   BLS.initPage({
@@ -72,33 +149,123 @@ document.addEventListener('DOMContentLoaded', function() {
 
   const TYPE = {
     announcement: ['ti-speakerphone','#BA7517','#FFF3E0'],
-    lesson:       ['ti-file','#1B2E6B','#E8F0FF'],
-    general:      ['ti-bell','#2E7D52','#E8F5EE'],
+    lesson: ['ti-file','#1B2E6B','#E8F0FF'],
+    weekly_plan: ['ti-calendar-week','#0F6E56','#E3F5EF'],
+    general: ['ti-bell','#2E7D52','#E8F5EE'],
+  };
+  const TYPE_LABEL = {
+    announcement: 'Announcement — إعلان',
+    lesson: 'Lesson — درس',
+    weekly_plan: 'Weekly Plan — الخطة الأسبوعية',
+    general: 'Notification — إشعار',
   };
   function when(iso){
     const d = new Date(iso); const now = new Date();
     if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
     return d.toLocaleDateString([], {month:'short', day:'numeric'});
   }
+  function whenFull(iso){
+    try {
+      return new Date(iso).toLocaleString([], { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+    } catch (_) { return when(iso); }
+  }
+  function attachmentList(n) {
+    const list = Array.isArray(n.attachments) ? n.attachments.filter((a) => a && a.url) : [];
+    if (list.length) return list;
+    if (n.attachmentUrl) return [{ url: n.attachmentUrl, name: n.attachmentName || 'Attachment' }];
+    return [];
+  }
+
+  function notificationTarget(n) {
+    const params = new URLSearchParams(location.search);
+    let raw = n?.url || '';
+    if (n?.type === 'lesson') raw = `student-materials.html?lessonId=${encodeURIComponent(n.lessonId || '')}`;
+    else if (n?.type === 'assignment' && n.url && !new URL(n.url, location.origin).searchParams.has('assignmentId')) {
+      const u = new URL(n.url, location.origin); u.searchParams.set('assignmentId', n.assignmentId || ''); raw = u.pathname + u.search;
+    } else if (n?.type === 'exam' && n.url && !new URL(n.url, location.origin).searchParams.has('examId')) {
+      const u = new URL(n.url, location.origin); u.searchParams.set('examId', n.examId || ''); raw = u.pathname + u.search;
+    }
+    if (!raw || raw === 'student-notifications.html') {
+      raw = ({ lesson: 'student-materials.html', assignment: 'student-assignments.html', exam: 'student-exams.html', weekly_plan: 'student-weekly-plan.html', game: 'student-games.html', message: 'student-messages.html', grading: 'student-grades.html', submission: 'student-assignments.html' })[n?.type] || 'student-notifications.html';
+    }
+    try {
+      const u = new URL(raw, location.origin);
+      if (u.origin !== location.origin) return 'student-notifications.html';
+      return u.pathname + u.search + u.hash;
+    } catch (_) { return 'student-notifications.html'; }
+  }
+
 
   let all = [];
   let filter = 'all';
+  let openItem = null;
+
+  function closeDetail() {
+    openItem = null;
+    const sheet = $('nt-detail');
+    if (!sheet) return;
+    sheet.classList.remove('open');
+    sheet.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  function openDetail(n) {
+    openItem = n;
+    const type = n.type || 'general';
+    const [ic] = TYPE[type] || TYPE.general;
+    $('nt-detail-type').innerHTML = `<i class="ti ${ic}"></i> <span data-bls-ui data-bls-bi>${esc(TYPE_LABEL[type] || TYPE_LABEL.general)}</span>`;
+    $('nt-detail-title').textContent = n.title || 'Notification';
+    $('nt-detail-title').setAttribute('data-authored-content', 'true');
+    $('nt-detail-title').setAttribute('data-notification-authored', 'true');
+    $('nt-detail-title').setAttribute('data-no-translate', 'true');
+    $('nt-detail-title').setAttribute('translate', 'no');
+    const meta = [];
+    if (n.actorName) meta.push(n.actorName);
+    if (n.createdAt) meta.push(whenFull(n.createdAt));
+    $('nt-detail-meta').textContent = meta.join(' · ');
+    $('nt-detail-meta').setAttribute('data-authored-content', 'true');
+    $('nt-detail-meta').setAttribute('data-no-translate', 'true');
+    $('nt-detail-body').textContent = String(n.body || '').trim() || 'No message body.';
+    $('nt-detail-body').setAttribute('data-authored-content', 'true');
+    $('nt-detail-body').setAttribute('data-notification-authored', 'true');
+    $('nt-detail-body').setAttribute('data-no-translate', 'true');
+    $('nt-detail-body').setAttribute('translate', 'no');
+    const files = attachmentList(n);
+    const filesEl = $('nt-detail-files');
+    filesEl.innerHTML = files.map((f, i) => (
+      `<button type="button" class="btn btn-outline btn-sm nt-detail-file" data-i="${i}"><i class="ti ti-paperclip"></i> ${esc(f.name || 'Attachment')}</button>`
+    )).join('');
+    filesEl.querySelectorAll('.nt-detail-file').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const f = files[Number(btn.getAttribute('data-i'))];
+        if (!f) return;
+        try { await BLSAuth.openFile(f.url, f.name || 'Attachment'); }
+        catch (err) { if (window.BLS?.toast) BLS.toast(err.message || 'Could not open file', 'error'); }
+      });
+    });
+    $('nt-detail-actions').innerHTML = `<button type="button" class="btn btn-primary btn-sm" id="nt-detail-done"><i class="ti ti-check"></i> Done</button>`;
+    $('nt-detail-done')?.addEventListener('click', closeDetail);
+    $('nt-detail').classList.add('open');
+    $('nt-detail').setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
 
   function render(){
     const box = $('nt-list');
     const items = filter === 'all' ? all : all.filter(n => (n.type||'general') === filter);
     if (!items.length){ box.innerHTML = '<div class="nt-empty">No notifications yet.</div>'; return; }
-    box.innerHTML = items.map(n => {
+    box.innerHTML = items.map((n, i) => {
       const [ic, color, bg] = TYPE[n.type] || TYPE.general;
       const actor = n.actorAvatar
         ? `<img class="bls-avatar" data-bls-avatar="${esc(n.actorAvatar)}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0;"/>`
         : `<div class="li-icon" style="background:${bg};color:${color};"><i class="ti ${ic}"></i></div>`;
-      const file = n.attachmentUrl
-        ? `<button type="button" class="btn btn-outline btn-sm nt-file" data-url="${esc(n.attachmentUrl)}" data-name="${esc(n.attachmentName || 'Attachment')}"><i class="ti ti-paperclip"></i> ${esc(n.attachmentName || 'Attachment')}</button>`
+      const files = attachmentList(n);
+      const file = files[0]
+        ? `<button type="button" class="btn btn-outline btn-sm nt-file" data-url="${esc(files[0].url)}" data-name="${esc(files[0].name || 'Attachment')}"><i class="ti ti-paperclip"></i> ${esc(files[0].name || 'Attachment')}</button>`
         : '';
-      return `<div class="list-item${n.read ? '' : ' unread'}">
+      return `<div class="list-item${n.read ? '' : ' unread'}" data-idx="${i}" role="button" tabindex="0">
         ${actor}
-        <div class="li-info"><h5>${esc(n.title)}</h5><p>${esc(n.body || '')}${n.actorName ? ` · ${esc(n.actorName)}` : ''}</p>${file}</div>
+        <div class="li-info"><h5 data-authored-content data-notification-authored data-no-translate translate="no">${esc(n.title)}</h5><p data-authored-content data-notification-authored data-no-translate translate="no">${esc(n.body || '')}${n.actorName ? ` · ${esc(n.actorName)}` : ''}</p>${file}<span class="nt-more" data-bls-ui data-bls-bi>Tap to read full — اضغط لقراءة الرسالة كاملة</span></div>
         <span style="font-size:10px;color:#AAA;white-space:nowrap;">${esc(when(n.createdAt))}</span>
       </div>`;
     }).join('');
@@ -110,6 +277,29 @@ document.addEventListener('DOMContentLoaded', function() {
         catch (err) { if (window.BLS?.toast) BLS.toast(err.message || 'Could not open file', 'error'); }
       });
     });
+    box.querySelectorAll('[data-idx]').forEach((el) => {
+      const open = async () => {
+        const n = items[Number(el.getAttribute('data-idx'))];
+        if (!n) return;
+        if (!n.read && n.id) {
+          try {
+            await apiJson('/notifications/read', { method: 'POST', body: JSON.stringify({ notificationId: n.id }) });
+            n.read = true;
+            el.classList.remove('unread');
+          } catch (_) {}
+        }
+        const target = notificationTarget(n);
+        if (target !== 'student-notifications.html' && !target.startsWith('student-notifications.html?')) {
+          location.href = target;
+          return;
+        }
+        openDetail(n);
+      };
+      el.addEventListener('click', open);
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+      });
+    });
   }
 
   async function load(){
@@ -117,6 +307,12 @@ document.addEventListener('DOMContentLoaded', function() {
       const { notifications } = await apiJson('/notifications?limit=100');
       all = notifications || [];
       render();
+      const notificationId = new URLSearchParams(location.search).get('notificationId');
+      const selected = notificationId && all.find((item) => String(item.id) === String(notificationId));
+      if (selected) {
+        if (!selected.read) apiJson('/notifications/read', { method: 'POST', body: JSON.stringify({ notificationId: selected.id }) }).catch(() => {});
+        openDetail(selected);
+      }
     } catch (err) {
       $('nt-list').innerHTML = `<div class="nt-empty">Could not load notifications: ${esc(err.message)}</div>`;
     }
@@ -137,6 +333,10 @@ document.addEventListener('DOMContentLoaded', function() {
       if (window.BLS && BLS.toast) BLS.toast('All notifications marked read');
     } catch (_) {}
   });
+
+  $('nt-detail-close')?.addEventListener('click', closeDetail);
+  $('nt-detail-backdrop')?.addEventListener('click', closeDetail);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openItem) closeDetail(); });
 
   load();
   window.addEventListener('bls:live-refresh', load);

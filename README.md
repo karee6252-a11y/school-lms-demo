@@ -1,24 +1,35 @@
-# Educational LMS Platform — Frontend Demo
+# School Learning Platform (LMS) — Demo
 
-Live: **https://demo-platform-pi.vercel.app**
+**Live demo:** https://stanford-lms-demo.vercel.app
 
-Frontend-only build of a school learning platform with four role portals: **admin, teacher, student and parent**. There is no backend in this repository: every `/api/...` call is answered by `mock-backend.js`, which serves fictional data stored in the visitor's browser (localStorage). Sign-in pages are for display only — choose a role and you are taken straight to its dashboard.
+Learning management system built for a group of four schools and used in production by **5,800+ students, parents, teachers and administrators**. This repository is the **demo build**: the real front end with no backend, running on fictional data. Pick a role from the bar at the bottom of the screen (Parent · Student · Teacher · Admin) to switch portals. No login is needed.
 
-## What it shows
+## Features
 
-- Dashboards for each role
-- Courses, lessons and a content library
-- Exams, assignments, attendance and timetables
-- Points and leaderboards
-- Messages and notifications
-- Arabic / English interface
+- Separate portals for administrators, heads of department, teachers, students and parents
+- Courses, lessons and a content library with video and PDF viewing
+- Assignments with teacher review, and online exams with automatic grading and a question bank
+- Attendance, timetables and weekly plans
+- Points, leaderboards and learning games
+- Photo gallery, messaging and notifications
+- Arabic / English interface, installable as a PWA
+
+## How the demo works
+
+`demo/demo-mock.js` loads first on every page and answers every `/api/...` call from `demo/api-data.js`, which holds responses recorded from a seeded demo school with fictional people. Dates are shifted forward so the data always looks current. Writes are accepted but not saved.
 
 ## Production version
 
-The production platform (not in this repo) runs on **Node.js, Express and PostgreSQL** with JWT sessions, admin 2FA, rate limiting and Web Push, deployed on a VPS with Nginx and PM2. It serves 5,800+ users across four schools.
-
-A newer, more complete demo is at **https://stanford-lms-demo.vercel.app**, and the full project list is on the portfolio: **https://kareem-portfolio-liart.vercel.app**
+The production platform (not in this repository) runs on **Node.js, Express and PostgreSQL**, with JWT sessions, admin two-factor authentication, rate limiting, per-school data isolation and Web Push, and it is deployed on a VPS with Nginx and PM2. Integration and end-to-end tests use Playwright.
 
 ## Run locally
 
-Static site — serve the folder with any static server, for example `npx serve .`
+Static site. Serve the folder with any static server:
+
+```bash
+npx serve .
+```
+
+---
+
+Built by **Kareem Mousa** — [portfolio](https://kareem-portfolio-liart.vercel.app)

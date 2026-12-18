@@ -1,17 +1,24 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<script src="demo/api-data.js"></script><script src="demo/demo-mock.js"></script>
+<base href="index.html"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="LMS"/>
 <meta name="theme-color" content="#0F1D45"/>
-<link rel="manifest" href="manifest.json?v=lms3"/>
+<link rel="apple-touch-startup-image" href="assets/images/splash.jpg?v=pwa7"/>
+<script id="bls-pwa-boot">
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__blsDeferredInstall=e;});
+if('serviceWorker' in navigator){(function(){var r=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__blsSwReloading||r)return;r=true;window.__blsSwReloading=true;location.reload();});navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');}).catch(function(){});})();}
+</script>
 <link rel="apple-touch-icon" href="icon-180.png?v=3"/>
-<title>Bristol — Learning Games</title>
+<link rel="icon" type="image/png" href="favicon.png?v=stanford-tab"/>
+<title>Stanford — Learning Games</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/></noscript>
 <link rel="stylesheet" href="assets/css/main.css"/>
 <link rel="stylesheet" href="assets/css/polish.css"/>
 <link rel="stylesheet" href="assets/css/teacher.css"/>
@@ -45,7 +52,7 @@
           <div class="form-group"><label>Title</label><input class="form-control" id="g-title" placeholder="Vocabulary Blitz"/></div>
           <div class="form-group"><label>Description (optional)</label><textarea class="form-control" id="g-desc" rows="2" placeholder="Fun timed quiz for the class"></textarea></div>
           <div class="form-row">
-            <div class="form-group"><label>Class — الفصل</label><select class="form-control" id="g-class"><option value="">All students</option></select></div>
+            <div class="form-group"><label>Classes — الفصول</label><div id="g-class" class="grade-checks">Loading…</div></div>
             <div class="form-group"><label>Seconds / question</label><input class="form-control" id="g-time" type="number" min="5" max="120" value="20"/></div>
           </div>
           <div class="form-group"><label>Lives (hearts)</label><input class="form-control" id="g-lives" type="number" min="1" max="9" value="3"/></div>
@@ -61,16 +68,16 @@
   </div>
 </div>
 <script src="assets/js/nav-config.js"></script>
-<script src="assets/js/i18n.js?v=87"></script>
-<script src="assets/js/components.js?v=87"></script>
+<script src="assets/js/i18n.js?v=i18nDevice1"></script>
+<script src="assets/js/components.js?v=153"></script>
 <script src="assets/js/sidebar.js"></script>
 <script src="assets/js/dashboard.js"></script>
-<script src="mock-backend.js"></script>
+<script src="assets/js/urls.js?v=pretty1"></script>
 <script src="assets/js/config.js"></script>
-<script src="assets/js/auth-api.js?v=87"></script>
+<script src="assets/js/auth-api.js?v=avatarDedupe20261119"></script>
 <script src="assets/js/api.js"></script>
 
-<script src="assets/js/app.js?v=87"></script>
+<script src="assets/js/app.js?v=pdfand3"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   BLS.initPage({
@@ -88,14 +95,11 @@ document.addEventListener('DOMContentLoaded', function() {
   async function loadClasses() {
     try {
       const { classes } = await API.school.myClasses();
-      const sel = document.getElementById('g-class');
-      const opts = ['<option value="">All students</option>'];
-      (classes || []).forEach((c) => {
-        const g = c.grade || c.name;
-        opts.push(`<option value="${esc(g)}">${esc(c.name)} (${esc(c.grade || '')})</option>`);
-      });
-      sel.innerHTML = opts.join('');
-    } catch (_) { /* ignore */ }
+      const box = document.getElementById('g-class');
+      if (window.BLSGradePick) BLSGradePick.fill(box, classes || []);
+    } catch (_) {
+      BLS.toast('Could not load classes. Refresh and try again.', 'error');
+    }
   }
 
   async function load() {
@@ -110,7 +114,7 @@ document.addEventListener('DOMContentLoaded', function() {
       tbody.innerHTML = games.map((g) => `
         <tr>
           <td><strong>${esc(g.title)}</strong>${g.description ? `<br><span style="font-size:11px;color:var(--text-muted);">${esc(g.description)}</span>` : ''}</td>
-          <td class="hide-mobile">${esc(g.grade || 'All')}</td>
+          <td class="hide-mobile">${esc(g.grade || '—')}</td>
           <td>${esc(g.questionCount || 0)}</td>
           <td>${g.published ? '<span class="tag tag-done">Live</span>' : '<span class="tag tag-pending">Draft</span>'}</td>
           <td>${esc(g.playCount || 0)}</td>
@@ -296,10 +300,13 @@ document.addEventListener('DOMContentLoaded', function() {
     try {
       const title = document.getElementById('g-title').value.trim();
       if (!title) throw new Error('Title required');
+      const grades = window.BLSGradePick ? BLSGradePick.selected(document.getElementById('g-class')) : [];
+      if (!grades.length) throw new Error('اختَر فصل واحد على الأقل — اللعبة مش هتروح لكل الطلاب.');
       const { game } = await API.school.games.create({
         title,
         description: document.getElementById('g-desc').value.trim(),
-        grade: document.getElementById('g-class').value || null,
+        grades,
+        grade: grades[0],
         timePerQuestion: parseInt(document.getElementById('g-time').value, 10) || 20,
         lives: parseInt(document.getElementById('g-lives').value, 10) || 3,
       });

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<script src="demo/api-data.js"></script><script src="demo/demo-mock.js"></script>
+<base href="index.html"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LMS ADMIN"/>
+<meta name="theme-color" content="#0A0F1E"/>
+<link rel="apple-touch-startup-image" href="assets/images/splash.jpg?v=pwa7"/>
+<script id="bls-pwa-boot">
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__blsDeferredInstall=e;});
+if('serviceWorker' in navigator){(function(){var r=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__blsSwReloading||r)return;r=true;window.__blsSwReloading=true;location.reload();});navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');}).catch(function(){});})();}
+</script>
+<link rel="apple-touch-icon" href="icon-admin-180.png?v=pwa-admin9"/>
+<title>Stanford — HOD Dashboard</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css"/>
+<link rel="stylesheet" href="assets/css/polish.css"/>
+<link rel="stylesheet" href="assets/css/admin.css"/>
+</head><body>
+<div class="main">
+  <header class="topbar" id="topbar"></header>
+  <div class="content">
+    <p id="hod-subject-banner" style="font-size:13px;color:#555;margin:0 0 14px;">Monitoring your department only — مراقبة قسمك فقط. View only, no edits.</p>
+    <div class="stats-row">
+      <div class="stat-card"><div class="sc-icon" style="background:#E8ECF8;color:#1B2E6B;"><i class="ti ti-chalkboard"></i></div><h4>—</h4><p>Teachers</p></div>
+      <div class="stat-card"><div class="sc-icon" style="background:#E8F0FF;color:#1B2E6B;"><i class="ti ti-school"></i></div><h4>—</h4><p>Students</p></div>
+      <div class="stat-card"><div class="sc-icon" style="background:#FFF3E0;color:#BA7517;"><i class="ti ti-upload"></i></div><h4>—</h4><p>Uploads</p></div>
+      <div class="stat-card"><div class="sc-icon" style="background:#F3E8FF;color:#6B3FA0;"><i class="ti ti-clipboard-check"></i></div><h4>—</h4><p>Exams</p></div>
+    </div>
+    <div class="sec-card">
+      <div class="sec-header"><h4>Recent teacher uploads</h4><a class="link" href="hod-content.html">View all</a></div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>TYPE</th><th>TITLE</th><th class="hide-mobile">TEACHER</th><th>UPLOADED — وقت الرفع</th></tr></thead>
+        <tbody><tr><td colspan="4" style="padding:20px;color:#888;">Loading…</td></tr></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+<script src="assets/js/nav-config.js?v=153"></script>
+<script src="assets/js/i18n.js?v=i18nDevice1"></script>
+<script src="assets/js/components.js?v=152"></script>
+<script src="assets/js/sidebar.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script src="assets/js/urls.js?v=pretty1"></script>
+<script src="assets/js/config.js?v=131"></script>
+<script src="assets/js/auth-api.js?v=avatarDedupe20261119"></script>
+<script src="assets/js/api.js?v=131"></script>
+<script src="assets/js/bls-live.js?v=mobileKeyboard2"></script>
+<script src="assets/js/app.js?v=pwa-admin9"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  BLS.initPage({
+    role: 'hod',
+    page: 'dashboard',
+    title: 'HOD Dashboard — لوحة رئيس القسم',
+    subtitle: 'Department monitoring (read only)',
+    profileLink: 'hod-settings.html'
+  });
+});
+</script>
+</body>
+</html>

@@ -1,52 +1,71 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<script src="demo/api-data.js"></script><script src="demo/demo-mock.js"></script>
+<base href="index.html"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="apple-mobile-web-app-title" content="LMS ADMIN"/>
 <meta name="theme-color" content="#0A0F1E"/>
-<link rel="manifest" href="manifest.json?v=lms3"/>
-<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+<link rel="apple-touch-startup-image" href="assets/images/splash.jpg?v=pwa7"/>
+<script id="bls-pwa-boot">
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__blsDeferredInstall=e;});
+if('serviceWorker' in navigator){(function(){var r=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__blsSwReloading||r)return;r=true;window.__blsSwReloading=true;location.reload();});navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');}).catch(function(){});})();}
+</script>
+<link rel="apple-touch-icon" href="icon-admin-180.png?v=pwa-admin9"/>
 <title>Bristol — Schedule</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
-<link rel="stylesheet" href="assets/css/main.css"/>
-<link rel="stylesheet" href="assets/css/polish.css"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css?v=lms-schedImg1"/>
+<link rel="stylesheet" href="assets/css/polish.css?v=adminFix1"/>
 <link rel="stylesheet" href="assets/css/admin.css"/>
 </head><body>
 <div class="main">
   <header class="topbar" id="topbar"></header>
   <div class="content">
-
-    <div class="filter-bar"><select class="form-control" style="width:auto;"><option>Grade 9 — A</option><option>Grade 9 — B</option><option>Grade 10 — A</option></select>
-      <button class="btn btn-gold" onclick="BLS.openModal('edit-schedule')"><i class="ti ti-edit"></i> Edit Schedule</button></div>
-    <div class="sec-card"><div class="table-wrap"><table class="data-table"><thead><tr><th>TIME</th><th>SUNDAY</th><th>MONDAY</th><th>TUESDAY</th><th>WEDNESDAY</th><th>THURSDAY</th></tr></thead><tbody>
-      <tr><td><strong>8:00</strong></td><td>English</td><td>Mathematics</td><td>English</td><td>Science</td><td>Arabic</td></tr>
-      <tr><td><strong>9:30</strong></td><td>Mathematics</td><td>Science</td><td>Arabic</td><td>English</td><td>Social Studies</td></tr>
-      <tr><td><strong>11:00</strong></td><td>Science</td><td>Arabic</td><td>Social Studies</td><td>Mathematics</td><td>English</td></tr>
-      <tr><td><strong>12:30</strong></td><td colspan="5" style="text-align:center;color:#AAA;">Lunch Break</td></tr>
-      <tr><td><strong>1:30</strong></td><td>Arabic</td><td>Social Studies</td><td>Mathematics</td><td>Arabic</td><td>Science</td></tr>
+    <div class="filter-bar"><button class="btn btn-gold" type="button" onclick="BLS.openModal('add-slot')"><i class="ti ti-plus"></i> Add Slot</button></div>
+    <div class="sec-card"><div class="table-wrap"><table class="data-table" id="schedule-table"><thead><tr><th>TITLE</th><th>DAY</th><th>TIME</th><th class="hide-mobile">ROOM</th><th>ACTION</th></tr></thead><tbody>
+      <tr><td colspan="5" style="padding:20px;color:#888;">Loading…</td></tr>
     </tbody></table></div></div>
-    <div class="modal-overlay" id="edit-schedule"><div class="modal"><div class="modal-header"><h3>Edit Timetable</h3><button class="modal-close" onclick="BLS.closeModal('edit-schedule')"><i class="ti ti-x"></i></button></div><div class="modal-body"><p class="text-muted" style="font-size:13px;">Select a class and day to modify period assignments. Changes apply to the current academic term.</p>
-      <div class="form-row"><div class="form-group"><label>Day</label><select class="form-control"><option>Sunday</option><option>Monday</option></select></div><div class="form-group"><label>Period</label><select class="form-control"><option>8:00 AM</option><option>9:30 AM</option></select></div></div>
-      <div class="form-group"><label>Subject</label><select class="form-control"><option>English</option><option>Mathematics</option><option>Science</option></select></div>
-    </div><div class="modal-footer"><button class="btn btn-outline" onclick="BLS.closeModal('edit-schedule')">Cancel</button><button class="btn btn-gold" onclick="BLS.closeModal('edit-schedule');BLS.toast('Schedule updated!')">Save</button></div></div></div>
+    <div class="modal-overlay" id="add-slot"><div class="modal"><div class="modal-header"><h3>Add Schedule Slot</h3><button class="modal-close" type="button" onclick="BLS.closeModal('add-slot')"><i class="ti ti-x"></i></button></div><div class="modal-body">
+      <div class="form-group"><label>Title</label><input class="form-control" id="slot-title" placeholder="e.g. English"/></div>
+      <div class="form-row">
+        <div class="form-group"><label>Day</label>
+          <select class="form-control" id="slot-day">
+            <option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option>
+            <option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Room (optional)</label><input class="form-control" id="slot-room" placeholder="e.g. Lab 1"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Start</label><input class="form-control" id="slot-start" type="time" value="08:00"/></div>
+        <div class="form-group"><label>End</label><input class="form-control" id="slot-end" type="time" value="09:00"/></div>
+      </div>
+      <div class="form-group"><label>Grade (optional)</label><input class="form-control" id="slot-grade" placeholder="e.g. Grade 3 — 3a"/></div>
+      <div class="form-group">
+        <label>Image (Optional)</label>
+        <input class="form-control" id="slot-image" type="file" accept="image/png,image/jpeg,image/jpg,image/webp,.png,.jpg,.jpeg,.webp"/>
+        <p style="font-size:11px;color:#888;margin:6px 0 0;">PNG, JPG, or WEBP — max 5 MB</p>
+        <div class="sched-img-preview" id="slot-image-preview" hidden></div>
+        <button type="button" class="btn btn-outline btn-sm" id="slot-image-clear" style="margin-top:8px;" hidden>Remove image</button>
+      </div>
+    </div><div class="modal-footer"><button class="btn btn-outline" type="button" onclick="BLS.closeModal('add-slot')">Cancel</button><button class="btn btn-gold" type="button" id="slot-save">Save</button></div></div></div>
   </div>
 </div>
-<script src="assets/js/nav-config.js?v=93"></script>
-<script src="assets/js/i18n.js?v=93"></script>
-<script src="assets/js/components.js?v=93"></script>
-<script src="assets/js/sidebar.js"></script>
-<script src="assets/js/dashboard.js"></script>
-<script src="mock-backend.js"></script>
-<script src="assets/js/config.js?v=18"></script>
-<script src="assets/js/auth-api.js?v=93"></script>
-<script src="assets/js/api.js?v=18"></script>
-<script src="assets/js/bls-live.js?v=93"></script>
-
-<script src="assets/js/app.js?v=93"></script>
+<script src="assets/js/nav-config.js?v=adminFix1"></script>
+<script src="assets/js/i18n.js?v=i18nDevice1"></script>
+<script src="assets/js/components.js?v=adminFix1"></script>
+<script src="assets/js/sidebar.js?v=adminFix1"></script>
+<script src="assets/js/dashboard.js?v=adminFix1"></script>
+<script src="assets/js/urls.js?v=pretty1"></script>
+<script src="assets/js/config.js?v=adminFix1"></script>
+<script src="assets/js/auth-api.js?v=avatarDedupe20261119"></script>
+<script src="assets/js/api.js?v=lms-schedImg1"></script>
+<script src="assets/js/bls-live.js?v=mobileKeyboard2"></script>
+<script src="assets/js/app.js?v=adminFix1"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   BLS.initPage({

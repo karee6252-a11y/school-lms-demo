@@ -1,57 +1,35 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<script src="demo/api-data.js"></script><script src="demo/demo-mock.js"></script>
+<base href="index.html"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="LMS"/>
 <meta name="theme-color" content="#0F1D45"/>
-<link rel="manifest" href="manifest.json?v=lms3"/>
-<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
-<title>Bristol — Attendance</title>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<title>Attendance — Access Denied</title>
 <link rel="stylesheet" href="assets/css/main.css"/>
-<link rel="stylesheet" href="assets/css/polish.css"/>
 <link rel="stylesheet" href="assets/css/teacher.css"/>
-</head><body>
-<div class="main">
-  <header class="topbar" id="topbar"></header>
-  <div class="content">
-
-            <div class="filter-bar"><input type="date" class="form-control" style="width:auto;"/></div>
-    <div class="sec-card"><div class="sec-header"><h4>Mark Attendance</h4></div>
-      <div class="table-wrap"><table class="data-table"><thead><tr><th>STUDENT</th><th class="hide-mobile">CLASS</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>
-        <tr><td colspan="4" style="padding:20px;color:#888;">Loading students…</td></tr>
-      </tbody></table></div>
-    </div>
-  </div>
-</div>
-<script src="assets/js/nav-config.js"></script>
-<script src="assets/js/i18n.js?v=87"></script>
-<script src="assets/js/components.js?v=87"></script>
-<script src="assets/js/sidebar.js"></script>
-<script src="assets/js/dashboard.js"></script>
-<script src="mock-backend.js"></script>
-<script src="assets/js/config.js?v=18"></script>
-<script src="assets/js/auth-api.js?v=87"></script>
-<script src="assets/js/api.js?v=18"></script>
-<script src="assets/js/bls-live.js?v=87"></script>
-
-<script src="assets/js/app.js?v=87"></script>
+<script src="assets/js/auth-api.js?v=avatarDedupe20261119"></script>
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-  BLS.initPage({
-    role: 'teacher',
-    page: 'attendance',
-    title: 'Attendance — الحضور',
-    subtitle: 'Mark and review attendance',
-    notifLink: 'teacher-notifications.html',
-    profileLink: 'teacher-profile.html',
-    actions: `<div class="tb-icon" onclick="location.href='teacher-announcements.html'"><i class="ti ti-bell"></i></div><button class="add-btn" onclick="location.href='teacher-content-library.html'"><i class="ti ti-plus"></i> Add Content</button>`
-  });
-});
+(function () {
+  // Attendance management is admin-only. Block bookmarked /teacher/attendance URLs.
+  try {
+    if (window.BLSAuth && BLSAuth.isAuthenticated) {
+      location.replace((BLSAuth.dashboardFor && BLSAuth.dashboardFor('teacher')) || 'teacher-dashboard.html');
+      return;
+    }
+  } catch (_) { /* fall through */ }
+  location.replace('teacher-dashboard.html');
+})();
 </script>
+</head>
+<body>
+<div class="main" style="padding:40px;text-align:center;">
+  <h2>Access denied</h2>
+  <p>Attendance is managed by school administration only.</p>
+  <p><a href="teacher-dashboard.html">Return to dashboard</a></p>
+</div>
 </body>
 </html>

@@ -20,8 +20,15 @@ body.admin-theme .sb-avatar{color:#0A0F1E;}
 .act-icon{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
 .act-info h5{font-size:12px;font-weight:600;margin-bottom:2px;}
 .act-info p{font-size:11px;color:var(--text-light);}
-.act-time{margin-left:auto;font-size:10px;color:#BBB;white-space:nowrap;}
-@media(max-width:767px){.quick-actions{grid-template-columns:1fr 1fr;}}
+.act-time{margin-inline-start:auto;font-size:10px;color:#BBB;white-space:nowrap;}
+@media(max-width:767px){
+  .quick-actions{grid-template-columns:1fr 1fr;}
+  html[dir="rtl"] .quick-actions{gap:10px;}
+  html[dir="rtl"] .qa-card{padding:14px 10px;}
+  html[dir="rtl"] .qa-card h5{letter-spacing:0;line-height:1.35;}
+  html[dir="rtl"] .qa-card p{letter-spacing:0;}
+  html[dir="rtl"] .activity-item{align-items:flex-start;}
+}
 
 /* ===== Admin Login (shared auth layout) ===== */
 body.admin-login{
@@ -38,8 +45,8 @@ body.admin-login .login-left{
       rgba(8,14,32,0.58) 100%
     ),
     image-set(
-      url('../images/login-hero.webp') type('image/webp'),
-      url('../images/login-hero.jpg') type('image/jpeg')
+      url('../images/login-hero.webp?v=pwa7') type('image/webp'),
+      url('../images/login-hero.jpg?v=pwa7') type('image/jpeg')
     );
   background-size:cover;
   background-position:center center;
@@ -87,4 +94,15 @@ body.admin-login .login-left{
   border-color:rgba(201,168,76,0.6);
   box-shadow:0 0 0 3px rgba(201,168,76,0.18);
   background:white;
+}
+.bls-subject-checks{display:flex;flex-wrap:wrap;gap:8px 16px;padding:6px 0 2px;}
+.bls-subject-checks label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;}
+
+@media(max-width:767px){
+  body.admin-login{
+    background:var(--surface,#fff);
+  }
+  body.admin-login .login-left{
+    background-color:transparent;
+  }
 }

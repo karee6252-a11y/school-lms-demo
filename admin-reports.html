@@ -1,47 +1,125 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<script src="demo/api-data.js"></script><script src="demo/demo-mock.js"></script>
+<base href="index.html"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="apple-mobile-web-app-title" content="LMS ADMIN"/>
 <meta name="theme-color" content="#0A0F1E"/>
-<link rel="manifest" href="manifest.json?v=lms3"/>
-<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+<link rel="apple-touch-startup-image" href="assets/images/splash.jpg?v=pwa7"/>
+<script id="bls-pwa-boot">
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__blsDeferredInstall=e;});
+if('serviceWorker' in navigator){(function(){var r=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__blsSwReloading||r)return;r=true;window.__blsSwReloading=true;location.reload();});navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');}).catch(function(){});})();}
+</script>
+<link rel="apple-touch-icon" href="icon-admin-180.png?v=pwa-admin9"/>
 <title>Bristol — Reports</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/></noscript>
 <link rel="stylesheet" href="assets/css/main.css"/>
 <link rel="stylesheet" href="assets/css/polish.css"/>
 <link rel="stylesheet" href="assets/css/admin.css"/>
+<style>
+#reports-panel { display: block; }
+.rp-filters { background: var(--surface-elevated, #fff); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+.rp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rp-chip { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+.rp-chip.on { background: var(--theme-primary); border-color: var(--theme-primary); color: #fff; }
+.rp-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-top: 12px; }
+.rp-field { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+.rp-field select, .rp-field input { min-width: 140px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13px; }
+.rp-hide { display: none; }
+.rp-print { margin-inline-start: auto; }
+.rp-period { margin: 10px 0 0; font-size: 12px; color: var(--text-muted); }
+.rp-tabs { display: flex; gap: 4px; margin: 16px 0 12px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.rp-tab { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px; font-size: 14px; font-weight: 600; color: var(--text-muted); cursor: pointer; white-space: nowrap; }
+.rp-tab.on { color: var(--theme-primary); border-bottom-color: var(--theme-primary); }
+.rp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.rp-card { background: var(--surface-elevated, #fff); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+.rp-card-h { font-size: 13px; font-weight: 600; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+.rp-card-v { font-size: 30px; font-weight: 800; color: var(--text); margin: 6px 0 2px; line-height: 1.1; }
+.rp-card-s { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.rp-section { margin-top: 18px; }
+.rp-section h4 { margin: 0 0 8px; font-size: 15px; }
+.rp-pill { display: inline-block; min-width: 52px; text-align: center; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.rp-good { background: #E3F4EA; color: #1E6B43; }
+.rp-mid { background: #FBF1D9; color: #8A6410; }
+.rp-low { background: #FBE4E4; color: #A12C2C; }
+.rp-none { background: transparent; color: var(--text-muted); }
+.rp-status { font-weight: 700; font-size: 12px; }
+.rp-status.on { color: #2E7D52; }
+.rp-status.off { color: #C44; }
+.rp-yes { color: #2E7D52; font-size: 16px; }
+.rp-no { color: var(--text-muted); font-size: 16px; }
+.rp-muted { color: var(--text-muted); font-size: 12px; }
+.rp-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.rp-small { font-size: 12px; }
+.rp-nowrap { white-space: nowrap; }
+.rp-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.rp-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.rp-seg button { background: var(--surface); border: 0; padding: 8px 12px; font-size: 13px; color: var(--text); cursor: pointer; }
+.rp-seg button + button { border-inline-start: 1px solid var(--border); }
+.rp-seg button.on { background: var(--theme-primary); color: #fff; }
+.rp-count { opacity: .75; font-size: 11px; }
+.rp-search { width: min(240px, 100%); padding: 8px 10px; font-size: 13px; }
+.rp-note { font-size: 12px; color: var(--text-muted); margin: 0 0 10px; }
+.rp-click { cursor: pointer; }
+.rp-click:hover td { background: var(--surface-elevated); }
+.rp-pager { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; color: var(--text-muted); }
+.rp-state { padding: 32px 16px; text-align: center; color: var(--text-muted); }
+.rp-err { color: #C44; }
+.rp-err span { font-size: 12px; }
+.rp-dim { opacity: .55; pointer-events: none; transition: opacity .15s; }
+.rp-how { margin-top: 18px; background: var(--surface-elevated, #fff); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: 13px; }
+.rp-how summary { cursor: pointer; font-weight: 600; color: var(--text); }
+.rp-how ul { margin: 10px 0 0; padding-inline-start: 20px; color: var(--text-muted); line-height: 1.7; }
+@media (max-width: 767px) {
+  .rp-row { flex-direction: column; align-items: stretch; }
+  .rp-field select, .rp-field input { min-width: 0; width: 100%; min-height: 44px; font-size: 16px; }
+  .rp-print { margin: 0; min-height: 44px; }
+  .rp-cards { grid-template-columns: 1fr 1fr; }
+  .rp-card-v { font-size: 24px; }
+  .rp-seg button { min-height: 44px; }
+  .rp-search { width: 100%; min-height: 44px; font-size: 16px; }
+}
+@media print {
+  .topbar, .sidebar, .nav-rail, .rp-chips, .rp-row, .rp-tabs, .rp-toolbar, .rp-pager, .rp-how, .bls-mobile-bar, .modal-overlay { display: none !important; }
+  .main, .content { margin: 0 !important; padding: 0 !important; }
+  .rp-filters { border: 0; padding: 0; }
+  .rp-card, .rp-table { break-inside: avoid; }
+}
+</style>
 </head><body>
 <div class="main">
   <header class="topbar" id="topbar"></header>
   <div class="content">
-    <div class="assign-grid" id="reports-panel"><div style="padding:20px;color:#888;">Loading reports…</div></div>
+    <div class="assign-grid" id="reports-panel"><div class="rp-state">Loading…</div></div>
   </div>
 </div>
-<script src="assets/js/nav-config.js?v=93"></script>
-<script src="assets/js/i18n.js?v=93"></script>
-<script src="assets/js/components.js?v=93"></script>
+<script src="assets/js/nav-config.js?v=lms-qaFix1"></script>
+<script src="assets/js/i18n.js?v=i18nDevice1"></script>
+<script src="assets/js/components.js?v=lms-qaFix1"></script>
 <script src="assets/js/sidebar.js"></script>
 <script src="assets/js/dashboard.js"></script>
-<script src="mock-backend.js"></script>
+<script src="assets/js/urls.js?v=pretty1"></script>
 <script src="assets/js/config.js?v=29"></script>
-<script src="assets/js/auth-api.js?v=93"></script>
+<script src="assets/js/auth-api.js?v=avatarDedupe20261119"></script>
 <script src="assets/js/api.js?v=29"></script>
-<script src="assets/js/reports.js?v=93"></script>
-<script src="assets/js/bls-live.js?v=93"></script>
+<script src="assets/js/class-levels.js?v=lms-qaFix1"></script>
+<script src="assets/js/subjects.js?v=lms-skills1"></script>
+<script src="assets/js/reports.js?v=lms-qaFix1"></script>
+<script src="assets/js/bls-live.js?v=reportsV2"></script>
 
-<script src="assets/js/app.js?v=93"></script>
+<script src="assets/js/app.js?v=lms-qaFix1"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   BLS.initPage({
     role: 'admin',
     page: 'reports',
-    title: 'Reports — التقارير',
-    subtitle: 'Exportable school reports (PDF & CSV)',
+    title: 'Reports',
+    subtitle: 'Who is active, what was posted and submitted — for any period.',
     notifLink: 'admin-notifications.html',
     profileLink: 'admin-settings.html'
   });

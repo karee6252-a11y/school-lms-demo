@@ -3,11 +3,12 @@ const BLSDashboard = {
   renderBarChart(containerId, data, colorFn) {
     const el = document.getElementById(containerId);
     if (!el || !data?.length) return;
-    const max = Math.max(...data.map(d => d.value));
-    el.innerHTML = data.map(d => {
-      const h = Math.round((d.value / max) * 100);
+    const max = Math.max(1, ...data.map((d) => Number(d.value) || 0));
+    el.innerHTML = data.map((d) => {
+      const value = Number(d.value) || 0;
+      const h = Math.round((value / max) * 100);
       const color = colorFn ? colorFn(d, h) : '#E8F0FF';
-      return `<div class="bar-wrap"><div class="bar-val">${d.value}</div><div class="bar" style="height:${h}%;background:${color};"></div><div class="bar-label">${d.month}</div></div>`;
+      return `<div class="bar-wrap"><div class="bar-val">${value}</div><div class="bar" style="height:${h}%;background:${color};"></div><div class="bar-label">${d.month}</div></div>`;
     }).join('');
   },
 
@@ -51,11 +52,12 @@ const BLSDashboard = {
 
   initSearch(inputId, rowSelector) {
     const input = document.getElementById(inputId);
-    if (!input) return;
+    if (!input || input.dataset.searchBound === rowSelector) return;
+    input.dataset.searchBound = rowSelector;
     input.addEventListener('input', () => {
-      const q = input.value.toLowerCase();
-      document.querySelectorAll(rowSelector).forEach(row => {
-        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+      const q = input.value.toLowerCase().trim();
+      document.querySelectorAll(rowSelector).forEach((row) => {
+        row.style.display = !q || row.textContent.toLowerCase().includes(q) ? '' : 'none';
       });
     });
   },
@@ -71,3 +73,5 @@ document.addEventListener('DOMContentLoaded', () => {
     BLSDashboard.initChildSwitch();
   }
 });
+
+window.BLSDashboard = BLSDashboard; // demo fix

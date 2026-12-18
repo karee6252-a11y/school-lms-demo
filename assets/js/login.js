@@ -1,4 +1,4 @@
-/* Bristol — login form wiring + admin 2FA step + remember me */
+/* Stanford — login form wiring + admin 2FA step + remember me */
 const BLSLogin = {
   bind({ role, btn, identifier, password, msg, otpRow, otpBackup, remember }) {
     const btnEl = document.getElementById(btn);
@@ -55,27 +55,28 @@ const BLSLogin = {
           return;
         }
 
-        // Demo: sign-in always works — credentials are optional (form stays for UI).
-        const id = idEl.value.trim() || role;
-        const pw = pwEl.value || 'demo';
+        const id = idEl.value.trim();
+        const pw = pwEl.value;
+        if (!id || !pw) {
+          this._error(msgEl, 'Please enter your credentials.');
+          this._loading(btnEl, false);
+          return;
+        }
 
         rememberMe = rememberEl ? rememberEl.checked : false;
         const data = await BLSAuth.login({ identifier: id, password: pw, role, rememberMe });
         if (data.requires2FA) {
-          // Skip 2FA in demo — proceed with verify using a dummy code
-          const verified = await BLSAuth.verify2FA({
-            pendingToken: data.pendingToken,
-            code: '000000',
-            rememberMe,
-          });
-          this._success(msgEl, `Welcome, ${verified.user.fullName}! Redirecting…`);
-          setTimeout(() => { location.href = BLSAuth.dashboardFor(verified.user.role); }, 400);
+          pendingToken = data.pendingToken;
+          if (otpEl) otpEl.style.display = '';
+          this._success(msgEl, `Password OK. Enter 2FA code for ${data.user?.fullName || 'admin'}.`);
+          btnEl.innerHTML = '<i class="ti ti-shield-check"></i> VERIFY 2FA';
+          btnEl.disabled = false;
           return;
         }
-        if (idEl.value.trim() && rememberMe) BLSAuth.saveIdentifier(role, id);
+        if (rememberMe) BLSAuth.saveIdentifier(role, id);
         else BLSAuth.clearSavedIdentifier(role);
         this._success(msgEl, `Welcome, ${data.user.fullName}! Redirecting…`);
-        setTimeout(() => { location.href = BLSAuth.dashboardFor(data.user.role); }, 400);
+        setTimeout(() => { location.href = BLSAuth.dashboardFor(data.user.role); }, 600);
       } catch (err) {
         this._error(msgEl, err.message || 'Login failed.');
         this._loading(btnEl, false);
@@ -87,12 +88,19 @@ const BLSLogin = {
     idEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
   },
 
+  _portalOk(expectedRole, userRole) {
+    if (!expectedRole) return true;
+    if (userRole === expectedRole) return true;
+    if (expectedRole === 'admin' && userRole === 'hod') return true;
+    return false;
+  },
+
   async tryRestoreSession(expectedRole) {
     if (typeof BLSAuth === 'undefined') return;
     if (localStorage.getItem('bls_remember') !== '1') return;
     if (BLSAuth.isAuthenticated) {
       const user = await BLSAuth.me();
-      if (user && (!expectedRole || user.role === expectedRole)) {
+      if (user && this._portalOk(expectedRole, user.role)) {
         location.href = BLSAuth.dashboardFor(user.role);
       }
       return;
@@ -100,7 +108,7 @@ const BLSLogin = {
     const ok = await BLSAuth._refresh();
     if (!ok) return;
     const user = await BLSAuth.me();
-    if (user && (!expectedRole || user.role === expectedRole)) {
+    if (user && this._portalOk(expectedRole, user.role)) {
       location.href = BLSAuth.dashboardFor(user.role);
     }
   },

@@ -1,4 +1,4 @@
-/* Bristol — admin two-factor enrollment UI */
+/* Stanford — admin two-factor enrollment UI */
 (function () {
   async function api(path, opts = {}) {
     const res = await BLSAuth.apiFetch(path, opts);

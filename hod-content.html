@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<script src="demo/api-data.js"></script><script src="demo/demo-mock.js"></script>
+<base href="index.html"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LMS ADMIN"/>
+<meta name="theme-color" content="#0A0F1E"/>
+<link rel="apple-touch-startup-image" href="assets/images/splash.jpg?v=pwa7"/>
+<script id="bls-pwa-boot">
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__blsDeferredInstall=e;});
+if('serviceWorker' in navigator){(function(){var r=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__blsSwReloading||r)return;r=true;window.__blsSwReloading=true;location.reload();});navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');}).catch(function(){});})();}
+</script>
+<link rel="apple-touch-icon" href="icon-admin-180.png?v=pwa-admin9"/>
+<title>Stanford — Teacher Uploads</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css"/>
+<link rel="stylesheet" href="assets/css/polish.css"/>
+<link rel="stylesheet" href="assets/css/admin.css"/>
+<style>
+.cr-kind{font-size:10px;font-weight:800;letter-spacing:.02em;padding:3px 8px;border-radius:6px;display:inline-block;white-space:nowrap;}
+.cr-kind-material{background:#E8F0FF;color:#1B2E6B;}
+.cr-kind-assignment{background:#FFF3E0;color:#BA7517;}
+.cr-kind-exam{background:#F3E8FF;color:#6B3FA0;}
+.cr-kind-game{background:#E8F5EE;color:#2E7D52;}
+.cr-kind-announcement{background:#FDECEC;color:#B42318;}
+.cr-actions{display:flex;flex-wrap:wrap;gap:6px;}
+.cr-q{border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#fff;}
+.cr-q img{max-width:100%;max-height:220px;border-radius:8px;margin:8px 0;display:block;}
+.cr-opt{padding:6px 10px;border-radius:8px;margin-top:6px;font-size:13px;background:#F6F7FB;}
+.cr-opt.correct{background:#E8F5EE;color:#1B7A45;font-weight:700;}
+#cr-detail-body{max-height:70vh;overflow:auto;}
+</style>
+</head><body>
+<div class="main">
+  <header class="topbar" id="topbar"></header>
+  <div class="content">
+    <p style="font-size:13px;color:#666;margin:0 0 14px;">What your teachers uploaded. Open and review only — you cannot delete. عرض فقط بدون حذف.</p>
+    <div class="sec-card" style="margin-bottom:14px;">
+      <div class="sec-header"><h4>Monitor a class — مراقبة فصل</h4></div>
+      <p style="margin:0 16px 12px;font-size:13px;color:#666;">اختار الفصل عشان تشوف المواد اللي اترفعت ومين المدرّس اللي رفعها.</p>
+      <div class="filter-bar" style="padding-top:0;">
+        <select class="form-control" id="cr-class-filter" style="min-width:220px;max-width:100%;">
+          <option value="">All classes — كل الفصول</option>
+        </select>
+      </div>
+      <div id="cr-class-summary" style="display:none;padding:0 16px 14px;"></div>
+    </div>
+    <div class="stats-row" id="cr-stats">
+      <div class="stat-card"><h4 id="cr-stat-all">0</h4><p>All uploads</p></div>
+      <div class="stat-card"><h4 id="cr-stat-files">0</h4><p>Files</p></div>
+      <div class="stat-card"><h4 id="cr-stat-assign">0</h4><p>Assignments</p></div>
+      <div class="stat-card"><h4 id="cr-stat-exams">0</h4><p>Exams</p></div>
+    </div>
+    <div class="filter-bar">
+      <div class="search-box"><i class="ti ti-search"></i><input type="text" id="cr-search" placeholder="Search title, teacher, or class..."/></div>
+      <select class="form-control" id="cr-kind-filter" style="width:auto;">
+        <option value="">All types</option>
+        <option value="material">Files / materials</option>
+        <option value="assignment">Assignments</option>
+        <option value="exam">Exams</option>
+        <option value="game">Games</option>
+        <option value="announcement">Announcements</option>
+      </select>
+      <select class="form-control" id="cr-teacher-filter" style="width:auto;">
+        <option value="">All teachers</option>
+      </select>
+    </div>
+    <div class="sec-card">
+      <div class="table-wrap">
+        <table class="data-table" id="cr-table">
+          <thead>
+            <tr>
+              <th>TYPE</th>
+              <th>TITLE</th>
+              <th>TEACHER — المدرس</th>
+              <th class="hide-mobile">CLASS</th>
+              <th class="hide-mobile">UPLOADED — وقت الرفع</th>
+              <th>STATUS</th>
+              <th>ACTION</th>
+            </tr>
+          </thead>
+          <tbody><tr><td colspan="7" style="padding:20px;color:#888;">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-overlay" id="cr-detail">
+      <div class="modal" style="max-width:720px;">
+        <div class="modal-header">
+          <h3 id="cr-detail-title"><i class="ti ti-file-search"></i> Review</h3>
+          <button class="modal-close" type="button" onclick="BLS.closeModal('cr-detail')"><i class="ti ti-x"></i></button>
+        </div>
+        <div class="modal-body" id="cr-detail-body"></div>
+        <div class="modal-footer"><button class="btn btn-outline" type="button" onclick="BLS.closeModal('cr-detail')">Close</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="assets/js/nav-config.js?v=153"></script>
+<script src="assets/js/i18n.js?v=i18nDevice1"></script>
+<script src="assets/js/components.js?v=152"></script>
+<script src="assets/js/sidebar.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script src="assets/js/urls.js?v=pretty1"></script>
+<script src="assets/js/config.js?v=131"></script>
+<script src="assets/js/auth-api.js?v=avatarDedupe20261119"></script>
+<script src="assets/js/api.js?v=131"></script>
+<script src="assets/js/class-levels.js?v=25"></script>
+<script src="assets/js/bls-live.js?v=mobileKeyboard2"></script>
+<script src="assets/js/app.js?v=pwa-admin9"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  BLS.initPage({
+    role: 'hod',
+    page: 'content-review',
+    title: 'Teacher Uploads — رفعات المعلمين',
+    subtitle: 'Review only — no delete or edit',
+    profileLink: 'hod-settings.html'
+  });
+});
+</script>
+</body>
+</html>

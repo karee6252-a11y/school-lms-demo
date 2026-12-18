@@ -1,20 +1,27 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<script src="demo/api-data.js"></script><script src="demo/demo-mock.js"></script>
+<base href="index.html"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="LMS"/>
 <meta name="theme-color" content="#0F1D45"/>
-<link rel="manifest" href="manifest.json?v=lms3"/>
+<link rel="apple-touch-startup-image" href="assets/images/splash.jpg?v=pwa7"/>
+<script id="bls-pwa-boot">
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__blsDeferredInstall=e;});
+if('serviceWorker' in navigator){(function(){var r=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__blsSwReloading||r)return;r=true;window.__blsSwReloading=true;location.reload();});navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');}).catch(function(){});})();}
+</script>
 <link rel="apple-touch-icon" href="icon-180.png?v=3"/>
 <title>Bristol � Exams</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/></noscript>
 <link rel="stylesheet" href="assets/css/main.css"/>
 <link rel="stylesheet" href="assets/css/polish.css"/>
 <link rel="stylesheet" href="assets/css/teacher.css"/>
+<link rel="stylesheet" href="assets/css/exam-target.css?v=lms-qaFix1"/>
 </head><body>
 <div class="main">
   <header class="topbar" id="topbar"></header>
@@ -24,31 +31,79 @@
     <div class="sec-card"><div style="padding:20px;color:#888;">Loading exams�</div></div>
     <div class="modal-overlay" id="new-exam"><div class="modal"><div class="modal-header"><h3>Create Online Exam — إنشاء امتحان</h3><button class="modal-close" onclick="BLS.closeModal('new-exam')"><i class="ti ti-x"></i></button></div><div class="modal-body">
       <div class="form-group"><label>Exam Title — عنوان الامتحان</label><input class="form-control" id="exam-title" placeholder="Unit 3 Quiz"/></div>
-      <div class="form-row"><div class="form-group"><label>Class — الفصل</label><select class="form-control" id="exam-class"><option>Loading…</option></select></div>
-      <div class="form-group"><label>Exam Date — تاريخ الامتحان</label><input type="date" class="form-control" id="exam-date"/></div></div>
+      <div class="form-group" id="exam-subject-group">
+        <label for="exam-subject">Subject — المادة <span aria-hidden="true">*</span></label>
+        <select class="form-control" id="exam-subject" required>
+          <option value="">— Select subject —</option>
+        </select>
+        <p id="exam-subject-hint" style="font-size:11px;color:var(--text-muted);margin:6px 0 0;">Subject comes from your class assignments. French and German exams reach only students enrolled in that language.</p>
+      </div>
+      <div class="form-group exam-target" id="exam-target">
+        <label id="exam-target-label">Target Students — الطلاب المستهدفون</label>
+        <div class="exam-tt-list" role="radiogroup" aria-labelledby="exam-target-label">
+          <label class="exam-tt"><input type="radio" name="exam-target-type" value="all" checked/><span><strong>All Students</strong><small>كل طلاب فصولي</small></span></label>
+          <label class="exam-tt"><input type="radio" name="exam-target-type" value="stage"/><span><strong>Stage</strong><small>مرحلة</small></span></label>
+          <label class="exam-tt"><input type="radio" name="exam-target-type" value="grade"/><span><strong>Grade</strong><small>صف</small></span></label>
+          <label class="exam-tt"><input type="radio" name="exam-target-type" value="class"/><span><strong>Class</strong><small>فصل</small></span></label>
+          <label class="exam-tt"><input type="radio" name="exam-target-type" value="students"/><span><strong>Specific Students</strong><small>طلاب محددين</small></span></label>
+        </div>
+        <div class="exam-t-scope" id="exam-t-scope" hidden>
+          <div class="form-group" data-t-level="stage"><label for="exam-t-stage">Stage — المرحلة</label><select class="form-control" id="exam-t-stage"></select></div>
+          <div class="form-group" data-t-level="grade"><label for="exam-t-grade">Grade — الصف</label><select class="form-control" id="exam-t-grade" disabled></select></div>
+          <div class="form-group" data-t-level="class"><label for="exam-t-class">Class — الفصل</label><select class="form-control" id="exam-t-class" disabled></select></div>
+        </div>
+        <div class="exam-t-students" id="exam-t-students" hidden>
+          <input type="search" class="form-control" id="exam-t-search" placeholder="Search name or student code — ابحث بالاسم أو الكود" autocomplete="off" enterkeyhint="search"/>
+          <div class="exam-t-chipbar" id="exam-t-chipbar" hidden>
+            <div class="exam-t-chips" id="exam-t-chips"></div>
+            <button type="button" class="btn btn-outline btn-sm" id="exam-t-clear">Clear all</button>
+          </div>
+          <div class="exam-t-results" id="exam-t-results" role="listbox" aria-multiselectable="true"></div>
+          <button type="button" class="btn btn-outline btn-sm exam-t-more" id="exam-t-more" hidden>Load more</button>
+        </div>
+        <div class="exam-t-preview" id="exam-t-preview" aria-live="polite"></div>
+      </div>
+      <div class="form-group"><label>Exam Date — تاريخ الامتحان</label><input type="date" class="form-control" id="exam-date"/></div>
       <div class="form-group"><label>Duration (minutes) — مدة الحل بالدقائق</label><input type="number" class="form-control" id="exam-duration" min="5" value="30"/></div>
-      <div class="form-group"><label>Target students (optional) — طلاب محددين فقط</label>
-        <select class="form-control" id="exam-students" multiple size="5" style="min-height:110px;"></select>
-        <p style="font-size:11px;color:var(--text-muted);margin:6px 0 0;">Leave empty = whole class. Hold Ctrl/Cmd to pick specific students.</p>
+      <div class="form-group" style="border-top:1px solid #E8ECF4;padding-top:12px;margin-top:8px;">
+        <label>Availability — التوفر</label>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+          <label style="display:flex;align-items:center;gap:8px;font-weight:500;min-height:44px;cursor:pointer;">
+            <input type="radio" name="exam-avail" id="exam-avail-later-draft" value="draft" checked/>
+            Save as draft (publish later from Questions)
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-weight:500;min-height:44px;cursor:pointer;">
+            <input type="radio" name="exam-avail" id="exam-avail-schedule" value="schedule"/>
+            Schedule for later — جدولة النشر
+          </label>
+        </div>
+        <div id="exam-schedule-fields" style="display:none;margin-top:10px;padding:12px;background:#F8F9FC;border-radius:10px;">
+          <div class="form-row">
+            <div class="form-group" style="flex:1;"><label>Publish Date — تاريخ النشر</label><input type="date" class="form-control" id="exam-publish-date"/></div>
+            <div class="form-group" style="flex:1;"><label>Publish Time — وقت النشر</label><input type="time" class="form-control" id="exam-publish-time"/></div>
+          </div>
+          <p style="font-size:11px;color:var(--text-muted);margin:0;">Timezone: School local time (Africa/Cairo). Exam stays hidden until this moment. Add questions after create, then confirm schedule from the exam builder if needed.</p>
+        </div>
       </div>
       <p style="font-size:12px;color:var(--text-muted);margin:0 0 8px;"><strong>تاريخ الامتحان</strong>: يوم ظهور/جدولة الامتحان. <strong>مدة الحل</strong>: كام دقيقة للطالب من لحظة ما يفتح الامتحان (العدّاد).</p>
-      <p style="font-size:12px;color:var(--text-muted);">After creating: <strong>Questions</strong> → add MCQ/essay or <strong>Import from Bank</strong> → <strong>Publish</strong>. Manage reusable questions in <a href="teacher-question-bank.html">Question Bank</a>.</p>
+      <p style="font-size:12px;color:var(--text-muted);">After creating: <strong>Questions</strong> → add MCQ/essay or <strong>Import from Bank</strong> → <strong>Publish Now</strong> or <strong>Schedule</strong>. Manage reusable questions in <a href="teacher-question-bank.html">Question Bank</a>.</p>
     </div><div class="modal-footer"><button class="btn btn-outline" onclick="BLS.closeModal('new-exam')">Cancel</button><button class="btn btn-primary" type="submit">Create</button></div></div></div>
   </div>
 </div>
 <script src="assets/js/nav-config.js?v=94"></script>
-<script src="assets/js/i18n.js?v=94"></script>
-<script src="assets/js/components.js?v=94"></script>
+<script src="assets/js/i18n.js?v=i18nDevice1"></script>
+<script src="assets/js/components.js?v=152"></script>
 <script src="assets/js/sidebar.js"></script>
 <script src="assets/js/dashboard.js"></script>
-<script src="mock-backend.js"></script>
+<script src="assets/js/urls.js?v=pretty1"></script>
 <script src="assets/js/config.js?v=25"></script>
-<script src="assets/js/auth-api.js?v=94"></script>
-<script src="assets/js/api.js?v=25"></script>
-<script src="assets/js/exam-ui.js?v=94"></script>
-<script src="assets/js/bls-live.js?v=94"></script>
+<script src="assets/js/auth-api.js?v=avatarDedupe20261119"></script>
+<script src="assets/js/api.js?v=lms-qaFix1"></script>
+<script src="assets/js/class-levels.js?v=lms-examClass1"></script>
+<script src="assets/js/exam-ui.js?v=lms-examSubj1"></script>
+<script src="assets/js/bls-live.js?v=mobileKeyboard2"></script>
 
-<script src="assets/js/app.js?v=94"></script>
+<script src="assets/js/app.js?v=pdfand3"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   BLS.initPage({

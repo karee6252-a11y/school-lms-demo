@@ -10,4 +10,12 @@
 .portal-card.parent .portal-btn{background:#2E7D52;color:white;}
 .sec-header .link{color:#2E7D52;}
 .child-card.active{border-color:#2E7D52;box-shadow:0 0 0 3px rgba(46,125,82,0.15);}
+.parent-viewing{
+  display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;
+  background:#E8F0FF;border:1px solid #C7D2E8;border-radius:12px;
+  padding:10px 14px;margin:0 0 18px;font-size:13px;color:#1B2E6B;
+}
+.parent-viewing strong{font-size:14px;}
+.parent-viewing span{color:#5B657A;font-size:12px;}
+
 .filter-chip.active,.filter-chip:hover{background:#2E7D52;border-color:#2E7D52;}

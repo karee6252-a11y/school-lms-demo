@@ -1,4 +1,4 @@
-/* Bristol — Shared public-page footer: contact number + WhatsApp click-to-chat.
+/* Stanford — Shared public-page footer: contact number + WhatsApp click-to-chat.
    Only mounts when the page has an explicit #site-footer element (main portal).
    Override colors via CSS vars on #site-footer when needed. */
 (function () {
@@ -15,7 +15,7 @@
           <div class="site-footer-brand">
             <div class="site-footer-brand-icon" aria-hidden="true"><i class="ti ti-school"></i></div>
             <div class="site-footer-brand-text">
-              <strong>Bristol Language School</strong>
+              <strong>Stanford Language School</strong>
               <span>Need help? We’re here for students &amp; parents</span>
             </div>
           </div>
@@ -40,7 +40,7 @@
             </div>
           </div>
         </div>
-        <div class="site-footer-copy">© ${new Date().getFullYear()} Bristol Language School · LMS</div>
+        <div class="site-footer-copy">© ${new Date().getFullYear()} Stanford Language School · LMS</div>
       </footer>`;
   }
 

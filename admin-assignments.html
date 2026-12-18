@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<script src="demo/api-data.js"></script><script src="demo/demo-mock.js"></script>
+<base href="index.html"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LMS ADMIN"/>
+<meta name="theme-color" content="#0A0F1E"/>
+<link rel="apple-touch-startup-image" href="assets/images/splash.jpg?v=pwa7"/>
+<script id="bls-pwa-boot">
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__blsDeferredInstall=e;});
+if('serviceWorker' in navigator){(function(){var r=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__blsSwReloading||r)return;r=true;window.__blsSwReloading=true;location.reload();});navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');}).catch(function(){});})();}
+</script>
+<link rel="apple-touch-icon" href="icon-admin-180.png?v=pwa-admin9"/>
+<title>Cardiff — Assignments</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css"/>
+<link rel="stylesheet" href="assets/css/polish.css"/>
+<link rel="stylesheet" href="assets/css/admin.css"/>
+<style>
+  .aa-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;}
+  .aa-filters .form-control{min-width:140px;max-width:240px;}
+  .aa-table .tag{white-space:nowrap;}
+  .aa-pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:12px;flex-wrap:wrap;}
+  #aa-detail .modal{max-width:860px;width:calc(100% - 24px);}
+  #aa-detail-body{max-height:75vh;overflow:auto;}
+  #aa-detail-title{
+    white-space:normal !important;
+    overflow:visible !important;
+    text-overflow:clip !important;
+    -webkit-line-clamp:unset !important;
+    display:block !important;
+    word-break:break-word;
+    line-height:1.35;
+    font-size:1.05rem;
+  }
+  .aa-ro-banner{
+    background:#FFF8E6;border:1px solid #F0D78C;color:#7A5A00;
+    border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;
+    letter-spacing:.02em;margin:0 0 14px;text-align:center;
+  }
+  .aa-student-view{
+    border:1px solid var(--border,#E8ECF4);border-radius:12px;padding:16px;background:#fff;
+  }
+  .aa-student-view .aa-full-title{
+    margin:0 0 8px;font-size:1.15rem;font-weight:800;line-height:1.4;
+    white-space:normal;overflow:visible;word-break:break-word;
+  }
+  .aa-student-view .aa-desc{
+    white-space:pre-wrap;word-break:break-word;font-size:14px;color:#333;margin:12px 0 0;line-height:1.6;
+  }
+  .aa-meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:12px;font-size:13px;}
+  .aa-att-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+  .aa-inline-imgs{display:flex;flex-direction:column;gap:12px;margin-top:12px;}
+  .aa-inline-imgs img{
+    max-width:100%;height:auto;max-height:none;border-radius:10px;display:block;
+    border:1px solid #E8ECF4;
+  }
+  .aa-sub-card{border:1px solid #E8ECF4;border-radius:10px;padding:12px;margin-top:10px;background:#FAFBFF;}
+  .aa-sub-card h5{margin:0 0 6px;font-size:13px;}
+  .aa-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;}
+  .aa-stats .aa-stat{background:#F4F6FB;border-radius:8px;padding:8px 12px;min-width:90px;text-align:center;}
+  .aa-stats .aa-stat strong{display:block;font-size:18px;color:var(--theme-primary,#1B2E6B);}
+  .aa-stats .aa-stat span{font-size:11px;color:#667;}
+  @media (max-width:640px){
+    .aa-table thead{display:none;}
+    .aa-table tr{display:block;border:1px solid var(--border,#E8ECF4);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff;}
+    .aa-table td{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border:0;}
+    .aa-table td::before{content:attr(data-label);font-weight:700;color:#667;font-size:11px;flex:0 0 38%;}
+    .aa-table td.aa-actions{display:block;}
+    .aa-table td.aa-actions::before{display:none;}
+  }
+</style>
+</head><body>
+<div class="main">
+  <header class="topbar" id="topbar"></header>
+  <div class="content">
+    <p style="font-size:13px;color:var(--text-muted);margin:0 0 12px;">
+      Browse homework assignments and open the full student/parent view (read-only).
+      Separate from <strong>Teacher Assignment</strong> (staffing).
+    </p>
+    <div class="aa-filters">
+      <select class="form-control" id="aa-status" aria-label="Filter by status">
+        <option value="">All statuses</option>
+        <option value="available">Available / Published</option>
+        <option value="scheduled">Scheduled</option>
+        <option value="past_due">Past due / Closed</option>
+      </select>
+      <input class="form-control" id="aa-grade" type="search" placeholder="Class / grade" autocomplete="off"/>
+      <input class="form-control" id="aa-q" type="search" placeholder="Search title / teacher / subject" autocomplete="off"/>
+      <button type="button" class="btn btn-outline btn-sm" id="aa-refresh"><i class="ti ti-refresh"></i> Refresh</button>
+    </div>
+    <div class="sec-card">
+      <div class="table-wrap">
+        <table class="data-table aa-table" id="aa-table">
+          <thead>
+            <tr>
+              <th>Assignment</th>
+              <th>Teacher</th>
+              <th class="hide-mobile">Subject</th>
+              <th>Class</th>
+              <th class="hide-mobile">Created</th>
+              <th>Release</th>
+              <th>Due</th>
+              <th>Submissions</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="10" style="padding:20px;color:#888;">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="aa-pager" id="aa-pager" hidden>
+        <button type="button" class="btn btn-outline btn-sm" id="aa-prev">Previous</button>
+        <span id="aa-page-label" style="font-size:12px;color:#667;"></span>
+        <button type="button" class="btn btn-outline btn-sm" id="aa-next">Next</button>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="aa-detail">
+      <div class="modal">
+        <div class="modal-header">
+          <h3 id="aa-detail-title" data-assignment-authored data-no-translate>Assignment</h3>
+          <button class="modal-close" type="button" onclick="BLS.closeModal('aa-detail')"><i class="ti ti-x"></i></button>
+        </div>
+        <div class="modal-body" id="aa-detail-body"></div>
+        <div class="modal-footer"><button class="btn btn-outline" type="button" onclick="BLS.closeModal('aa-detail')">Close</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="assets/js/nav-config.js?v=attAssignFull1"></script>
+<script src="assets/js/i18n.js?v=i18nDevice1"></script>
+<script src="assets/js/components.js?v=152"></script>
+<script src="assets/js/sidebar.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script src="assets/js/urls.js?v=pretty2"></script>
+<script src="assets/js/config.js?v=1"></script>
+<script src="assets/js/auth-api.js?v=avatarDedupe20261119"></script>
+<script src="assets/js/api.js?v=attAssignFull1"></script>
+<script src="assets/js/class-levels.js?v=lms-qaFix1"></script>
+<script src="assets/js/bls-live.js?v=mobileKeyboard2"></script>
+<script src="assets/js/app.js?v=pwa-admin9"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  BLS.initPage({
+    role: 'admin',
+    page: 'assignments',
+    title: 'Assignments — الواجبات',
+    subtitle: 'Full student/parent view — read only',
+    notifLink: 'admin-notifications.html',
+    profileLink: 'admin-settings.html'
+  });
+});
+</script>
+</body>
+</html>

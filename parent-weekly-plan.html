@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<script src="demo/api-data.js"></script><script src="demo/demo-mock.js"></script>
+<base href="index.html"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="theme-color" content="#0F1D45"/>
+<link rel="apple-touch-startup-image" href="assets/images/splash.jpg?v=pwa7"/>
+<script id="bls-pwa-boot">
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__blsDeferredInstall=e;});
+if('serviceWorker' in navigator){(function(){var r=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__blsSwReloading||r)return;r=true;window.__blsSwReloading=true;location.reload();});navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');}).catch(function(){});})();}
+</script>
+<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+<title>Stanford — Weekly Plan</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css?v=lms-wpNotify1"/>
+<link rel="stylesheet" href="assets/css/polish.css?v=lms-wpNotify1"/>
+<link rel="stylesheet" href="assets/css/parent.css"/>
+</head><body>
+<div class="main">
+  <header class="topbar" id="topbar"></header>
+  <div class="content">
+    <div class="child-switch"><div class="bls-loading">Loading children…</div></div>
+    <div class="sec-card wp-page">
+      <h4 style="margin:0 0 12px;">Weekly Plans — الخطة الأسبوعية</h4>
+      <p class="wp-page-hint">Weekly plans for the selected child. خطط الأسبوع للطالب المحدد.</p>
+      <div class="wp-plans" id="plans-list">
+        <div class="bls-loading">Loading…</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="assets/js/nav-config.js?v=lms-wpNotify1"></script>
+<script src="assets/js/i18n.js?v=i18nDevice1"></script>
+<script src="assets/js/components.js?v=lms-wpNotify1"></script>
+<script src="assets/js/sidebar.js?v=lms-qaFix1"></script>
+<script src="assets/js/dashboard.js?v=lms-qaFix1"></script>
+<script src="assets/js/urls.js?v=pretty1"></script>
+<script src="assets/js/config.js?v=lms-qaFix1"></script>
+<script src="assets/js/auth-api.js?v=avatarDedupe20261119"></script>
+<script src="assets/js/api.js?v=lms-wpNotify1"></script>
+<script src="assets/js/parent-child.js?v=lms-qaFix1"></script>
+<script src="assets/js/bls-live.js?v=mobileKeyboard2"></script>
+<script src="assets/js/app.js?v=lms-wpNotify1"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  BLS.initPage({
+    role: 'parent',
+    page: 'weekly-plan',
+    title: 'Weekly Plan — الخطة الأسبوعية',
+    subtitle: 'Plans for your child\'s classes',
+    notifLink: 'parent-notifications.html',
+    profileLink: 'parent-profile.html'
+  });
+});
+</script>
+</body>
+</html>

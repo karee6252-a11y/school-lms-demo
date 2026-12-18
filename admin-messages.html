@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<script src="demo/api-data.js"></script><script src="demo/demo-mock.js"></script>
+<base href="index.html"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LMS ADMIN"/>
+<meta name="theme-color" content="#0A0F1E"/>
+<link rel="apple-touch-startup-image" href="assets/images/splash.jpg?v=pwa7"/>
+<script id="bls-pwa-boot">
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__blsDeferredInstall=e;});
+if('serviceWorker' in navigator){(function(){var r=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__blsSwReloading||r)return;r=true;window.__blsSwReloading=true;location.reload();});navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');}).catch(function(){});})();}
+</script>
+<link rel="apple-touch-icon" href="icon-admin-180.png?v=pwa-admin9"/>
+<title>Bristol — Messages</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css?v=lms-admMsg1"/>
+<link rel="stylesheet" href="assets/css/polish.css"/>
+<link rel="stylesheet" href="assets/css/admin.css"/>
+<style>
+  .adm-msg-layout{display:grid;grid-template-columns:minmax(260px,340px) minmax(220px,300px) 1fr;gap:12px;min-height:calc(100vh - 140px);align-items:stretch;}
+  .adm-msg-col{background:#fff;border:1px solid #E2E6EF;border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden;}
+  .adm-msg-col-head{padding:12px 14px;border-bottom:1px solid #E8ECF4;display:flex;flex-direction:column;gap:8px;}
+  .adm-msg-col-head h4{margin:0;font-size:15px;}
+  .adm-msg-filters{display:grid;gap:8px;grid-template-columns:1fr 1fr;}
+  .adm-msg-filters .full{grid-column:1/-1;}
+  .adm-msg-list{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px;}
+  .adm-msg-user,.adm-msg-convo,.adm-msg-hit{display:block;width:100%;text-align:left;border:1px solid transparent;border-radius:12px;padding:10px 12px;margin-bottom:6px;background:#F8F9FC;cursor:pointer;min-height:44px;}
+  .adm-msg-user:hover,.adm-msg-convo:hover,.adm-msg-hit:hover{border-color:#C9D2E5;}
+  .adm-msg-user.active,.adm-msg-convo.active{border-color:#0F1D45;background:#EEF2FF;box-shadow:0 0 0 2px rgba(15,29,69,.08);}
+  .adm-msg-user-name{font-size:13px;font-weight:700;color:#14203A;line-height:1.35;word-break:break-word;}
+  .adm-msg-user-meta{font-size:11px;color:#667085;margin-top:2px;line-height:1.4;word-break:break-word;}
+  .adm-msg-user-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:10px;color:#889;}
+  .adm-msg-role{text-transform:uppercase;font-weight:800;letter-spacing:.02em;}
+  .adm-msg-empty{padding:24px 12px;text-align:center;color:#889;font-size:13px;}
+  .adm-msg-status{font-size:12px;padding:8px 12px;display:none;}
+  .adm-msg-status.is-loading{display:block;color:#5B657A;}
+  .adm-msg-status.is-error{display:block;color:#B3261E;background:#FFECEC;}
+  .adm-msg-pager{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #E8ECF4;align-items:center;justify-content:space-between;}
+  .adm-msg-pager span{font-size:11px;color:#667;}
+  .adm-msg-thread-wrap{display:flex;flex-direction:column;min-height:0;flex:1;}
+  .adm-msg-thread{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch;}
+  .adm-msg-thread .msg-bubble{max-width:92%;padding:10px 12px;border-radius:12px;background:#F4F6FB;}
+  .adm-msg-thread .msg-bubble.mine{align-self:flex-end;background:#E8F0FF;}
+  .adm-msg-thread .msg-bubble.theirs{align-self:flex-start;}
+  .msg-bubble-meta{font-size:11px;color:#667;margin-bottom:4px;}
+  .msg-edited{font-size:10px;color:#888;margin-inline-start:6px;}
+  .adm-msg-back{display:none;min-height:44px;}
+  .adm-msg-search-bar{display:flex;gap:8px;flex-wrap:wrap;}
+  .adm-msg-search-bar input{flex:1;min-width:160px;}
+  .adm-msg-topbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;}
+  .adm-msg-tabs{display:inline-flex;gap:4px;background:#F1F3F9;border-radius:12px;padding:4px;}
+  .adm-msg-tab{border:none;background:transparent;padding:8px 14px;border-radius:9px;font-weight:700;font-size:13px;color:#4A5570;cursor:pointer;min-height:40px;}
+  .adm-msg-tab.active{background:#fff;color:#0F1D45;box-shadow:0 1px 3px rgba(15,29,69,.12);}
+  .adm-sent-panel{display:none;}
+  body.adm-tab-sent .adm-sent-panel{display:block;}
+  body.adm-tab-sent #adm-msg-layout,
+  body.adm-tab-sent #adm-msg-search-card,
+  body.adm-tab-sent #adm-monitor-panel{display:none;}
+  body.adm-tab-directory #adm-monitor-panel{display:none;}
+  body.adm-tab-monitor #adm-msg-layout,
+  body.adm-tab-monitor #adm-msg-search-card{display:none;}
+  body.adm-tab-monitor #adm-monitor-panel{display:block;}
+  #adm-monitor-panel{display:none;}
+  .adm-monitor-grid{display:grid;grid-template-columns:minmax(280px,1fr) minmax(300px,1.1fr);gap:12px;min-height:calc(100vh - 180px);}
+  .adm-monitor-filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center;}
+  .adm-monitor-filters .form-control{min-width:120px;max-width:220px;}
+  .adm-inbox-row{display:block;width:100%;text-align:left;border:1px solid #E2E6EF;border-radius:12px;padding:12px;margin-bottom:8px;background:#fff;cursor:pointer;}
+  .adm-inbox-row.active{border-color:#0F1D45;background:#EEF2FF;}
+  .adm-inbox-row:hover{border-color:#C9D2E5;}
+  .adm-inbox-meta{font-size:11px;color:#667;margin-top:4px;line-height:1.45;}
+  .adm-inbox-preview{font-size:12px;color:#3A4560;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .adm-readonly-banner{background:#FFF8E6;color:#8A5300;border:1px solid #F0D9A8;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;letter-spacing:.02em;margin-bottom:10px;text-align:center;}
+  .adm-sent-grid{display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:12px;}
+  .adm-sent-row{display:block;width:100%;text-align:left;border:1px solid #E2E6EF;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff;cursor:pointer;}
+  .adm-sent-row.active{border-color:#0F1D45;background:#EEF2FF;}
+  .adm-sent-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;text-transform:uppercase;}
+  .adm-sent-badge.sent{background:#E7F7EE;color:#146C2E;}
+  .adm-sent-badge.partial{background:#FFF4E0;color:#8A5300;}
+  .adm-sent-badge.failed{background:#FFECEC;color:#B3261E;}
+  .adm-sent-badge.sending{background:#EEF2FF;color:#2A3F86;}
+  #adm-compose .modal{max-width:680px;}
+  .cmp-seg{display:flex;gap:8px;flex-wrap:wrap;}
+  .cmp-seg label{display:inline-flex;align-items:center;gap:6px;border:1px solid #D5DBE8;border-radius:10px;padding:8px 12px;cursor:pointer;font-size:13px;min-height:40px;}
+  .cmp-seg input{margin:0;}
+  .cmp-block{margin-bottom:14px;}
+  .cmp-block > .cmp-label{display:block;font-size:12px;font-weight:800;color:#3A4560;margin-bottom:6px;text-transform:uppercase;letter-spacing:.02em;}
+  .cmp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+  .cmp-chip{display:inline-flex;align-items:center;gap:6px;background:#EEF2FF;border:1px solid #C9D2F0;border-radius:999px;padding:4px 6px 4px 10px;font-size:12px;max-width:100%;}
+  .cmp-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:420px;}
+  .cmp-chip button{border:none;background:#fff;border-radius:50%;width:22px;height:22px;cursor:pointer;line-height:1;}
+  .cmp-results{max-height:200px;overflow:auto;border:1px solid #E2E6EF;border-radius:10px;margin-top:6px;display:none;}
+  .cmp-results.show{display:block;}
+  .cmp-result{display:block;width:100%;text-align:left;border:none;border-bottom:1px solid #F0F2F7;background:#fff;padding:9px 12px;font-size:13px;cursor:pointer;}
+  .cmp-result:hover{background:#F6F8FC;}
+  .cmp-result[disabled]{opacity:.5;cursor:default;}
+  .cmp-scope{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .cmp-count{border-radius:12px;padding:10px 12px;background:#F4F6FB;font-size:13px;color:#2A3350;}
+  .cmp-count strong{font-size:16px;color:#0F1D45;}
+  .cmp-count .warn{color:#8A5300;margin-top:4px;font-size:12px;}
+  .cmp-files{font-size:12px;color:#556;margin-top:6px;}
+  .cmp-result-box{border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px;display:none;}
+  .cmp-result-box.ok{display:block;background:#E7F7EE;color:#146C2E;}
+  .cmp-result-box.err{display:block;background:#FFECEC;color:#B3261E;}
+  @media (max-width: 980px){
+    .adm-sent-grid{grid-template-columns:1fr;}
+    .cmp-scope{grid-template-columns:1fr;}
+    .adm-monitor-grid{grid-template-columns:1fr;}
+    .adm-monitor-grid.show-thread .adm-inbox-col{display:none;}
+    .adm-monitor-grid:not(.show-thread) .adm-thread-col{display:none;}
+    .adm-msg-layout{grid-template-columns:1fr;min-height:calc(100vh - 120px);}
+    .adm-msg-col{min-height:60vh;}
+    .adm-msg-layout .col-convos,.adm-msg-layout .col-thread{display:none;}
+    .adm-msg-layout.show-user .col-users{display:none;}
+    .adm-msg-layout.show-user .col-convos{display:flex;}
+    .adm-msg-layout.show-thread .col-users,.adm-msg-layout.show-thread .col-convos{display:none;}
+    .adm-msg-layout.show-thread .col-thread{display:flex;}
+    .adm-msg-back{display:inline-flex;}
+  }
+</style>
+</head>
+<body>
+<div class="main">
+  <header class="topbar" id="topbar"></header>
+  <div class="content">
+    <div class="adm-msg-topbar" style="margin-bottom:12px;">
+      <div class="adm-msg-tabs" role="tablist">
+        <button type="button" class="adm-msg-tab active" data-tab="monitor" role="tab">Monitor</button>
+        <button type="button" class="adm-msg-tab" data-tab="directory" role="tab">Directory</button>
+        <button type="button" class="adm-msg-tab" data-tab="sent" role="tab">Admin Sent</button>
+      </div>
+      <button type="button" class="btn btn-primary" id="adm-new-msg"><i class="ti ti-plus"></i> New Message</button>
+    </div>
+
+    <div class="sec-card" id="adm-monitor-panel" style="margin-bottom:12px;">
+      <div class="sec-header"><h4>Message Monitoring — مراقبة الرسائل</h4></div>
+      <p style="font-size:13px;color:#5B657A;margin:0 0 10px;">School-wide Teacher ↔ Parent / Teacher ↔ Student conversations. Read-only. Server-side filters &amp; pagination.</p>
+      <div class="adm-readonly-banner">ADMIN VIEW — READ ONLY · عرض الإدارة — للعرض فقط</div>
+      <div class="adm-monitor-filters">
+        <input class="form-control" id="adm-inbox-q" type="search" placeholder="Search teacher / parent / student / email" autocomplete="off"/>
+        <select class="form-control" id="adm-inbox-type" aria-label="Conversation type">
+          <option value="all">All types</option>
+          <option value="teacher_parent">Teacher ↔ Parent</option>
+          <option value="teacher_student">Teacher ↔ Student</option>
+        </select>
+        <select class="form-control" id="adm-inbox-date" aria-label="Date">
+          <option value="">Any time</option>
+          <option value="today">Today</option>
+          <option value="7d">Last 7 days</option>
+          <option value="30d">Last 30 days</option>
+          <option value="custom">Custom range</option>
+        </select>
+        <input class="form-control" id="adm-inbox-from" type="date" style="display:none;" aria-label="From date"/>
+        <input class="form-control" id="adm-inbox-to" type="date" style="display:none;" aria-label="To date"/>
+        <select class="form-control" id="adm-inbox-grade" aria-label="Grade"></select>
+        <select class="form-control" id="adm-inbox-class" aria-label="Class"></select>
+        <button type="button" class="btn btn-outline btn-sm" id="adm-inbox-refresh"><i class="ti ti-refresh"></i></button>
+      </div>
+      <div class="adm-monitor-grid" id="adm-monitor-grid">
+        <div class="adm-msg-col adm-inbox-col">
+          <div id="adm-inbox-status" class="adm-msg-status"></div>
+          <div class="adm-msg-list" id="adm-inbox-list"></div>
+          <div class="adm-msg-pager">
+            <button type="button" class="btn btn-outline btn-sm" id="adm-inbox-prev">Prev</button>
+            <span id="adm-inbox-meta"></span>
+            <button type="button" class="btn btn-outline btn-sm" id="adm-inbox-next">Next</button>
+          </div>
+        </div>
+        <div class="adm-msg-col adm-thread-col" style="padding:12px;display:flex;flex-direction:column;min-height:0;">
+          <button type="button" class="btn btn-outline btn-sm adm-msg-back" id="adm-inbox-back" style="align-self:flex-start;margin-bottom:8px;"><i class="ti ti-arrow-left"></i> Inbox</button>
+          <div class="adm-readonly-banner" style="margin-bottom:8px;">ADMIN VIEW — READ ONLY</div>
+          <h4 id="adm-inbox-thread-title" style="margin:0 0 4px;font-size:15px;">Select a conversation</h4>
+          <div id="adm-inbox-thread-sub" style="font-size:12px;color:#667;margin-bottom:8px;"></div>
+          <button type="button" class="btn btn-outline btn-sm" id="adm-inbox-older" style="display:none;align-self:flex-start;margin-bottom:8px;">Load older</button>
+          <div id="adm-inbox-thread-status" class="adm-msg-status"></div>
+          <div class="adm-msg-thread" id="adm-inbox-thread" style="flex:1;"><div class="adm-msg-empty">Open a conversation from the list.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-card adm-sent-panel" id="adm-sent-panel">
+      <div class="sec-header"><h4>Admin Sent — الرسائل المرسلة</h4></div>
+      <div class="adm-sent-grid">
+        <div>
+          <div id="adm-sent-status" class="adm-msg-status"></div>
+          <div id="adm-sent-list"></div>
+          <div class="adm-msg-pager">
+            <button type="button" class="btn btn-outline btn-sm" id="adm-sent-prev">Prev</button>
+            <span id="adm-sent-meta"></span>
+            <button type="button" class="btn btn-outline btn-sm" id="adm-sent-next">Next</button>
+          </div>
+        </div>
+        <div id="adm-sent-detail" class="adm-msg-col" style="padding:14px;min-height:200px;">
+          <div class="adm-msg-empty">Select a sent message to see recipients and delivery status.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-card" style="margin-bottom:12px;" id="adm-msg-search-card">
+      <div class="sec-header"><h4>Admin Messages — رسائل الإدارة</h4></div>
+      <p style="font-size:13px;color:#5B657A;margin:0 0 10px;">Search school users and open their conversations. School-isolated. Server-side search &amp; pagination.</p>
+      <div class="adm-msg-search-bar">
+        <input class="form-control" id="adm-msg-q" placeholder="Search message content / names…" autocomplete="off"/>
+        <button type="button" class="btn btn-outline" id="adm-msg-q-btn"><i class="ti ti-search"></i> Search messages</button>
+      </div>
+      <div id="adm-msg-search-status" class="adm-msg-status"></div>
+      <div id="adm-msg-search-results" class="adm-msg-list" style="max-height:220px;margin-top:8px;"></div>
+    </div>
+
+    <div class="adm-msg-layout" id="adm-msg-layout">
+      <section class="adm-msg-col col-users">
+        <div class="adm-msg-col-head">
+          <h4>Users</h4>
+          <div class="adm-msg-filters">
+            <select class="form-control" id="adm-msg-role">
+              <option value="teacher">Teachers</option>
+              <option value="student">Students</option>
+              <option value="parent">Parents</option>
+            </select>
+            <select class="form-control" id="adm-msg-status">
+              <option value="">Any status</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+            <select class="form-control" id="adm-msg-grade"></select>
+            <select class="form-control" id="adm-msg-class"></select>
+            <input class="form-control full" id="adm-msg-search" placeholder="Search name / email / code…" autocomplete="off"/>
+          </div>
+        </div>
+        <div id="adm-msg-users-status" class="adm-msg-status"></div>
+        <div class="adm-msg-list" id="adm-msg-users"></div>
+        <div class="adm-msg-pager">
+          <button type="button" class="btn btn-outline btn-sm" id="adm-msg-prev">Prev</button>
+          <span id="adm-msg-users-meta"></span>
+          <button type="button" class="btn btn-outline btn-sm" id="adm-msg-next">Next</button>
+        </div>
+      </section>
+
+      <section class="adm-msg-col col-convos">
+        <div class="adm-msg-col-head">
+          <button type="button" class="btn btn-outline btn-sm adm-msg-back" id="adm-msg-back-users"><i class="ti ti-arrow-left"></i> Users</button>
+          <h4 id="adm-msg-panel-title">Conversations</h4>
+          <div id="adm-msg-panel-sub" style="font-size:12px;color:#667;"></div>
+        </div>
+        <div id="adm-msg-convos-status" class="adm-msg-status"></div>
+        <div class="adm-msg-list" id="adm-msg-convos"><div class="adm-msg-empty">Select a user to view conversations.</div></div>
+      </section>
+
+      <section class="adm-msg-col col-thread">
+        <div class="adm-msg-col-head">
+          <button type="button" class="btn btn-outline btn-sm adm-msg-back" id="adm-msg-back-convos"><i class="ti ti-arrow-left"></i> Conversations</button>
+          <h4 id="adm-msg-thread-title">Thread</h4>
+          <button type="button" class="btn btn-outline btn-sm" id="adm-msg-older" style="display:none;">Load older</button>
+        </div>
+        <div id="adm-msg-thread-status" class="adm-msg-status"></div>
+        <div class="adm-msg-thread-wrap">
+          <div class="adm-msg-thread" id="adm-msg-thread"><div class="adm-msg-empty">Select a conversation.</div></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="adm-compose" aria-hidden="true">
+  <div class="modal" role="dialog" aria-labelledby="adm-compose-title">
+    <div class="modal-header">
+      <h3 id="adm-compose-title" style="margin:0;font-size:17px;">New Message — رسالة جديدة</h3>
+      <button type="button" class="modal-close" data-close-compose aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="cmp-block">
+        <span class="cmp-label">Send to</span>
+        <div class="cmp-seg" id="cmp-mode">
+          <label><input type="radio" name="cmp-mode" value="users" checked/> Specific users</label>
+          <label><input type="radio" name="cmp-mode" value="scope"/> Group / Scope</label>
+        </div>
+      </div>
+      <div class="cmp-block">
+        <span class="cmp-label">Recipient types</span>
+        <div class="cmp-seg" id="cmp-types">
+          <label><input type="checkbox" value="teacher"/> Teachers</label>
+          <label><input type="checkbox" value="student" checked/> Students</label>
+          <label><input type="checkbox" value="parent"/> Parents</label>
+        </div>
+      </div>
+
+      <div class="cmp-block" id="cmp-users-block">
+        <span class="cmp-label">Recipients</span>
+        <input class="form-control" id="cmp-search" placeholder="Search by name, email, code, class…" autocomplete="off"/>
+        <div class="cmp-results" id="cmp-results"></div>
+        <div class="cmp-chips" id="cmp-chips"></div>
+        <small style="display:block;color:#667;margin-top:6px;">Click multiple students to message them together. Each selected student’s linked parent/guardian is included automatically.</small>
+      </div>
+
+      <div class="cmp-block" id="cmp-scope-block" style="display:none;">
+        <span class="cmp-label">Scope (leave all empty for whole school)</span>
+        <div class="cmp-scope">
+          <select class="form-control" id="cmp-stage"></select>
+          <select class="form-control" id="cmp-grade"></select>
+          <select class="form-control" id="cmp-class"></select>
+        </div>
+        <div style="font-size:12px;color:#667;margin-top:6px;">Students in scope · Parents of students in scope · Teachers assigned to classes in scope.</div>
+      </div>
+
+      <div class="cmp-block">
+        <div class="cmp-count" id="cmp-count">Select recipients to see the count.</div>
+      </div>
+
+      <div class="cmp-block">
+        <span class="cmp-label">Subject</span>
+        <input class="form-control" id="cmp-subject" maxlength="200" placeholder="Subject"/>
+      </div>
+      <div class="cmp-block">
+        <span class="cmp-label">Message</span>
+        <textarea class="form-control" id="cmp-body" rows="5" maxlength="10000" placeholder="Write your message…"></textarea>
+      </div>
+      <div class="cmp-block">
+        <span class="cmp-label">Attachments</span>
+        <input type="file" id="cmp-files" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.mp4,.webm,.mp3,.m4a"/>
+        <div class="cmp-files" id="cmp-files-list"></div>
+      </div>
+      <div class="cmp-result-box" id="cmp-result"></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" data-close-compose>Cancel</button>
+      <button type="button" class="btn btn-primary" id="cmp-send"><i class="ti ti-send"></i> Send</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="adm-compose-confirm" aria-hidden="true">
+  <div class="modal" role="alertdialog" style="max-width:440px;">
+    <div class="modal-header"><h3 style="margin:0;font-size:16px;">Confirm send</h3></div>
+    <div class="modal-body"><p id="cmp-confirm-text" style="margin:0;font-size:14px;"></p></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" id="cmp-confirm-cancel">Cancel</button>
+      <button type="button" class="btn btn-primary" id="cmp-confirm-ok">Confirm &amp; Send</button>
+    </div>
+  </div>
+</div>
+<script src="assets/js/nav-config.js?v=lms-admMsg1"></script>
+<script src="assets/js/i18n.js?v=i18nDevice1"></script>
+<script src="assets/js/components.js?v=152"></script>
+<script src="assets/js/sidebar.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script src="assets/js/urls.js?v=lms-admMsg1"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/auth-api.js?v=avatarDedupe20261119"></script>
+<script src="assets/js/api.js?v=lms-msgMon1"></script>
+<script src="assets/js/subjects.js?v=lms-skills1"></script>
+<script src="assets/js/class-levels.js?v=lms-admCmp1"></script>
+<script src="assets/js/admin-messages.js?v=student-guardians1"></script>
+<script src="assets/js/app.js?v=pdfand3"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  BLS.initPage({
+    role: 'admin',
+    page: 'messages',
+    title: 'Message Monitoring — مراقبة الرسائل',
+    subtitle: 'Read-only Teacher ↔ Parent / Student conversation supervision',
+    notifLink: 'admin-notifications.html',
+    profileLink: 'admin-settings.html'
+  });
+});
+</script>
+</body>
+</html>

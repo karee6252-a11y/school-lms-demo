@@ -1,17 +1,23 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<script src="demo/api-data.js"></script><script src="demo/demo-mock.js"></script>
+<base href="index.html"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="apple-mobile-web-app-title" content="LMS ADMIN"/>
 <meta name="theme-color" content="#0A0F1E"/>
-<link rel="manifest" href="manifest.json?v=lms3"/>
-<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+<link rel="apple-touch-startup-image" href="assets/images/splash.jpg?v=pwa7"/>
+<script id="bls-pwa-boot">
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__blsDeferredInstall=e;});
+if('serviceWorker' in navigator){(function(){var r=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__blsSwReloading||r)return;r=true;window.__blsSwReloading=true;location.reload();});navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');}).catch(function(){});})();}
+</script>
+<link rel="apple-touch-icon" href="icon-admin-180.png?v=pwa-admin9"/>
 <title>Bristol — Students</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/></noscript>
 <link rel="stylesheet" href="assets/css/main.css"/>
 <link rel="stylesheet" href="assets/css/polish.css"/>
 <link rel="stylesheet" href="assets/css/admin.css"/>
@@ -21,28 +27,25 @@
   <div class="content">
 
     <div class="filter-bar"><div class="search-box"><i class="ti ti-search"></i><input type="text" id="admin-stu-search" placeholder="Search students..."/></div>
-      <button class="btn btn-gold" onclick="location.href='quick-register.html'"><i class="ti ti-plus"></i> Quick Register</button></div>
+      <button class="btn btn-gold" onclick="location.href='quick-register.html'"><i class="ti ti-plus"></i> Quick Register</button>
+      <a class="btn btn-outline" href="admin-accounts.html#students"><i class="ti ti-user-cog"></i> Accounts</a>
+    </div>
     <div class="sec-card"><div class="table-wrap"><table class="data-table"><thead><tr><th>STUDENT</th><th class="hide-mobile">GRADE</th><th class="hide-mobile">GUARDIAN</th><th>STATUS</th><th>ACTION</th></tr></thead>    <tbody><tr><td colspan="5" style="padding:20px;color:#888;">Loading…</td></tr></tbody></table></div></div>
-    <div class="modal-overlay" id="add-student"><div class="modal"><div class="modal-header"><h3>Add Student</h3><button class="modal-close" onclick="BLS.closeModal('add-student')"><i class="ti ti-x"></i></button></div><div class="modal-body">
-      <p style="font-size:13px;color:#888;margin-bottom:12px;">Use <a href="quick-register.html">Quick Register</a> to add students with guardian links.</p>
-      <div class="form-row"><div class="form-group"><label>Full Name</label><input class="form-control" disabled/></div><div class="form-group"><label>Student ID</label><input class="form-control" placeholder="BLS-2025-XXXX" disabled/></div></div>
-    </div><div class="modal-footer"><button class="btn btn-outline" onclick="BLS.closeModal('add-student')">Close</button></div></div></div>
     <script>document.addEventListener('DOMContentLoaded',()=>BLSDashboard.initSearch('admin-stu-search','.admin-stu-row'));</script>
   </div>
 </div>
-<script src="assets/js/nav-config.js?v=93"></script>
-<script src="assets/js/i18n.js?v=93"></script>
-<script src="assets/js/components.js?v=93"></script>
-<script src="assets/js/sidebar.js"></script>
-<script src="assets/js/dashboard.js"></script>
-<script src="mock-backend.js"></script>
-<script src="assets/js/config.js?v=18"></script>
-<script src="assets/js/auth-api.js?v=93"></script>
-<script src="assets/js/api.js?v=18"></script>
-<script src="assets/js/account-details.js?v=1"></script>
-<script src="assets/js/bls-live.js?v=93"></script>
-
-<script src="assets/js/app.js?v=93"></script>
+<script src="assets/js/nav-config.js?v=adminFix1"></script>
+<script src="assets/js/i18n.js?v=i18nDevice1"></script>
+<script src="assets/js/components.js?v=adminFix1"></script>
+<script src="assets/js/sidebar.js?v=adminFix1"></script>
+<script src="assets/js/dashboard.js?v=adminFix1"></script>
+<script src="assets/js/urls.js?v=pretty1"></script>
+<script src="assets/js/config.js?v=adminFix1"></script>
+<script src="assets/js/auth-api.js?v=avatarDedupe20261119"></script>
+<script src="assets/js/api.js?v=adminFix1"></script>
+<script src="assets/js/account-details.js?v=4"></script>
+<script src="assets/js/bls-live.js?v=mobileKeyboard2"></script>
+<script src="assets/js/app.js?v=adminFix1"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   BLS.initPage({

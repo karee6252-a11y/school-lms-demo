@@ -78,6 +78,8 @@
     const arena = ensureArena();
     const panel = document.getElementById('lg-panel');
     document.getElementById('lg-title').textContent = game.title;
+    document.getElementById('lg-title').setAttribute('data-game-authored', '');
+    document.getElementById('lg-title').setAttribute('data-no-translate', '');
     document.getElementById('lg-close').onclick = () => {
       stopTimer();
       if (state._armHandler) document.removeEventListener('pointermove', state._armHandler);
@@ -123,8 +125,8 @@
       updateHud();
       panel.innerHTML = `
         <div class="lg-start-emoji">🎮</div>
-        <p class="lg-start-title">${esc(game.title)}</p>
-        <p class="lg-start-sub">${esc(game.description || 'Arcade practice — not an exam. Keep your streak & earn LMS points!')}
+        <p class="lg-start-title" data-game-authored data-no-translate>${esc(game.title)}</p>
+        <p class="lg-start-sub" data-game-authored data-no-translate>${esc(game.description || 'Arcade practice — not an exam. Keep your streak & earn LMS points!')}
           <br><br>🎯 ${questions.length} rounds · ⏱️ ${state.timeMax}s each · <span class="lg-hearts">${heartsHtml(state.maxLives, state.maxLives)}</span>
           <br><span style="opacity:.85;font-size:12px;">لعب حر · بدون درجة امتحان</span></p>
         <button type="button" class="lg-play-btn" id="lg-start-btn"><i class="ti ti-player-play"></i> Start round!</button>`;
@@ -151,10 +153,10 @@
       panel.innerHTML = `
         <div class="lg-timer-track"><div class="lg-timer-fill" id="lg-timer"></div></div>
         <div class="lg-q-num">🎯 Round ${state.idx + 1} / ${questions.length}</div>
-        <p class="lg-q-prompt">${esc(q.prompt)}</p>
+        <p class="lg-q-prompt" data-game-authored data-no-translate>${esc(q.prompt)}</p>
         <div class="lg-answers" id="lg-answers">
           ${(q.options || []).map((o, j) =>
-            o ? `<button type="button" class="lg-ans" data-opt="${j}"><span class="lg-ans-shape">${OPT_SHAPES[j] || '•'}</span>${esc(o)}</button>` : ''
+            o ? `<button type="button" class="lg-ans" data-opt="${j}" data-game-authored data-no-translate><span class="lg-ans-shape">${OPT_SHAPES[j] || '•'}</span>${esc(o)}</button>` : ''
           ).join('')}
         </div>
         <div class="lg-feedback" id="lg-fb"></div>`;
@@ -223,9 +225,6 @@
         // For now call a local optimistic based on immediate submit of single? Too heavy.
         // Simplest fix: getGame for students includes correctIndex ONLY after they've answered
         // that question in this session — keep client-side mirror from a signed token — overkill.
-        //
-        // Practical approach used by many apps: send correctIndex to client for game mode
-        // (it's educational after click). Update API listQuestionsForPlay to include correctIndex
         // since it's a learning game (not high-stakes exam). Cheating only hurts their practice;
         // LMS points still server-scored.
         const correct = selectedIndex === q.correctIndex;

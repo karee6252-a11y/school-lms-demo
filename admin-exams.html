@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<script src="demo/api-data.js"></script><script src="demo/demo-mock.js"></script>
+<base href="index.html"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LMS ADMIN"/>
+<meta name="theme-color" content="#0A0F1E"/>
+<link rel="apple-touch-startup-image" href="assets/images/splash.jpg?v=pwa7"/>
+<script id="bls-pwa-boot">
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__blsDeferredInstall=e;});
+if('serviceWorker' in navigator){(function(){var r=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__blsSwReloading||r)return;r=true;window.__blsSwReloading=true;location.reload();});navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');}).catch(function(){});})();}
+</script>
+<link rel="apple-touch-icon" href="icon-admin-180.png?v=pwa-admin9"/>
+<title>Stanford — Online Exams</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css?v=lms-adminExams1"/>
+<link rel="stylesheet" href="assets/css/polish.css?v=lms-adminExams1"/>
+<link rel="stylesheet" href="assets/css/admin.css?v=lms-adminExams1"/>
+<link rel="stylesheet" href="assets/css/exam-target.css?v=lms-adminExams1"/>
+<style>
+  .admin-exam-filters { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; }
+  .admin-exam-filters .form-control { min-width:140px; max-width:220px; }
+  .admin-exam-table .tag { white-space:nowrap; }
+  @media (max-width:640px) {
+    .admin-exam-table thead { display:none; }
+    .admin-exam-table tr { display:block; border:1px solid var(--border,#E8ECF4); border-radius:12px; padding:12px; margin-bottom:10px; background:#fff; }
+    .admin-exam-table td { display:flex; justify-content:space-between; gap:10px; padding:6px 0; border:0; }
+    .admin-exam-table td::before { content:attr(data-label); font-weight:700; color:#667; font-size:11px; flex:0 0 38%; }
+    .admin-exam-table td.admin-exam-actions { display:block; }
+    .admin-exam-table td.admin-exam-actions::before { display:none; }
+    .admin-exam-actions .exam-li-actions { margin-inline-start:0; width:100%; }
+  }
+</style>
+</head><body>
+<div class="main">
+  <header class="topbar" id="topbar"></header>
+  <div class="content">
+    <div class="admin-exam-filters">
+      <select class="form-control" id="admin-exam-status" aria-label="Filter by status">
+        <option value="">All statuses</option>
+        <option value="draft">Draft</option>
+        <option value="scheduled">Scheduled</option>
+        <option value="published">Published</option>
+      </select>
+      <input class="form-control" id="admin-exam-q" type="search" placeholder="Search title / subject / teacher / class" autocomplete="off"/>
+      <button type="button" class="btn btn-outline btn-sm" id="admin-exam-refresh"><i class="ti ti-refresh"></i> Refresh</button>
+    </div>
+    <p style="font-size:12px;color:var(--text-muted);margin:0 0 12px;">
+      View school-wide online exams, publish/schedule, and reopen submitted attempts.
+      Exam creation and question editing remain with teachers (existing RBAC).
+    </p>
+    <div class="sec-card">
+      <div class="table-wrap">
+        <table class="data-table admin-exam-table" id="admin-exams-table">
+          <thead>
+            <tr>
+              <th>Exam</th>
+              <th>Subject</th>
+              <th>Class / Target</th>
+              <th>Teacher</th>
+              <th>Status</th>
+              <th>Schedule / Published</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="7" style="padding:20px;color:#888;">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="admin-exam-schedule">
+      <div class="modal" style="max-width:440px;">
+        <div class="modal-header">
+          <h3>Schedule Publish — جدولة النشر</h3>
+          <button class="modal-close" type="button" onclick="BLS.closeModal('admin-exam-schedule')"><i class="ti ti-x"></i></button>
+        </div>
+        <div class="modal-body">
+          <p id="admin-exam-schedule-title" style="font-size:13px;margin:0 0 12px;color:#667;"></p>
+          <div class="form-row">
+            <div class="form-group" style="flex:1;"><label>Publish Date</label><input type="date" class="form-control" id="admin-eq-pub-date"/></div>
+            <div class="form-group" style="flex:1;"><label>Publish Time</label><input type="time" class="form-control" id="admin-eq-pub-time"/></div>
+          </div>
+          <p style="font-size:11px;color:#667;margin:0;">Timezone: School local time (Africa/Cairo). Students cannot see the exam until this time.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" type="button" onclick="BLS.closeModal('admin-exam-schedule')">Cancel</button>
+          <button class="btn btn-primary" type="button" id="admin-exam-schedule-save">Schedule</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="assets/js/nav-config.js?v=lms-adminExams1"></script>
+<script src="assets/js/i18n.js?v=i18nDevice1"></script>
+<script src="assets/js/components.js?v=lms-adminExams1"></script>
+<script src="assets/js/sidebar.js?v=lms-adminExams1"></script>
+<script src="assets/js/dashboard.js?v=lms-adminExams1"></script>
+<script src="assets/js/urls.js?v=lms-adminExams1"></script>
+<script src="assets/js/config.js?v=lms-adminExams1"></script>
+<script src="assets/js/auth-api.js?v=avatarDedupe20261119"></script>
+<script src="assets/js/api.js?v=lms-adminExams1"></script>
+<script src="assets/js/subjects.js?v=lms-skills1"></script>
+<script src="assets/js/class-levels.js?v=lms-adminExams1"></script>
+<script src="assets/js/exam-ui.js?v=lms-examImg1"></script>
+<script src="assets/js/bls-live.js?v=mobileKeyboard2"></script>
+<script src="assets/js/app.js?v=lms-adminExams1"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  BLS.initPage({
+    role: 'admin',
+    page: 'exams',
+    title: 'Online Exams — الامتحانات أونلاين',
+    subtitle: 'School-wide exam list, publish, schedule, and reopen attempts',
+    notifLink: 'admin-notifications.html',
+    profileLink: 'admin-settings.html'
+  });
+});
+</script>
+</body>
+</html>

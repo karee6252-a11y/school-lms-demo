@@ -1,0 +1,496 @@
+/* ===== Phase 2 — Shared Mobile UI/UX Hardening =====
+   Prefer shared rules over page hacks. Desktop (≥768px) unchanged. */
+
+@media (max-width: 767px) {
+  /* --- Page shell (vertical scroll must work) ---
+     Never set overflow-x:hidden/clip on BOTH html and body — that creates two
+     scrollports and breaks touch scrolling on mobile. html owns X-clip + Y-scroll;
+     body stays overflow:visible so document scroll is unambiguous. */
+  html {
+    max-width: 100%;
+    height: auto;
+    overflow-x: clip;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: auto;
+  }
+  body,
+  body.dashboard-layout,
+  body.portal-page,
+  body.auth-page,
+  body.admin-login,
+  body.auth-immersive {
+    max-width: 100%;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 100dvh;
+    overflow: visible !important;
+    overscroll-behavior-y: auto;
+  }
+  body.dashboard-layout .main,
+  body.dashboard-layout .content {
+    overflow: visible !important;
+    height: auto;
+    max-height: none;
+  }
+  /* Temporary lock only while sidebar / modal overlays are open */
+  body.bls-sidebar-open,
+  body.bls-modal-open,
+  body.bls-video-open,
+  body.pwa-onboard-lock {
+    overflow: hidden !important;
+    touch-action: none;
+    overscroll-behavior: none;
+  }
+
+  .topbar {
+    gap: 8px;
+    align-items: center;
+  }
+  .topbar h2 {
+    min-width: 0;
+    flex: 1 1 auto;
+    font-size: 15px;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar .tb-actions,
+  .topbar .tb-right {
+    flex-shrink: 0;
+    gap: 4px;
+  }
+  .menu-toggle,
+  .tb-icon {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* --- Forms: full width in container --- */
+  .form-control,
+  select.form-control,
+  textarea.form-control,
+  input[type="date"].form-control,
+  input[type="search"].form-control,
+  input[type="text"].form-control,
+  input[type="number"].form-control,
+  input[type="email"].form-control,
+  input[type="tel"].form-control {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    font-size: 16px; /* avoid iOS focus zoom */
+  }
+  .form-row { grid-template-columns: 1fr !important; }
+  .filter-bar .form-control,
+  .admin-exam-filters .form-control {
+    min-width: 0 !important;
+    max-width: none !important;
+    flex: 1 1 100%;
+  }
+  .admin-exam-filters {
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+  .admin-exam-filters .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  /* --- Reports filters / KPIs / tabs --- */
+  .rpt-filters {
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+  .rpt-filters label {
+    width: 100%;
+  }
+  .rpt-filters select,
+  .rpt-filters input[type="date"] {
+    min-width: 0 !important;
+    width: 100%;
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .rpt-filters .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+  .rpt-quick {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .rpt-quick::-webkit-scrollbar { display: none; }
+  .rpt-quick button {
+    flex-shrink: 0;
+    min-height: 40px;
+  }
+  #rpt-tabs {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  #rpt-tabs::-webkit-scrollbar { display: none; }
+  #rpt-tabs .btn {
+    flex-shrink: 0;
+    min-height: 40px;
+  }
+  .rpt-kpi-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+  .rpt-kpi .val {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+  }
+  .rpt-export-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* --- Tables: no forced 500px min-width; card-stack when labeled --- */
+  .data-table {
+    min-width: 0 !important;
+  }
+  .table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Teacher Activity + any .mobile-stack / tables with data-label cells */
+  #te-table thead,
+  .data-table.mobile-stack thead,
+  table.mobile-stack thead {
+    display: none;
+  }
+  #te-table,
+  #te-table tbody,
+  #te-table tr,
+  #te-table td,
+  .data-table.mobile-stack,
+  .data-table.mobile-stack tbody,
+  .data-table.mobile-stack tr,
+  .data-table.mobile-stack td,
+  table.mobile-stack,
+  table.mobile-stack tbody,
+  table.mobile-stack tr,
+  table.mobile-stack td {
+    display: block;
+    width: 100%;
+  }
+  #te-table tr,
+  .data-table.mobile-stack tr,
+  table.mobile-stack tr {
+    border: 1px solid var(--border, #dde1ee);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    background: var(--surface, #fff);
+  }
+  #te-table td,
+  .data-table.mobile-stack td,
+  table.mobile-stack td {
+    border: 0 !important;
+    padding: 6px 0 !important;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  #te-table td::before,
+  .data-table.mobile-stack td::before,
+  table.mobile-stack td::before {
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted, #778);
+    flex: 0 0 38%;
+    max-width: 42%;
+  }
+  #te-table td:first-child,
+  #te-table td:last-child,
+  .data-table.mobile-stack td:first-child,
+  .data-table.mobile-stack td.actions,
+  .data-table.mobile-stack td[data-label=""],
+  table.mobile-stack td:first-child,
+  table.mobile-stack td[data-label=""] {
+    display: block;
+  }
+  #te-table td:first-child::before,
+  #te-table td:last-child::before,
+  .data-table.mobile-stack td:first-child::before,
+  .data-table.mobile-stack td[data-label=""]::before,
+  table.mobile-stack td:first-child::before,
+  table.mobile-stack td[data-label=""]::before {
+    content: none;
+  }
+  #te-table .hide-mobile,
+  .data-table.mobile-stack .hide-mobile {
+    display: none !important;
+  }
+
+  /* --- Modals: never exceed viewport; respect inline max-width --- */
+  .modal-overlay {
+    align-items: flex-end !important;
+    padding: 0 !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+  }
+  .modal-overlay .modal,
+  .modal-overlay > .modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: min(92vh, 92dvh) !important;
+    border-radius: 16px 16px 0 0 !important;
+    margin: 0 !important;
+  }
+  .modal-header {
+    gap: 8px;
+    padding: 14px 16px;
+  }
+  .modal-header h3 {
+    min-width: 0;
+    flex: 1;
+    font-size: 15px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .modal-body {
+    padding: 14px 16px;
+    max-height: none;
+  }
+  .modal-footer {
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+  .modal-footer .btn {
+    width: 100%;
+    min-height: 48px;
+  }
+  .modal-close {
+    width: 44px !important;
+    height: 44px !important;
+    flex-shrink: 0;
+  }
+
+  /* --- Cards / dashboards --- */
+  .quick-actions {
+    grid-template-columns: 1fr 1fr !important;
+  }
+  .stat-card h4,
+  .w-stat strong {
+    overflow-wrap: anywhere;
+  }
+  .list-item {
+    align-items: flex-start;
+  }
+  .list-item .li-info {
+    min-width: 0;
+    flex: 1;
+  }
+  .list-item .li-info h5 {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  /* --- Messaging chips --- */
+  .cmp-chip span {
+    max-width: min(220px, 55vw) !important;
+  }
+  .cmp-scope {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* --- Touch density for chrome --- */
+  .sb-item {
+    min-height: 48px;
+  }
+  .btn-sm {
+    min-height: 40px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--theme-primary, #1B2E6B);
+  }
+}
+
+/* Exam take — vertical MCQ options (all viewports; mobile + desktop) */
+.exam-q-card,
+.sec-card.exam-q-card {
+  overflow: visible;
+}
+.exam-question-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 10px;
+}
+.exam-question-prompt {
+  flex: 1 1 12rem;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.exam-question-points {
+  flex: 0 0 auto;
+  color: #888;
+  font-size: 13px;
+  white-space: nowrap;
+  line-height: 1.45;
+  padding-top: 1px;
+}
+.exam-choices {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.exam-choice {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: 12px 14px;
+  min-height: 44px;
+  border: 1px solid var(--border, #dde1ee);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  cursor: pointer;
+  text-align: start;
+}
+.exam-choice:has(input:checked) {
+  border-color: var(--theme-primary, #1B2E6B);
+  background: #EEF3FF;
+}
+.exam-choice input[type="radio"] {
+  margin: 2px 0 0;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--theme-primary, #1B2E6B);
+}
+.exam-choice-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.4;
+}
+.exam-authored img,
+[data-exam-authored] img,
+.exam-q-image {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  display: block;
+  margin: 0 0 10px;
+}
+html[dir="rtl"] .exam-choice,
+html[dir="rtl"] .exam-question-header {
+  text-align: start;
+}
+
+/* Exam take / review — larger tap targets on narrow screens */
+@media (max-width: 767px) {
+  .exam-choice {
+    padding: 12px 14px;
+    min-height: 48px;
+  }
+  .exam-authored img,
+  [data-exam-authored] img,
+  .exam-q-image,
+  .modal-body img {
+    max-width: 100% !important;
+    height: auto !important;
+    border-radius: 10px;
+  }
+  #exam-timer {
+    flex-shrink: 0;
+  }
+  #exam-take-modal .modal-body,
+  #exam-student-review-modal .modal-body,
+  #exam-attempt-review-modal .modal-body {
+    max-height: min(65vh, 65dvh) !important;
+  }
+}
+
+/* RTL dashboard forms — mirror auth icon/padding (all widths) */
+html[dir="rtl"] .input-icon-wrap i {
+  left: auto;
+  right: 13px;
+}
+html[dir="rtl"] .input-icon-wrap .form-control {
+  padding-left: 14px;
+  padding-right: 42px;
+}
+html[dir="rtl"] .search-box i {
+  left: auto;
+  right: 12px;
+}
+html[dir="rtl"] .search-box input {
+  padding-left: 14px;
+  padding-right: 38px;
+}
+
+/* RTL mobile refinements */
+@media (max-width: 767px) {
+  html[dir="rtl"] .topbar h2 {
+    text-align: start;
+    white-space: normal;
+    line-height: 1.3;
+  }
+  html[dir="rtl"] #te-table td,
+  html[dir="rtl"] .data-table.mobile-stack td,
+  html[dir="rtl"] table.mobile-stack td {
+    flex-direction: row;
+  }
+  html[dir="rtl"] .exam-choice,
+  html[dir="rtl"] .exam-question-header {
+    text-align: start;
+  }
+
+  /* Filter / search toolbar — full-width search, 44px chips */
+  .filter-bar {
+    flex-wrap: wrap !important;
+  }
+  .filter-bar .search-box {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: none;
+  }
+  .filter-chip {
+    min-height: 44px;
+    padding: 10px 16px;
+  }
+  .btn-sm {
+    min-height: 44px;
+  }
+  .data-table .btn-sm,
+  .data-table .action-btn {
+    min-height: 44px;
+  }
+  .topbar h2 {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}

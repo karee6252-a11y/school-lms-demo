@@ -1,4 +1,4 @@
-/* Bristol Language School — Web Push (VAPID) client helper
+/* Stanford Language School — Web Push (VAPID) client helper
  * Requires assets/js/auth-api.js (BLSAuth) to be loaded first and the user
  * to be logged in (subscriptions are tied to the authenticated user).
  *

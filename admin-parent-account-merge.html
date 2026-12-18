@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<script src="demo/api-data.js"></script><script src="demo/demo-mock.js"></script>
+<base href="index.html"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LMS ADMIN"/>
+<meta name="theme-color" content="#0A0F1E"/>
+<link rel="apple-touch-startup-image" href="assets/images/splash.jpg?v=pwa7"/>
+<script id="bls-pwa-boot">
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__blsDeferredInstall=e;});
+if('serviceWorker' in navigator){(function(){var r=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__blsSwReloading||r)return;r=true;window.__blsSwReloading=true;location.reload();});navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');}).catch(function(){});})();}
+</script>
+<link rel="apple-touch-icon" href="icon-admin-180.png?v=pwa-admin9"/>
+<title>Bristol — Parent Account Management</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css"/>
+<link rel="stylesheet" href="assets/css/polish.css"/>
+<link rel="stylesheet" href="assets/css/admin.css"/>
+<style>
+  .pam-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));}
+  .pam-field label{display:block;font-size:12px;font-weight:700;color:#5B657A;margin-bottom:6px;}
+  .pam-field input{width:100%;}
+  .pam-card{border:1px solid #E2E6EF;border-radius:12px;padding:14px 16px;background:#fff;}
+  .pam-card h5{margin:0 0 8px;font-size:15px;}
+  .pam-meta{font-size:12px;color:#5B657A;line-height:1.55;}
+  .pam-meta strong{color:#14203A;}
+  .pam-parent-opt{display:flex;gap:12px;align-items:flex-start;border:1px solid #E2E6EF;border-radius:12px;padding:12px 14px;margin-bottom:10px;cursor:pointer;background:#fff;}
+  .pam-parent-opt.active{border-color:#0F1D45;box-shadow:0 0 0 2px rgba(15,29,69,.12);}
+  .pam-parent-opt input{margin-top:3px;}
+  .pam-warn{background:#FFF8E8;border:1px solid #F0D9A0;color:#7A5A10;padding:10px 12px;border-radius:10px;font-size:13px;margin:10px 0;}
+  .pam-ok{background:#EAF7EF;border:1px solid #B7E0C2;color:#0F7A4A;padding:10px 12px;border-radius:10px;font-size:13px;margin:10px 0;}
+  .pam-err{background:#FFECEC;border:1px solid #F5C2C2;color:#B3261E;padding:10px 12px;border-radius:10px;font-size:13px;margin:10px 0;}
+  .pam-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+  .pam-step{margin-bottom:18px;}
+  .pam-step h4{margin:0 0 10px;font-size:16px;}
+  .pam-hidden{display:none !important;}
+  .pam-badge{display:inline-block;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#EEF1F7;color:#1B2E6B;}
+  .pam-badge.keep{background:#EAF7EF;color:#0F7A4A;}
+  .pam-badge.disable{background:#FFECEC;color:#B3261E;}
+  .pam-badge.retain{background:#FFF8E8;color:#7A5A10;}
+  #pam-confirm-body{font-size:13px;line-height:1.55;max-height:60vh;overflow:auto;}
+  #pam-confirm-body ul{margin:6px 0 12px 18px;padding:0;}
+</style>
+</head>
+<body>
+<div class="main">
+  <header class="topbar" id="topbar"></header>
+  <div class="content">
+
+    <div class="sec-card pam-step">
+      <div class="sec-header">
+        <h4 data-en="Merge Parent Accounts" data-ar="دمج حسابات أولياء الأمور">Merge Parent Accounts</h4>
+      </div>
+      <p class="acc-hint" style="padding:0 0 12px;" data-en="Enter 2–5 student codes that should share one Parent account. Existing Parent accounts only — nothing is deleted and passwords are not changed." data-ar="أدخل من ٢ إلى ٥ أكواد طلاب يجب أن يكونوا تحت حساب ولي أمر واحد. الحسابات الحالية فقط — بدون حذف وبدون تغيير كلمات المرور.">
+        Enter 2–5 student codes that should share one Parent account. Existing Parent accounts only — nothing is deleted and passwords are not changed.
+      </p>
+
+      <div class="pam-grid" id="pam-code-grid">
+        <div class="pam-field"><label>Student 1 *</label><input class="form-control pam-code" data-idx="0" autocomplete="off" placeholder="e.g. BLS-2026-123456"/></div>
+        <div class="pam-field"><label>Student 2 *</label><input class="form-control pam-code" data-idx="1" autocomplete="off" placeholder="e.g. BLS-2026-654321"/></div>
+        <div class="pam-field"><label>Student 3 (optional)</label><input class="form-control pam-code" data-idx="2" autocomplete="off" placeholder="Optional"/></div>
+        <div class="pam-field"><label>Student 4 (optional)</label><input class="form-control pam-code" data-idx="3" autocomplete="off" placeholder="Optional"/></div>
+        <div class="pam-field"><label>Student 5 (optional)</label><input class="form-control pam-code" data-idx="4" autocomplete="off" placeholder="Optional"/></div>
+      </div>
+
+      <div class="pam-actions">
+        <button type="button" class="btn btn-gold" id="pam-find-btn"><i class="ti ti-search"></i> Find Students</button>
+        <button type="button" class="btn btn-outline" id="pam-reset-btn"><i class="ti ti-refresh"></i> Reset</button>
+      </div>
+      <div id="pam-find-msg" class="pam-hidden" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="sec-card pam-step pam-hidden" id="pam-students-panel">
+      <div class="sec-header"><h4>Selected Students</h4></div>
+      <div class="pam-grid" id="pam-students"></div>
+    </div>
+
+    <div class="sec-card pam-step pam-hidden" id="pam-parents-panel">
+      <div class="sec-header"><h4>Detected Parent Accounts</h4></div>
+      <div id="pam-parents-summary"></div>
+      <div id="pam-parents-list"></div>
+      <div id="pam-same-msg" class="pam-hidden"></div>
+    </div>
+
+    <div class="sec-card pam-step pam-hidden" id="pam-primary-panel">
+      <div class="sec-header"><h4>Choose Parent Account to Keep</h4></div>
+      <div id="pam-primary-list"></div>
+      <div class="pam-actions">
+        <button type="button" class="btn btn-primary" id="pam-preview-btn" disabled><i class="ti ti-eye"></i> Review Merge</button>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="pam-confirm-modal">
+      <div class="modal" style="max-width:560px;">
+        <div class="modal-header">
+          <h3><i class="ti ti-git-merge"></i> Confirm Parent Account Merge</h3>
+          <button class="modal-close" type="button" data-pam-close><i class="ti ti-x"></i></button>
+        </div>
+        <div class="modal-body" id="pam-confirm-body"></div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" type="button" data-pam-close>Cancel</button>
+          <button class="btn btn-primary" type="button" id="pam-confirm-btn"><i class="ti ti-check"></i> Confirm Merge</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<script src="assets/js/nav-config.js?v=pam1"></script>
+<script src="assets/js/i18n.js?v=i18nDevice1"></script>
+<script src="assets/js/components.js?v=pam2"></script>
+<script src="assets/js/sidebar.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script src="assets/js/urls.js?v=pam2"></script>
+<script src="assets/js/config.js?v=1"></script>
+<script src="assets/js/auth-api.js?v=avatarDedupe20261119"></script>
+<script src="assets/js/api.js?v=pam2"></script>
+<script src="assets/js/bls-live.js?v=mobileKeyboard2"></script>
+<script src="assets/js/app.js?v=pwa-admin9"></script>
+<script src="assets/js/admin-parent-merge.js?v=pam2"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  BLS.initPage({
+    role: 'admin',
+    page: 'parent-accounts',
+    title: 'Parent Account Management — إدارة حسابات أولياء الأمور',
+    subtitle: 'Merge sibling students onto one existing Parent account',
+    notifLink: 'admin-notifications.html',
+    profileLink: 'admin-settings.html'
+  });
+  if (window.BLSParentMerge) BLSParentMerge.init();
+});
+</script>
+</body>
+</html>

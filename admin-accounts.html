@@ -1,17 +1,23 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<script src="demo/api-data.js"></script><script src="demo/demo-mock.js"></script>
+<base href="index.html"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="apple-mobile-web-app-title" content="LMS ADMIN"/>
 <meta name="theme-color" content="#0A0F1E"/>
-<link rel="manifest" href="manifest.json?v=lms3"/>
-<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+<link rel="apple-touch-startup-image" href="assets/images/splash.jpg?v=pwa7"/>
+<script id="bls-pwa-boot">
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__blsDeferredInstall=e;});
+if('serviceWorker' in navigator){(function(){var r=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__blsSwReloading||r)return;r=true;window.__blsSwReloading=true;location.reload();});navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');}).catch(function(){});})();}
+</script>
+<link rel="apple-touch-icon" href="icon-admin-180.png?v=pwa-admin9"/>
 <title>Bristol — Accounts Management</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/></noscript>
 <link rel="stylesheet" href="assets/css/main.css"/>
 <link rel="stylesheet" href="assets/css/polish.css"/>
 <link rel="stylesheet" href="assets/css/admin.css"/>
@@ -33,7 +39,8 @@
     <div class="filter-bar">
       <div class="search-box" style="flex:1;min-width:220px;">
         <i class="ti ti-search"></i>
-        <input id="acc-search" type="search" data-i18n-placeholder="acc.search" placeholder="Search by name or email…"/>
+        <input id="acc-search" type="search" data-i18n-placeholder="acc.search" placeholder="Search name / phone / email / code…"/>
+        <span id="acc-count" style="font-size:12px;font-weight:700;color:#888;white-space:nowrap;"></span>
       </div>
       <button class="btn btn-gold" id="acc-add-admin-btn" style="display:none;" onclick="BLS.openModal('add-admin')">
         <i class="ti ti-plus"></i> <span data-en="Add Admin" data-ar="إضافة أدمن">Add Admin</span>
@@ -111,6 +118,13 @@
           <div class="form-group"><label data-en="Email" data-ar="البريد">Email</label><input class="form-control" id="adm-email" type="email" autocomplete="email"/></div>
           <div class="form-group"><label data-en="Phone (optional)" data-ar="الهاتف (اختياري)">Phone (optional)</label><input class="form-control" id="adm-phone" type="tel"/></div>
           <div class="form-group"><label data-en="Password (6+)" data-ar="كلمة المرور (6+)">Password (6+)</label><input class="form-control" id="adm-pass" type="password" autocomplete="new-password"/></div>
+          <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:600;margin-top:4px;">
+            <input type="checkbox" id="adm-kg-scope" style="margin-top:3px;"/>
+            <span>
+              <span data-en="KG stage admin only" data-ar="أدمن مرحلة الـ KG فقط">KG stage admin only</span>
+              <span style="display:block;font-size:11px;font-weight:500;color:#888;margin-top:2px;" data-en="Limits this admin to Pre-KG / KG classes, teachers, and students." data-ar="يقيّد الأدمن على فصول ومعلمي وطلاب Pre-KG / KG فقط.">Limits this admin to Pre-KG / KG classes, teachers, and students.</span>
+            </span>
+          </label>
         </div>
         <div class="modal-footer">
           <button class="btn btn-outline" onclick="BLS.closeModal('add-admin')"><span data-en="Cancel" data-ar="إلغاء">Cancel</span></button>
@@ -120,18 +134,18 @@
     </div>
   </div>
 </div>
-<script src="assets/js/nav-config.js?v=93"></script>
-<script src="assets/js/i18n.js?v=93"></script>
-<script src="assets/js/components.js?v=93"></script>
+<script src="assets/js/nav-config.js?v=131"></script>
+<script src="assets/js/i18n.js?v=i18nDevice1"></script>
+<script src="assets/js/components.js?v=adminFix2"></script>
 <script src="assets/js/sidebar.js"></script>
-<script src="assets/js/dashboard.js"></script>
-<script src="mock-backend.js"></script>
+<script src="assets/js/dashboard.js?v=adminFix2"></script>
+<script src="assets/js/urls.js?v=pretty1"></script>
 <script src="assets/js/config.js"></script>
-<script src="assets/js/auth-api.js?v=93"></script>
-<script src="assets/js/api.js?v=91"></script>
-<script src="assets/js/account-details.js?v=2"></script>
-<script src="assets/js/bls-live.js?v=93"></script>
-<script src="assets/js/app.js?v=93"></script>
+<script src="assets/js/auth-api.js?v=avatarDedupe20261119"></script>
+<script src="assets/js/api.js?v=adminFix2"></script>
+<script src="assets/js/account-details.js?v=4"></script>
+<script src="assets/js/bls-live.js?v=mobileKeyboard2"></script>
+<script src="assets/js/app.js?v=adminFix2"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   BLS.initPage({

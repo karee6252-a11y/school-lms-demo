@@ -1,25 +1,126 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<script src="demo/api-data.js"></script><script src="demo/demo-mock.js"></script>
+<base href="index.html"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="apple-mobile-web-app-title" content="LMS ADMIN"/>
 <meta name="theme-color" content="#0A0F1E"/>
-<link rel="manifest" href="manifest.json?v=lms3"/>
-<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+<link rel="apple-touch-startup-image" href="assets/images/splash.jpg?v=pwa7"/>
+<script id="bls-pwa-boot">
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__blsDeferredInstall=e;});
+if('serviceWorker' in navigator){(function(){var r=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__blsSwReloading||r)return;r=true;window.__blsSwReloading=true;location.reload();});navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');}).catch(function(){});})();}
+</script>
+<link rel="apple-touch-icon" href="icon-admin-180.png?v=pwa-admin9"/>
 <title>Bristol — Notifications</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
-<link rel="stylesheet" href="assets/css/main.css"/>
-<link rel="stylesheet" href="assets/css/polish.css"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css?v=notif21"/>
+<link rel="stylesheet" href="assets/css/polish.css?v=notif21"/>
 <link rel="stylesheet" href="assets/css/admin.css"/>
 <style>
-  .nt-empty{padding:26px 14px;color:#888;font-size:13px;text-align:center;}
-  .list-item.unread{background:#F5F8FF;}
-  .list-item.unread h5::after{content:'NEW';margin-inline-start:8px;font-size:9px;font-weight:800;color:#E24B4A;background:#FFE8E8;padding:1px 6px;border-radius:6px;vertical-align:middle;}
-  .nt-actions{display:flex;justify-content:flex-end;margin-bottom:10px;gap:8px;flex-wrap:wrap;}
+  /* Notifications — stable mobile/desktop layout */
+  body.dashboard-layout[data-bls-page="notifications"]{
+    overflow:hidden;
+    height:100vh;
+    height:100dvh;
+  }
+  body.dashboard-layout[data-bls-page="notifications"] .main{
+    height:100vh;
+    height:100dvh;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    min-width:0;
+  }
+  body[data-bls-page="notifications"] .content{
+    padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  body[data-bls-page="notifications"] .filter-bar{
+    position:sticky;
+    top:0;
+    z-index:30;
+    display:flex;
+    gap:8px;
+    align-items:center;
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+    margin:0 0 12px;
+    padding:8px 0 10px;
+    border-bottom:1px solid var(--border);
+    background:color-mix(in srgb, var(--bg, #F2F4F9) 94%, transparent);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+  }
+  body[data-bls-page="notifications"] .filter-bar::-webkit-scrollbar{display:none;}
+  body[data-bls-page="notifications"] .filter-chip{flex-shrink:0;}
+  body[data-bls-page="notifications"] .nt-actions{
+    display:flex;
+    justify-content:flex-end;
+    margin-bottom:12px;
+  }
+  body[data-bls-page="notifications"] #nt-card{
+    margin-bottom:12px;
+    overflow:visible;
+  }
+  body[data-bls-page="notifications"] .list-item{
+    align-items:flex-start;
+    gap:12px;
+    padding:14px 16px;
+  }
+  body[data-bls-page="notifications"] .list-item .li-info{flex:1;min-width:0;}
+  body[data-bls-page="notifications"] .list-item .li-info h5{
+    white-space:normal;
+    line-height:1.35;
+    font-size:14px;
+    color:var(--text);
+  }
+  body[data-bls-page="notifications"] .list-item .li-info p{
+    display:-webkit-box;
+    -webkit-line-clamp:3;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+    line-height:1.45;
+    margin-top:4px;
+    color:var(--text-muted);
+  }
+  body[data-bls-page="notifications"] .list-item > span{
+    flex-shrink:0;
+    align-self:flex-start;
+    font-size:11px !important;
+    margin-top:2px;
+  }
+  body[data-bls-page="notifications"] .nt-empty{
+    padding:28px 16px;
+    color:var(--text-muted,#888);
+    font-size:13px;
+    text-align:center;
+  }
+  body[data-bls-page="notifications"] .list-item.unread{
+    background:color-mix(in srgb, var(--theme-primary, #1B2E6B) 7%, #fff);
+  }
+  body[data-bls-page="notifications"] .list-item.unread h5::after{
+    content:'NEW';
+    margin-inline-start:8px;
+    font-size:9px;
+    font-weight:800;
+    color:#E24B4A;
+    background:#FFE8E8;
+    padding:1px 6px;
+    border-radius:6px;
+    vertical-align:middle;
+  }
+  body[data-bls-page="notifications"] .nt-file{margin-top:8px;}
+  body[data-bls-page="notifications"] .list-item[data-go]{cursor:pointer;}
+  @media (max-width:767px){
+    body.dashboard-layout[data-bls-page="notifications"] .main{
+      padding-bottom:calc(72px + env(safe-area-inset-bottom, 0px));
+    }
+  }
 </style>
 </head><body>
 <div class="main">
@@ -40,16 +141,16 @@
     </div>
   </div>
 </div>
-<script src="assets/js/nav-config.js?v=93"></script>
-<script src="assets/js/i18n.js?v=93"></script>
-<script src="assets/js/components.js?v=93"></script>
+<script src="assets/js/nav-config.js?v=131"></script>
+<script src="assets/js/i18n.js?v=i18nDevice1"></script>
+<script src="assets/js/components.js?v=152"></script>
 <script src="assets/js/sidebar.js"></script>
 <script src="assets/js/dashboard.js"></script>
-<script src="mock-backend.js"></script>
+<script src="assets/js/urls.js?v=pretty1"></script>
 <script src="assets/js/config.js"></script>
-<script src="assets/js/auth-api.js?v=93"></script>
+<script src="assets/js/auth-api.js?v=avatarDedupe20261119"></script>
 <script src="assets/js/api.js?v=93"></script>
-<script src="assets/js/app.js?v=93"></script>
+<script src="assets/js/app.js?v=pwa-admin9"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   BLS.initPage({
@@ -76,8 +177,8 @@ document.addEventListener('DOMContentLoaded', function() {
       const url = n.url || (n.type === 'password_reset' ? 'admin-password-requests.html' : '#');
       return `<div class="list-item${unread}" data-id="${n.id}" data-url="${url.replace(/"/g, '&quot;')}" style="cursor:pointer;">
         <div class="li-icon" style="background:#E8F0FF;color:#1B2E6B;"><i class="ti ti-bell"></i></div>
-        <div class="li-info"><h5>${(n.title || 'Notification').replace(/</g, '&lt;')}</h5>
-        <p>${(n.body || '').replace(/</g, '&lt;')}</p></div>
+        <div class="li-info"><h5 data-authored-content data-notification-authored data-no-translate translate="no">${(n.title || 'Notification').replace(/</g, '&lt;')}</h5>
+        <p data-authored-content data-notification-authored data-no-translate translate="no">${(n.body || '').replace(/</g, '&lt;')}</p></div>
       </div>`;
     }).join('');
     list.querySelectorAll('.list-item').forEach((el) => {

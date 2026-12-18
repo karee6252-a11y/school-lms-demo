@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<script src="demo/api-data.js"></script><script src="demo/demo-mock.js"></script>
+<base href="index.html"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LMS"/>
+<meta name="theme-color" content="#0F1D45"/>
+<link rel="apple-touch-startup-image" href="assets/images/splash.jpg?v=pwa7"/>
+<script id="bls-pwa-boot">
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__blsDeferredInstall=e;});
+if('serviceWorker' in navigator){(function(){var r=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__blsSwReloading||r)return;r=true;window.__blsSwReloading=true;location.reload();});navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');}).catch(function(){});})();}
+</script>
+<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
+<title>Stanford — Weekly Plan</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/></noscript>
+<link rel="stylesheet" href="assets/css/main.css?v=lms-wpNotify1"/>
+<link rel="stylesheet" href="assets/css/polish.css?v=lms-wpNotify1"/>
+<link rel="stylesheet" href="assets/css/teacher.css"/>
+</head><body>
+<div class="main">
+  <header class="topbar" id="topbar"></header>
+  <div class="content">
+    <div id="wp-leader-empty" class="sec-card" style="display:none;padding:24px;color:#888;">
+      You are not assigned as a class leader. Ask admin to assign you first.
+      <br/>أنت مش معين كقائد فصل. اطلب من الإدارة تعيينك أولاً.
+    </div>
+
+    <div id="wp-leader-panel" style="display:none;">
+      <div class="filter-bar">
+        <button class="btn btn-primary" type="button" onclick="BLS.openModal('upload-plan')"><i class="ti ti-upload"></i> Upload / Replace Plan</button>
+      </div>
+      <div class="sec-card" style="margin-bottom:20px;">
+        <h4 style="margin:0 0 12px;">My Leader Classes — فصولي كقائد</h4>
+        <div id="wp-leader-classes" style="padding:8px 0;color:#888;">Loading…</div>
+      </div>
+      <div class="sec-card">
+        <h4 style="margin:0 0 12px;">Uploaded Plans — الخطط المرفوعة</h4>
+        <div class="table-wrap"><table class="data-table" id="plans-table"><thead><tr>
+          <th>WEEK</th><th>COURSE</th><th>TITLE</th><th>FILE</th>
+        </tr></thead><tbody>
+          <tr><td colspan="4" style="padding:20px;color:#888;">Loading…</td></tr>
+        </tbody></table></div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="upload-plan"><div class="modal"><div class="modal-header"><h3>Upload Weekly Plan</h3><button class="modal-close" type="button" onclick="BLS.closeModal('upload-plan')"><i class="ti ti-x"></i></button></div><div class="modal-body">
+      <div class="form-group"><label>Course</label><select class="form-control" id="plan-course"><option value="">Select…</option></select></div>
+      <div class="form-group"><label>Week start date</label>
+        <input class="form-control" id="plan-week" type="date"/>
+        <p id="plan-week-weekday" style="margin:6px 0 0;font-size:13px;color:#667;" data-no-i18n></p>
+      </div>
+      <div class="form-group"><label>Title</label><input class="form-control" id="plan-title" placeholder="e.g. Week 12 plan"/></div>
+      <div class="form-group"><label>Notes (optional)</label><textarea class="form-control" id="plan-notes" rows="3"></textarea></div>
+      <div class="form-group"><label>Attachment</label><input class="form-control" id="plan-file" type="file"/></div>
+    </div><div class="modal-footer"><button class="btn btn-outline" type="button" onclick="BLS.closeModal('upload-plan')">Cancel</button><button class="btn btn-primary" type="button" id="plan-save">Save</button></div></div></div>
+  </div>
+</div>
+<script src="assets/js/nav-config.js?v=lms-wpNotify1"></script>
+<script src="assets/js/i18n.js?v=i18nDevice1"></script>
+<script src="assets/js/components.js?v=lms-wpNotify1"></script>
+<script src="assets/js/sidebar.js?v=lms-qaFix1"></script>
+<script src="assets/js/dashboard.js?v=lms-qaFix1"></script>
+<script src="assets/js/urls.js?v=pretty1"></script>
+<script src="assets/js/config.js?v=lms-qaFix1"></script>
+<script src="assets/js/auth-api.js?v=avatarDedupe20261119"></script>
+<script src="assets/js/api.js?v=lms-wpNotify1"></script>
+<script src="assets/js/bls-live.js?v=mobileKeyboard2"></script>
+<script src="assets/js/app.js?v=lms-wpNotify1"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  BLS.initPage({
+    role: 'teacher',
+    page: 'weekly-plan',
+    title: 'Weekly Plan — الخطة الأسبوعية',
+    subtitle: 'Upload plans for classes you lead',
+    notifLink: 'teacher-notifications.html',
+    profileLink: 'teacher-profile.html'
+  });
+});
+</script>
+</body>
+</html>

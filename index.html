@@ -1,17 +1,96 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-<meta name="apple-mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-title" content="LMS"/>
-<meta name="theme-color" content="#0F1D45"/>
-<link rel="manifest" href="manifest.json?v=lms3"/>
-<link rel="apple-touch-icon" href="icon-180.png?v=3"/>
-<meta http-equiv="refresh" content="0; url=01_main_portal.html"/>
-<title>LMS</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School LMS — live demo</title>
+<meta name="claude:search" content="Interactive demo of a school learning management system with admin, teacher, student and parent portals. Pick a role to open its dashboard with fictional sample data — lessons, exams, assignments, attendance, schedule, messages and points. Navy and gold school-portal look.">
+<link rel="icon" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Sofia+Sans+Condensed:wght@800&display=swap" rel="stylesheet">
+<script src="demo/api-data.js"></script>
+<script src="demo/demo-mock.js"></script>
+<style>
+:root{color-scheme:light;--navy:#0F1D45;--gold:#F5C518;--ink:#0b1226;--mut:#55607a;--bg:#f4f5f9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Instrument Sans',system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.top{display:flex;align-items:center;gap:12px;padding:20px 0}
+.top img{width:44px;height:44px;border-radius:10px}
+.top b{font-weight:700;letter-spacing:.2px}
+.top .tag{margin-inline-start:auto;background:var(--gold);color:var(--navy);font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center;padding:30px 0 70px}
+h1{font:800 clamp(38px,6vw,64px)/1.02 'Sofia Sans Condensed',sans-serif;margin:0 0 14px}
+h1 span{color:var(--gold)}
+.lead{font-size:18px;color:#d7dcef;max-width:34em;margin:0 0 22px}
+.stats{display:flex;gap:26px;flex-wrap:wrap}
+.stats div{font-size:14px;color:#b9c1dd}.stats strong{display:block;font:800 30px/1 'Sofia Sans Condensed',sans-serif;color:#fff}
+.shot{border-radius:16px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.15);background:#1b2f6b}
+.shot img{display:block;width:100%;height:auto}
+main{padding:44px 0 30px}
+h2{font:800 30px/1.1 'Sofia Sans Condensed',sans-serif;margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 22px}
+.roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.role{background:#fff;border:1px solid #e3e6ef;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px;text-align:start;font:inherit;color:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.role:hover,.role:focus-visible{transform:translateY(-3px);box-shadow:0 14px 30px rgba(15,29,69,.12);outline:none;border-color:var(--navy)}
+.role .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--navy);color:var(--gold);font:800 20px 'Sofia Sans Condensed',sans-serif}
+.role h3{margin:0;font-size:20px}
+.role p{margin:0;color:var(--mut);font-size:14.5px}
+.role ul{margin:0;padding-inline-start:18px;color:var(--ink);font-size:14px}
+.role .go{margin-top:auto;font-weight:700;color:var(--navy)}
+.alt{margin:26px 0 0;color:var(--mut);font-size:15px}
+.alt a{color:var(--navy);font-weight:700}
+.stack{margin-top:34px;display:flex;flex-wrap:wrap;gap:8px}
+.stack span{background:#fff;border:1px solid #e3e6ef;border-radius:999px;padding:6px 12px;font-size:14px}
+footer{color:var(--mut);font-size:13px;padding:24px 0 40px}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.roles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.roles{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.role{transition:none}}
+</style>
 </head>
 <body>
-<script>window.location.replace('01_main_portal.html');</script>
+<header>
+  <div class="wrap">
+    <div class="top"><img src="icon-192.png" alt=""><b>Stanford Language School · LMS</b><span class="tag">Live demo · no sign-in</span></div>
+    <div class="hero">
+      <div>
+        <h1>A complete school LMS, <span>one portal per role</span></h1>
+        <p class="lead">Teachers publish lessons, exams and homework; students learn, submit and earn points; parents follow progress; admins run classes, schedules, attendance and reports. Pick a role below to explore it with sample data.</p>
+        <div class="stats">
+          <div><strong>4</strong>role portals</div>
+          <div><strong>90+</strong>screens</div>
+          <div><strong>AR / EN</strong>bilingual UI</div>
+          <div><strong>PWA</strong>mobile-ready</div>
+        </div>
+      </div>
+      <div class="shot"><img src="demo/hero.jpg" alt="Admin dashboard of the LMS" onerror="this.parentNode.style.display='none'"></div>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <h2>Open the demo as…</h2>
+  <p class="sub">Every portal opens straight on its dashboard. All people and records are fictional; changes are not saved.</p>
+  <div class="roles" id="roles"></div>
+  <p class="alt">Prefer the real flow? Open the <a href="01_main_portal.html">sign-in portal</a>: any username and password work in the demo.</p>
+  <div class="stack"><span>Node.js · Express</span><span>PostgreSQL</span><span>JWT auth + 2FA</span><span>Vanilla JS PWA</span><span>Web Push</span><span>PDF / CSV reports</span><span>Role-based access</span></div>
+</main>
+<footer class="wrap">Demo build: the frontend replays responses recorded from a seeded demo school, so it runs with no server.</footer>
+<script>
+{
+  const ROLES = [
+    { r: 'admin', t: 'Admin', i: 'A', d: 'Runs the whole school.', f: ['Students, teachers and parents', 'Class schedule and attendance', 'Reports, points and messaging'] },
+    { r: 'teacher', t: 'Teacher', i: 'T', d: 'Teaches three demo classes.', f: ['Lessons and content library', 'Exams with auto-grading', 'Homework and learning games'] },
+    { r: 'student', t: 'Student', i: 'S', d: 'Grade 4 student.', f: ['Materials and assignments', 'Online exams and grades', 'Points, games and schedule'] },
+    { r: 'parent', t: 'Parent', i: 'P', d: 'Follows one child.', f: ['Progress and grades', 'Attendance and schedule', 'Messages with teachers'] },
+  ];
+  const box = document.getElementById('roles');
+  box.innerHTML = ROLES.map(x => `<button class="role" type="button" data-r="${x.r}" id="role-${x.r}"><span class="ic">${x.i}</span><h3>${x.t}</h3><p>${x.d}</p><ul>${x.f.map(f => `<li>${f}</li>`).join('')}</ul><span class="go">Open ${x.t.toLowerCase()} portal →</span></button>`).join('');
+  box.addEventListener('click', e => {
+    const b = e.target.closest('[data-r]'); if (!b) return;
+    window.LMSDemo.startSession(b.dataset.r);
+    location.href = b.dataset.r + '-dashboard.html';
+  });
+}
+</script>
 </body>
 </html>

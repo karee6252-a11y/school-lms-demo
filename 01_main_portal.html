@@ -1,76 +1,183 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<script src="demo/api-data.js"></script><script src="demo/demo-mock.js"></script>
+<base href="index.html"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="LMS"/>
 <meta name="theme-color" content="#0F1D45"/>
-<link rel="manifest" href="manifest.json?v=lms3"/>
-<link rel="preload" as="image" href="assets/images/login-hero.webp" type="image/webp"/>
-<link rel="preload" as="image" href="assets/images/splash.webp" type="image/webp"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<link rel="apple-touch-startup-image" href="assets/images/splash.jpg?v=pwa7"/>
+<link rel="preload" as="image" href="assets/images/login-hero.webp?v=pwa7" type="image/webp"/>
 <link rel="icon" type="image/png" href="favicon.png?v=3"/>
 <link rel="apple-touch-icon" href="icon-180.png?v=3"/>
-<title>LMS — Bristol Language School</title>
+<title>LMS — Stanford Language School</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
-<link rel="stylesheet" href="assets/css/main.css"/>
+<link rel="stylesheet" href="assets/css/main.css?v=pwa7"/>
 <link rel="stylesheet" href="assets/css/polish.css"/>
+<script id="bls-pwa-boot">
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  window.__blsDeferredInstall = e;
+});
+if ('serviceWorker' in navigator) {
+  (function () {
+    var reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (window.__blsSwReloading || reloading) return;
+      reloading = true;
+      window.__blsSwReloading = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+      .then(function (reg) {
+        try { reg.update(); } catch (e) {}
+        if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING');
+      })
+      .catch(function () {});
+  })();
+}
+</script>
 <style>
-:root{ --pwa-yellow:#F5C518; }
-body.portal-page{
-  --font-heading:'Manrope','Segoe UI',var(--font);
-  --portal-blend:#EEF2FA;
-  display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;
-  background:linear-gradient(180deg, var(--portal-blend) 0%, #E8ECF8 42%, #F3EBD4 78%, #E8D5A0 100%);
-}
-.portal-topbar{
-  position:absolute;top:0;left:0;right:0;z-index:20;
-  background:linear-gradient(180deg, rgba(8,14,32,.72) 0%, rgba(8,14,32,.28) 70%, transparent 100%);
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:14px 28px;padding-top:max(14px, env(safe-area-inset-top, 0px));
-}
-.portal-topbar .logo-icon{
-  width:46px;height:46px;background:white;border-radius:12px;display:flex;align-items:center;justify-content:center;
-  flex-shrink:0;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.28),0 0 0 1px rgba(245,197,24,.45);
-}
-.portal-topbar .logo-icon img{width:100%;height:100%;object-fit:contain;padding:3px;box-sizing:border-box;display:block;}
-.portal-topbar .logo-text h1{
-  color:white;font-size:19px;font-weight:800;letter-spacing:2.5px;font-family:var(--font-heading);
-  background:linear-gradient(90deg,#fff 30%,var(--pwa-yellow) 100%);
-  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-}
-.portal-topbar .logo-text p{color:rgba(255,255,255,0.55);font-size:10px;letter-spacing:3.5px;}
-.portal-topbar .topbar-logo{display:flex;align-items:center;gap:14px;}
-.theme-btn{
-  background:rgba(255,255,255,0.12);color:white;border:1px solid rgba(255,255,255,0.22);
-  width:40px;height:40px;border-radius:10px;cursor:pointer;display:grid;place-items:center;
-  transition:background .2s,transform .2s;backdrop-filter:blur(8px);
-}
-.theme-btn:hover{background:rgba(245,197,24,.28);transform:translateY(-1px);}
+:root { --pwa-yellow: #F5C518; }
 
-body.portal-page .portal-hero{
-  position:relative;overflow:hidden;text-align:center;width:100%;
-  flex:1 1 auto;
-  min-height:min(88vh, 820px);
-  margin:0;padding:0;display:flex;align-items:flex-end;justify-content:center;
-  background:var(--portal-blend); /* same as section — no dark seam */
+body.portal-page {
+  --font-heading: 'Manrope', 'Segoe UI', var(--font);
+  --portal-blend: #EEF2FA;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: linear-gradient(180deg, var(--portal-blend) 0%, #E8ECF8 42%, #F3EBD4 78%, #E8D5A0 100%);
 }
-.portal-hero-media{position:absolute;inset:0;z-index:0;background:transparent;pointer-events:none;}
-.portal-hero-media picture,.portal-hero-media img{
-  width:100%;height:100%;object-fit:cover;object-position:center 28%;
-  display:block;transform:scale(1.08);
+
+.portal-topbar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 20;
+  background: linear-gradient(180deg, rgba(8,14,32,.72) 0%, rgba(8,14,32,.28) 70%, transparent 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 28px;
+  padding-top: max(14px, env(safe-area-inset-top, 0px));
 }
-.portal-hero-scrim{
-  position:absolute;inset:0;z-index:1;pointer-events:none;
+
+.portal-topbar .logo-icon {
+  width: 46px; height: 46px;
+  background: white;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0,0,0,.28), 0 0 0 1px rgba(245,197,24,.45);
+}
+
+.portal-topbar .logo-icon img {
+  width: 100%; height: 100%;
+  object-fit: contain;
+  padding: 3px;
+  box-sizing: border-box;
+  display: block;
+}
+
+.portal-topbar .logo-text h1 {
+  color: white;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  font-family: var(--font-heading);
+  background: linear-gradient(90deg, #fff 30%, var(--pwa-yellow) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.portal-topbar .logo-text p {
+  color: rgba(255,255,255,0.55);
+  font-size: 10px;
+  letter-spacing: 3.5px;
+}
+
+.portal-topbar .topbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.theme-btn {
+  background: rgba(255,255,255,0.12);
+  color: white;
+  border: 1px solid rgba(255,255,255,0.22);
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background .2s, transform .2s;
+  backdrop-filter: blur(8px);
+}
+
+.theme-btn:hover {
+  background: rgba(245,197,24,.28);
+  transform: translateY(-1px);
+}
+
+.theme-btn svg {
+  width: 20px; height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body.portal-page .portal-hero {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: min(88vh, 820px);
+  margin: 0; padding: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--portal-blend);
+}
+
+.portal-hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.portal-hero-media picture,
+.portal-hero-media img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  display: block;
+  transform: scale(1.08);
+}
+
+.portal-hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
   background:
     radial-gradient(ellipse 70% 40% at 50% 0%, rgba(245,197,24,.16), transparent 55%),
-    /* Image stays clear, then soft fade into the lower color */
     linear-gradient(180deg,
       rgba(8,14,32,0.28) 0%,
       rgba(8,14,32,0.10) 35%,
@@ -80,37 +187,90 @@ body.portal-page .portal-hero{
       rgba(238,242,250,0.82) 93%,
       var(--portal-blend) 100%);
 }
-.portal-hero-content{
-  position:relative;z-index:2;width:100%;max-width:920px;margin:0 auto;
-  padding:28px 24px 150px;
-  animation:bls-fade-in-up .7s ease both;
-}
-@keyframes bls-fade-in-up{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
-@keyframes bls-hue-drift{0%,100%{background-position:0% 50%;}50%{background-position:100% 50%;}}
-@keyframes bls-pulse-dot{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.45;transform:scale(1.35);}}
 
-.hero-badge{
-  display:inline-flex;align-items:center;gap:8px;
-  background:rgba(245,197,24,0.22);border:1px solid rgba(245,197,24,0.55);color:#FFE56A;
-  padding:9px 24px;border-radius:22px;font-size:11px;letter-spacing:2.5px;margin-bottom:22px;
-  font-family:var(--font-heading);font-weight:700;box-shadow:0 0 28px rgba(245,197,24,.28);
+.portal-hero-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 28px 24px 150px;
+  animation: bls-fade-in-up .7s ease both;
 }
-.hero-badge::before{
-  content:'';width:8px;height:8px;border-radius:50%;background:var(--pwa-yellow);
-  box-shadow:0 0 10px var(--pwa-yellow);animation:bls-pulse-dot 2s ease-in-out infinite;
-}
-.portal-hero h2{color:white;font-size:46px;font-weight:300;letter-spacing:1px;margin-bottom:12px;font-family:var(--font-heading);text-shadow:0 4px 40px rgba(0,0,0,.3);}
-.portal-hero h2 span{
-  font-weight:800;
-  background:linear-gradient(90deg,#fff 0%,var(--pwa-yellow) 30%,#fff 60%,#E0AE00 100%);
-  background-size:300% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-  animation:bls-hue-drift 5.5s linear infinite;
-}
-.portal-hero p{color:rgba(255,255,255,0.72);font-size:16px;letter-spacing:1px;}
 
-.portals-section{
-  padding:0 40px 40px;margin-top:-140px;position:relative;z-index:10;overflow:hidden;
-  /* Top is transparent so the hero image fades through into the color */
+@keyframes bls-fade-in-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bls-hue-drift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes bls-pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .45; transform: scale(1.35); }
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(245,197,24,0.22);
+  border: 1px solid rgba(245,197,24,0.55);
+  color: #FFE56A;
+  padding: 9px 24px;
+  border-radius: 22px;
+  font-size: 11px;
+  letter-spacing: 2.5px;
+  margin-bottom: 22px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  box-shadow: 0 0 28px rgba(245,197,24,.28);
+}
+
+.hero-badge::before {
+  content: '';
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--pwa-yellow);
+  box-shadow: 0 0 10px var(--pwa-yellow);
+  animation: bls-pulse-dot 2s ease-in-out infinite;
+}
+
+.portal-hero h2 {
+  color: white;
+  font-size: 46px;
+  font-weight: 300;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+  font-family: var(--font-heading);
+  text-shadow: 0 4px 40px rgba(0,0,0,.3);
+}
+
+.portal-hero h2 span {
+  font-weight: 800;
+  background: linear-gradient(90deg, #fff 0%, var(--pwa-yellow) 30%, #fff 60%, #E0AE00 100%);
+  background-size: 300% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: bls-hue-drift 5.5s linear infinite;
+}
+
+.portal-hero p {
+  color: rgba(255,255,255,0.72);
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+.portals-section {
+  padding: 0 40px 40px;
+  margin-top: -140px;
+  position: relative;
+  z-index: 10;
+  overflow: hidden;
   background:
     radial-gradient(ellipse 90% 70% at 15% 35%, rgba(245,197,24,.26) 0%, transparent 52%),
     radial-gradient(ellipse 70% 60% at 90% 95%, rgba(27,46,107,.1) 0%, transparent 50%),
@@ -124,107 +284,231 @@ body.portal-page .portal-hero{
       #E8ECF8 48%,
       #F3EBD4 78%,
       #E8D5A0 100%);
-  flex:0 0 auto;
-}
-.portals-section::before{
-  content:'';position:absolute;inset:0;pointer-events:none;opacity:.4;
-  background:linear-gradient(115deg, transparent 25%, rgba(245,197,24,.1) 50%, transparent 75%);
-}
-.portals-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:960px;margin:0 auto;}
-.portal-icon{
-  width:86px;height:86px;border-radius:26px;margin:0 auto 22px;display:flex;align-items:center;justify-content:center;
-  font-size:38px;position:relative;isolation:isolate;
-  transition:transform .4s cubic-bezier(.34,1.56,.64,1),box-shadow .35s ease;
-}
-.portal-icon::before{
-  content:'';position:absolute;inset:-7px;border-radius:32px;border:1.5px solid currentColor;opacity:.22;z-index:0;
-}
-.portal-icon i,
-.portal-icon svg{
-  position:relative;z-index:1;line-height:1;
-  width:50px;height:50px;display:block;
-  filter:drop-shadow(0 2px 5px rgba(0,0,0,.16));
-}
-.portal-icon svg{stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;}
-.portal-icon svg .fill{fill:currentColor;stroke:none;opacity:.28;}
-.portal-icon svg circle[fill],
-.portal-icon svg [fill]:not(.fill){fill:currentColor;}
-/* Student — book / learning */
-.portal-card.student .portal-icon{
-  color:#0F1D45;
-  background:linear-gradient(160deg,#FFE56A 0%,#F5C518 55%,#E0AE00 100%);
-  box-shadow:0 14px 32px -10px rgba(245,197,24,.55), inset 0 1px 0 rgba(255,255,255,.45);
-}
-/* Parent — family */
-.portal-card.parent .portal-icon{
-  color:#0F1D45;
-  background:linear-gradient(160deg,#E8D5A0 0%,#C9A84C 60%,#B8923A 100%);
-  box-shadow:0 14px 32px -10px rgba(201,168,76,.5), inset 0 1px 0 rgba(255,255,255,.4);
-}
-/* Teacher — chalkboard */
-.portal-card.teacher .portal-icon{
-  color:#F5C518;
-  background:linear-gradient(160deg,#2A3F8F 0%,#1B2E6B 55%,#0F1D45 100%);
-  box-shadow:0 14px 32px -10px rgba(15,29,69,.45), inset 0 1px 0 rgba(255,255,255,.18);
-}
-.portal-card{
-  animation:bls-fade-in-up .65s ease both;border-radius:22px;
-  background:rgba(255,255,255,.92);
-  backdrop-filter:blur(8px);
-  border:1px solid rgba(255,255,255,.7);
-  padding:28px 22px;text-align:center;cursor:pointer;
-  box-shadow:0 16px 36px -18px rgba(15,29,69,.28), 0 0 0 1px rgba(201,168,76,.18);
-  transition:transform .25s ease,box-shadow .25s ease;
-  position:relative;overflow:hidden;
-}
-.portal-card::before{
-  content:'';position:absolute;left:0;right:0;top:0;height:4px;opacity:0;transition:opacity .3s ease;
-}
-.portal-card.student::before{background:linear-gradient(90deg,transparent,#F5C518,transparent);}
-.portal-card.parent::before{background:linear-gradient(90deg,transparent,#C9A84C,transparent);}
-.portal-card.teacher::before{background:linear-gradient(90deg,transparent,#1B2E6B,#F5C518,transparent);}
-.portal-card:hover::before{opacity:1;}
-.portal-card:nth-child(2){animation-delay:.08s;}
-.portal-card:nth-child(3){animation-delay:.16s;}
-.portal-card:hover{transform:translateY(-10px);box-shadow:0 26px 48px -16px rgba(15,29,69,.32),0 0 0 1px rgba(245,197,24,.4);}
-.portal-card:hover .portal-icon{transform:scale(1.1) rotate(-4deg);}
-.portal-card h3{font-size:20px;font-weight:800;color:#0F1D45;margin-bottom:8px;font-family:var(--font-heading);}
-.portal-card p{font-size:13px;color:#667;line-height:1.7;margin-bottom:22px;min-height:44px;}
-.portal-btn{
-  width:100%;padding:14px;border-radius:11px;font-size:13px;font-weight:700;cursor:pointer;border:none;
-  letter-spacing:0.4px;min-height:48px;transition:transform .2s,box-shadow .2s,filter .2s;font-family:var(--font-heading);
-  background:linear-gradient(135deg,#E0AE00,#F5C518);color:#1a1400;
-  box-shadow:0 8px 20px -8px rgba(245,197,24,.45);
-}
-.portal-card.parent .portal-btn{background:linear-gradient(135deg,#B8923A,#C9A84C);color:#1a1400;box-shadow:0 8px 20px -8px rgba(201,168,76,.45);}
-.portal-card.teacher .portal-btn{background:linear-gradient(135deg,#0F1D45,#1B2E6B);color:#fff;box-shadow:0 8px 20px -8px rgba(15,29,69,.5);}
-.portal-btn:hover{filter:brightness(1.08);transform:translateY(-2px);}
-.portal-note{
-  position:relative;z-index:1;
-  max-width:960px;margin:28px auto 0;text-align:center;
-  font-size:12px;color:#6B5A2E;letter-spacing:.04em;
+  flex: 0 0 auto;
 }
 
-@media(max-width:900px){
-  body.portal-page{min-height:100dvh;}
-  .portal-topbar{padding:10px 14px;padding-top:max(12px, env(safe-area-inset-top, 0px));}
-  .portal-topbar .logo-icon{width:38px;height:38px;border-radius:10px;}
-  .portal-topbar .logo-text p{display:none;}
-  .portal-topbar .logo-text h1{font-size:15px;letter-spacing:1.5px;}
-  .theme-btn{width:36px;height:36px;border-radius:9px;}
+.portals-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .4;
+  background: linear-gradient(115deg, transparent 25%, rgba(245,197,24,.1) 50%, transparent 75%);
+}
 
-  body.portal-page .portal-hero{
-    min-height:0;flex:0 0 auto;
-    height:clamp(300px, 52vh, 440px);
+.portals-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.portal-icon {
+  width: 86px; height: 86px;
+  border-radius: 26px;
+  margin: 0 auto 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  isolation: isolate;
+  transition: transform .4s cubic-bezier(.34,1.56,.64,1), box-shadow .35s ease;
+}
+
+.portal-icon::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border-radius: 32px;
+  border: 1.5px solid currentColor;
+  opacity: .22;
+  z-index: 0;
+}
+
+.portal-icon svg {
+  position: relative;
+  z-index: 1;
+  width: 50px; height: 50px;
+  display: block;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 5px rgba(0,0,0,.16));
+}
+
+.portal-icon svg .fill {
+  fill: currentColor;
+  stroke: none;
+  opacity: .28;
+}
+
+.portal-card.student .portal-icon {
+  color: #0F1D45;
+  background: linear-gradient(160deg, #FFE56A 0%, #F5C518 55%, #E0AE00 100%);
+  box-shadow: 0 14px 32px -10px rgba(245,197,24,.55), inset 0 1px 0 rgba(255,255,255,.45);
+}
+
+.portal-card.parent .portal-icon {
+  color: #0F1D45;
+  background: linear-gradient(160deg, #E8D5A0 0%, #C9A84C 60%, #B8923A 100%);
+  box-shadow: 0 14px 32px -10px rgba(201,168,76,.5), inset 0 1px 0 rgba(255,255,255,.4);
+}
+
+.portal-card.teacher .portal-icon {
+  color: #F5C518;
+  background: linear-gradient(160deg, #2A3F8F 0%, #1B2E6B 55%, #0F1D45 100%);
+  box-shadow: 0 14px 32px -10px rgba(15,29,69,.45), inset 0 1px 0 rgba(255,255,255,.18);
+}
+
+.portal-card {
+  animation: bls-fade-in-up .65s ease both;
+  border-radius: 22px;
+  background: rgba(255,255,255,.92);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,.7);
+  padding: 28px 22px;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 16px 36px -18px rgba(15,29,69,.28), 0 0 0 1px rgba(201,168,76,.18);
+  transition: transform .25s ease, box-shadow .25s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.portal-card::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 4px;
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+
+.portal-card.student::before { background: linear-gradient(90deg, transparent, #F5C518, transparent); }
+.portal-card.parent::before { background: linear-gradient(90deg, transparent, #C9A84C, transparent); }
+.portal-card.teacher::before { background: linear-gradient(90deg, transparent, #1B2E6B, #F5C518, transparent); }
+.portal-card:hover::before { opacity: 1; }
+
+.portal-card:nth-child(2) { animation-delay: .08s; }
+.portal-card:nth-child(3) { animation-delay: .16s; }
+
+.portal-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 26px 48px -16px rgba(15,29,69,.32), 0 0 0 1px rgba(245,197,24,.4);
+}
+
+.portal-card:hover .portal-icon {
+  transform: scale(1.1) rotate(-4deg);
+}
+
+.portal-card h3 {
+  font-size: 20px;
+  font-weight: 800;
+  color: #0F1D45;
+  margin-bottom: 8px;
+  font-family: var(--font-heading);
+}
+
+.portal-card p {
+  font-size: 13px;
+  color: #667;
+  line-height: 1.7;
+  margin-bottom: 22px;
+  min-height: 44px;
+}
+
+.portal-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  letter-spacing: 0.4px;
+  min-height: 48px;
+  transition: transform .2s, box-shadow .2s, filter .2s;
+  font-family: var(--font-heading);
+  background: linear-gradient(135deg, #E0AE00, #F5C518);
+  color: #1a1400;
+  box-shadow: 0 8px 20px -8px rgba(245,197,24,.45);
+}
+
+.portal-card.parent .portal-btn {
+  background: linear-gradient(135deg, #B8923A, #C9A84C);
+  color: #1a1400;
+  box-shadow: 0 8px 20px -8px rgba(201,168,76,.45);
+}
+
+.portal-card.teacher .portal-btn {
+  background: linear-gradient(135deg, #0F1D45, #1B2E6B);
+  color: #fff;
+  box-shadow: 0 8px 20px -8px rgba(15,29,69,.5);
+}
+
+.portal-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+}
+
+.portal-note {
+  position: relative;
+  z-index: 1;
+  max-width: 960px;
+  margin: 28px auto 0;
+  text-align: center;
+  font-size: 12px;
+  color: #6B5A2E;
+  letter-spacing: .04em;
+}
+
+@media (max-width: 900px) {
+  body.portal-page {
+    min-height: 100dvh;
+    height: auto;
+    max-height: none;
+    overflow: visible;
   }
-  .portal-hero-content{padding:16px 16px 100px;}
-  .hero-badge{padding:6px 14px;font-size:10px;letter-spacing:1.6px;margin-bottom:12px;border-radius:16px;}
-  .hero-badge::before{width:6px;height:6px;}
-  .portal-hero h2{font-size:clamp(22px, 6.2vw, 28px);margin-bottom:8px;letter-spacing:.3px;line-height:1.25;}
-  .portal-hero p{font-size:13px;letter-spacing:.3px;}
+  .portal-topbar {
+    padding: 10px 14px;
+    padding-top: max(12px, env(safe-area-inset-top, 0px));
+  }
+  .portal-topbar .logo-icon { width: 38px; height: 38px; border-radius: 10px; }
+  .portal-topbar .logo-text p { display: none; }
+  .portal-topbar .logo-text h1 { font-size: 15px; letter-spacing: 1.5px; }
+  .theme-btn { width: 36px; height: 36px; border-radius: 9px; }
 
-  .portals-section{
-    padding:0 14px 28px;margin-top:-100px;
+  body.portal-page .portal-hero {
+    min-height: 0;
+    flex: 0 0 auto;
+    height: clamp(300px, 52vh, 440px);
+  }
+
+  .portal-hero-content { padding: 16px 16px 100px; }
+  .hero-badge {
+    padding: 6px 14px;
+    font-size: 10px;
+    letter-spacing: 1.6px;
+    margin-bottom: 12px;
+    border-radius: 16px;
+  }
+  .hero-badge::before { width: 6px; height: 6px; }
+  .portal-hero h2 {
+    font-size: clamp(22px, 6.2vw, 28px);
+    margin-bottom: 8px;
+    letter-spacing: .3px;
+    line-height: 1.25;
+  }
+  .portal-hero p { font-size: 13px; letter-spacing: .3px; }
+
+  .portals-section {
+    padding: 0 14px 28px;
+    margin-top: -100px;
     background:
       radial-gradient(ellipse 90% 60% at 20% 30%, rgba(245,197,24,.22) 0%, transparent 50%),
       radial-gradient(ellipse 60% 50% at 90% 100%, rgba(27,46,107,.08) 0%, transparent 50%),
@@ -236,55 +520,119 @@ body.portal-page .portal-hero{
         #E8ECF8 52%,
         #F3EBD4 100%);
   }
-  .portals-grid{grid-template-columns:1fr;max-width:420px;gap:12px;}
-  .portal-card{padding:18px 16px 16px;border-radius:18px;}
-  .portal-icon{width:64px;height:64px;border-radius:18px;font-size:28px;margin-bottom:12px;}
-  .portal-icon svg{width:38px;height:38px;stroke-width:2.8;}
-  .portal-icon::before{inset:-5px;border-radius:22px;}
-  .portal-card h3{font-size:17px;margin-bottom:4px;}
-  .portal-card p{font-size:12px;min-height:0;margin-bottom:14px;line-height:1.55;}
-  .portal-btn{padding:12px;min-height:44px;font-size:12px;border-radius:10px;}
-  .portal-note{margin-top:18px;}
+
+  .portals-grid {
+    grid-template-columns: 1fr;
+    max-width: 420px;
+    gap: 12px;
+  }
+
+  .portal-card { padding: 18px 16px 16px; border-radius: 18px; }
+  .portal-icon { width: 64px; height: 64px; border-radius: 18px; margin-bottom: 12px; }
+  .portal-icon svg { width: 38px; height: 38px; stroke-width: 2.8; }
+  .portal-icon::before { inset: -5px; border-radius: 22px; }
+  .portal-card h3 { font-size: 17px; margin-bottom: 4px; }
+  .portal-card p { font-size: 12px; min-height: 0; margin-bottom: 14px; line-height: 1.55; }
+  .portal-btn { padding: 12px; min-height: 44px; font-size: 12px; border-radius: 10px; }
+  .portal-note { margin-top: 18px; }
 }
-@media(max-width:380px){
-  body.portal-page .portal-hero{height:clamp(220px, 42vh, 300px);}
-  .portal-hero h2{font-size:20px;}
-  .portal-card p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+
+@media (max-width: 380px) {
+  body.portal-page .portal-hero { height: clamp(220px, 42vh, 300px); }
+  .portal-hero h2 { font-size: 20px; }
+  .portal-card p {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
 }
-@media(prefers-reduced-motion:reduce){.portal-hero-content,.portal-card,.portal-hero h2 span,.hero-badge::before{animation:none;}}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-hero-content,
+  .portal-card,
+  .portal-hero h2 span,
+  .hero-badge::before { animation: none; }
+}
+
+html[dir="rtl"] body.portal-page { overflow-x: clip; }
+html[dir="rtl"] .portal-topbar .logo-text h1 {
+  -webkit-text-fill-color: #fff;
+  background: none;
+  color: #fff;
+}
+html[dir="rtl"] .portal-hero h2 span {
+  -webkit-text-fill-color: #F5C518;
+  background: none;
+  animation: none;
+  color: #F5C518;
+}
+html[dir="rtl"] .portal-hero h2,
+html[dir="rtl"] .portal-hero p,
+html[dir="rtl"] .hero-badge { letter-spacing: 0; }
+html[dir="rtl"] .portals-grid,
+html[dir="rtl"] .portal-card { text-align: center; }
+
+
+/* Entry portal accessibility and short-screen layout */
+.portal-card { display: block; color: inherit; text-decoration: none; }
+.portal-card:focus-visible {
+  outline: 3px solid #0F1D45;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 6px rgba(245, 197, 24, .55), 0 16px 36px -18px rgba(15, 29, 69, .28);
+}
+.portal-card:active { transform: translateY(-2px) scale(.995); }
+.portal-btn { display: flex; align-items: center; justify-content: center; }
+@media (hover: none) {
+  .portal-card:hover {
+    transform: none;
+    box-shadow: 0 16px 36px -18px rgba(15,29,69,.28), 0 0 0 1px rgba(201,168,76,.18);
+  }
+  .portal-card:hover .portal-icon, .portal-btn:hover { transform: none; }
+}
+@media (min-width: 901px) and (max-height: 820px) {
+  body.portal-page .portal-hero { min-height: clamp(390px, 62vh, 540px); }
+  .portal-hero-content { padding-bottom: 110px; }
+  .portal-hero h2 { font-size: clamp(34px, 4vw, 42px); }
+  .portals-section { margin-top: -105px; padding-bottom: 30px; }
+  .portal-card { padding: 20px 18px; }
+  .portal-icon { width: 72px; height: 72px; margin-bottom: 14px; }
+  .portal-icon svg { width: 44px; height: 44px; }
+  .portal-card p { min-height: 0; margin-bottom: 14px; }
+}
+
 </style>
 </head>
 <body class="portal-page">
 <div class="portal-topbar">
   <div class="topbar-logo">
-    <div class="logo-icon"><img src="assets/images/logo-mark.png" alt="Bristol"/></div>
-    <div class="logo-text"><h1>BRISTOL</h1><p>LANGUAGE SCHOOL</p></div>
+    <div class="logo-icon"><img src="assets/images/logo-mark.png" alt="Stanford"/></div>
+    <div class="logo-text"><h1>STANFORD</h1><p>LANGUAGE SCHOOL</p></div>
   </div>
   <button type="button" class="theme-btn" onclick="BLSApp.toggleTheme()" title="Dark mode" aria-label="Toggle theme">
-    <i class="ti ti-moon theme-toggle-icon"></i>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
   </button>
 </div>
 
 <div class="portal-hero">
   <div class="portal-hero-media" aria-hidden="true">
     <picture>
-      <source srcset="assets/images/login-hero.webp" type="image/webp"/>
-      <img src="assets/images/login-hero.jpg" alt="" width="1200" height="800" decoding="async" fetchpriority="high"/>
+      <source srcset="assets/images/login-hero.webp?v=pwa7" type="image/webp"/>
+      <img src="assets/images/login-hero.jpg?v=pwa7" alt="" width="1600" height="1000" decoding="async" fetchpriority="high"/>
     </picture>
   </div>
   <div class="portal-hero-scrim" aria-hidden="true"></div>
   <div class="portal-hero-content">
     <div class="hero-badge">EDUCATIONAL PLATFORM</div>
-    <h2>Welcome to <span>Bristol</span> Learning Portal</h2>
+    <h2>Welcome to <span>Stanford</span> Learning Portal</h2>
     <p>Select your portal to continue</p>
   </div>
 </div>
 
 <div class="portals-section">
   <div class="portals-grid">
-    <div class="portal-card student" onclick="location.href='02_student_parent_login.html?role=student'">
+    <a class="portal-card student" href="02_student_parent_login.html" aria-labelledby="portal-student-title" aria-describedby="portal-student-description">
       <div class="portal-icon" aria-hidden="true">
-        <!-- Student with book -->
         <svg viewBox="0 0 48 48" aria-hidden="true">
           <circle class="fill" cx="24" cy="15" r="7"/>
           <circle cx="24" cy="15" r="7"/>
@@ -294,13 +642,13 @@ body.portal-page .portal-hero{
           <path d="M17.5 34.5V32a2.5 2.5 0 0 1 2.5-2.5h1"/>
         </svg>
       </div>
-      <h3>Student</h3>
-      <p>Access your courses, assignments, videos and academic progress</p>
-      <button class="portal-btn" type="button" onclick="event.stopPropagation();location.href='02_student_parent_login.html?role=student'">Enter as Student</button>
-    </div>
-    <div class="portal-card parent" onclick="location.href='02_student_parent_login.html?role=parent'">
+      <h3 id="portal-student-title">Student</h3>
+      <p id="portal-student-description">Access your courses, assignments, videos and academic progress</p>
+      <span class="portal-btn" aria-hidden="true">Enter as Student</span>
+    </a>
+
+    <a class="portal-card parent" href="02_student_parent_login.html?role=parent" aria-labelledby="portal-parent-title" aria-describedby="portal-parent-description">
       <div class="portal-icon" aria-hidden="true">
-        <!-- Parent with child -->
         <svg viewBox="0 0 48 48" aria-hidden="true">
           <circle class="fill" cx="18" cy="14" r="6"/>
           <circle cx="18" cy="14" r="6"/>
@@ -311,13 +659,13 @@ body.portal-page .portal-hero{
           <path d="M24 28c1.2-1.4 3-2.2 5-2.2"/>
         </svg>
       </div>
-      <h3>Parent</h3>
-      <p>Monitor your child's performance, attendance and school updates</p>
-      <button class="portal-btn" type="button" onclick="event.stopPropagation();location.href='02_student_parent_login.html?role=parent'">Enter as Parent</button>
-    </div>
-    <div class="portal-card teacher" onclick="location.href='03_teacher_login.html'">
+      <h3 id="portal-parent-title">Parent</h3>
+      <p id="portal-parent-description">Monitor your child's performance, attendance and school updates</p>
+      <span class="portal-btn" aria-hidden="true">Enter as Parent</span>
+    </a>
+
+    <a class="portal-card teacher" href="03_teacher_login.html" aria-labelledby="portal-teacher-title" aria-describedby="portal-teacher-description">
       <div class="portal-icon" aria-hidden="true">
-        <!-- Teacher with pointer stick + book -->
         <svg viewBox="0 0 48 48" aria-hidden="true">
           <circle class="fill" cx="20" cy="13" r="6"/>
           <circle cx="20" cy="13" r="6"/>
@@ -330,21 +678,19 @@ body.portal-page .portal-hero{
           <path d="M35 34v-2.5h5V34"/>
         </svg>
       </div>
-      <h3>Teacher</h3>
-      <p>Manage classes, upload content, and track student progress</p>
-      <button class="portal-btn" type="button" onclick="event.stopPropagation();location.href='03_teacher_login.html'">Enter as Teacher</button>
-    </div>
+      <h3 id="portal-teacher-title">Teacher</h3>
+      <p id="portal-teacher-description">Manage classes, upload content, and track student progress</p>
+      <span class="portal-btn" aria-hidden="true">Enter as Teacher</span>
+    </a>
   </div>
-  <p class="portal-note">Bristol Language School · Learning Management System</p>
+  <p class="portal-note">Stanford Language School · Learning Management System</p>
 </div>
 
-<script src="mock-backend.js"></script>
+<script src="assets/js/urls.js?v=pretty1"></script>
 <script src="assets/js/config.js"></script>
-<script src="assets/js/i18n.js?v=bristol-v118"></script>
-<script src="assets/js/components.js?v=bristol-v118"></script>
-<script src="assets/js/app.js?v=bristol-v118"></script>
-<script>
-  try { if (window.BLSLang) BLSLang.set('en'); } catch (_) {}
-</script>
+<script src="assets/js/i18n.js?v=i18nDevice1"></script>
+<script src="assets/js/components.js?v=stanford-v118"></script>
+<script src="assets/js/app.js?v=pdfand3"></script>
+
 </body>
 </html>

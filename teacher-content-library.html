@@ -1,33 +1,59 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<script src="demo/api-data.js"></script><script src="demo/demo-mock.js"></script>
+<base href="index.html"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="LMS"/>
 <meta name="theme-color" content="#0F1D45"/>
-<link rel="manifest" href="manifest.json?v=lms3"/>
+<link rel="apple-touch-startup-image" href="assets/images/splash.jpg?v=pwa7"/>
+<script id="bls-pwa-boot">
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__blsDeferredInstall=e;});
+if('serviceWorker' in navigator){(function(){var r=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__blsSwReloading||r)return;r=true;window.__blsSwReloading=true;location.reload();});navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update();}catch(e){}if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');}).catch(function(){});})();}
+</script>
 <link rel="apple-touch-icon" href="icon-180.png?v=3"/>
 <title>Bristol — Content Library</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/>
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/></noscript>
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'"/></noscript>
 <link rel="stylesheet" href="assets/css/main.css"/>
 <link rel="stylesheet" href="assets/css/polish.css"/>
 <link rel="stylesheet" href="assets/css/teacher.css"/>
 <style>
-  .cl-form{display:flex;flex-direction:column;gap:10px;padding:4px 2px;}
-  .cl-input{width:100%;padding:11px 13px;border:1px solid #DDE1EE;border-radius:9px;font-size:14px;outline:none;font-family:inherit;}
-  .cl-input:focus{border-color:#1B2E6B;box-shadow:0 0 0 3px rgba(27,46,107,.1);}
   .cl-msg{display:none;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:10px 13px;border-radius:9px;margin-bottom:14px;}
   .cl-msg.ok{display:flex;background:#E8F5EE;color:#2E7D52;}
   .cl-msg.err{display:flex;background:#FDECEC;color:#B3261E;}
-  .cl-empty{padding:18px;color:#888;font-size:13px;text-align:center;}
-  .upload-zone.drag{border-color:#1B2E6B;background:#F0F3FF;}
-  .img-preview-wrap{display:none;margin-top:12px;text-align:center;}
+  .cl-empty{padding:22px 16px;color:var(--text-muted);font-size:13px;text-align:center;}
+  .cl-audience-body{padding:16px 20px 18px;}
+  .cl-audience-row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;}
+  .cl-audience-row .form-group{flex:1;min-width:min(100%,240px);margin-bottom:0;}
+  .cl-school-lib{display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid var(--border);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;min-height:44px;background:var(--bg);color:var(--text);}
+  .cl-school-lib input{width:18px;height:18px;accent-color:var(--theme-primary);}
+  .cl-form{display:flex;flex-direction:column;gap:10px;padding:14px 16px 4px;}
+  .cl-upload-grid{align-items:stretch;}
+  .cl-upload-grid .sec-card{margin-bottom:0;display:flex;flex-direction:column;min-width:0;}
+  .cl-upload-grid .upload-zone{margin:0 16px 16px;padding:18px 14px;flex:1;}
+  .cl-upload-grid .upload-zone i{font-size:28px;margin-bottom:8px;}
+  .cl-upload-grid .upload-zone h5{font-size:13px;margin:0 0 4px;color:var(--text);}
+  .cl-upload-grid .upload-zone p{font-size:12px;color:var(--text-muted);margin:0 0 10px;line-height:1.45;}
+  .upload-zone.drag{border-color:var(--theme-primary);background:color-mix(in srgb,var(--theme-primary) 7%,transparent);}
+  .img-preview-wrap{display:none;margin-top:10px;}
   .img-preview-wrap.show{display:block;}
-  .img-preview-wrap img{max-width:100%;max-height:220px;border-radius:12px;border:1px solid #DDE1EE;object-fit:contain;background:#F8F9FC;}
-  .img-preview-wrap p{font-size:12px;color:#666;margin-top:8px;}
+  .img-preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;}
+  .img-preview-card{position:relative;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--bg);aspect-ratio:1;display:flex;align-items:center;justify-content:center;}
+  .img-preview-card img{width:100%;height:100%;object-fit:cover;}
+  .img-preview-card .img-rm{position:absolute;top:4px;inset-inline-end:4px;width:24px;height:24px;border:0;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0;font-size:14px;line-height:1;}
+  .img-preview-meta{margin:8px 0 0;font-size:12px;color:var(--text-muted);text-align:center;}
+  .cl-item{cursor:default;}
+  .cl-item .action-btn{flex-shrink:0;}
+  .cl-item .li-info h5{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .cl-yt-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+  @media(max-width:767px){
+    .cl-audience-row{flex-direction:column;align-items:stretch;}
+    .cl-school-lib{width:100%;}
+  }
 </style>
 </head><body>
 <div class="main">
@@ -36,62 +62,134 @@
 
     <div class="cl-msg" id="cl-msg"></div>
 
-    <div class="sec-card"><div class="sec-header"><h4>Add YouTube Video / Link</h4></div>
-      <div class="cl-form">
-        <input class="cl-input" id="yt-title" placeholder="Title — e.g. Unit 7 — Present Perfect"/>
-        <input class="cl-input" id="yt-link" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..."/>
-        <input class="cl-input" id="yt-subject" placeholder="Subject (optional)"/>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;">
-          <input type="checkbox" id="yt-school-lib"/> School library — مكتبة المدرسة (all students)
-        </label>
-        <button class="btn btn-primary btn-sm" id="yt-btn"><i class="ti ti-send"></i> Publish &amp; Notify Students</button>
+    <div class="sec-card">
+      <div class="sec-header"><h4>Who receives this? — لمين المحتوى؟</h4></div>
+      <div class="cl-audience-body">
+        <div class="cl-audience-row">
+          <div class="form-group">
+            <label>Classes — الفصول <span style="color:#B3261E;">*</span> (إجباري)</label>
+            <div id="cl-class" class="grade-checks">Loading…</div>
+          </div>
+          <div class="form-group">
+            <label>Subject — المادة <span style="color:#B3261E;">*</span> (إجباري)</label>
+            <select class="form-control" id="cl-subject" required>
+              <option value="">— اختَر الفصل أولاً —</option>
+            </select>
+          </div>
+          <label class="cl-school-lib">
+            <input type="checkbox" id="cl-school-lib"/>
+            <span>School library — مكتبة المدرسة (للفصول المختارة فقط)</span>
+          </label>
+        </div>
+        <p class="form-hint" id="cl-audience-hint" style="margin-top:10px;">لازم تختار فصل ومادة من المواد المعيّنة لك على الفصول دي قبل أي رفع.</p>
       </div>
     </div>
 
-    <div class="sec-card"><div class="sec-header"><h4>Upload File (PDF / Word / PPT / Excel)</h4></div>
+    <div class="sec-card">
+      <div class="sec-header"><h4>Add YouTube Video / Link</h4></div>
       <div class="cl-form">
-        <input class="cl-input" id="up-title" placeholder="Title (optional — defaults to file name)"/>
-        <input class="cl-input" id="up-subject" placeholder="Subject (optional)"/>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;">
-          <input type="checkbox" id="up-school-lib"/> School library — مكتبة المدرسة (all students)
-        </label>
-      </div>
-      <div class="upload-zone" id="upload-zone"><i class="ti ti-cloud-upload"></i><h5 id="uz-title">Drop a file here or click to upload</h5><p>PDF, Word, PowerPoint, Excel, text — max 30MB</p><input type="file" id="file-input" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none;"/><button class="btn btn-primary btn-sm mt-md" id="browse-btn">Browse Files</button></div>
-    </div>
-
-    <div class="sec-card"><div class="sec-header"><h4>Upload Image — رفع صورة</h4></div>
-      <div class="cl-form">
-        <input class="cl-input" id="img-title" placeholder="Title (optional — defaults to file name)"/>
-        <input class="cl-input" id="img-subject" placeholder="Subject (optional)"/>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;">
-          <input type="checkbox" id="img-school-lib"/> School library — مكتبة المدرسة (all students)
-        </label>
-      </div>
-      <div class="upload-zone" id="image-zone"><i class="ti ti-photo"></i><h5 id="img-uz-title">Drop an image here or click to upload</h5><p>PNG, JPG, WEBP from your device — max 30MB</p>
-        <div class="img-preview-wrap" id="img-preview-wrap"><img id="img-preview" alt="Preview"/><p id="img-preview-name"></p></div>
-        <input type="file" id="image-input" accept="image/png,image/jpeg,image/webp,image/*,.png,.jpg,.jpeg,.webp" style="display:none;"/>
-        <button class="btn btn-primary btn-sm mt-md" id="image-browse-btn"><i class="ti ti-upload"></i> Choose Image</button>
-        <button class="btn btn-outline btn-sm mt-md" id="image-upload-btn" style="display:none;margin-inline-start:8px;"><i class="ti ti-send"></i> Publish Image</button>
+        <div class="form-row">
+          <input class="form-control" id="yt-title" placeholder="Title — e.g. Unit 7 — Present Perfect"/>
+          <input class="form-control" id="yt-link" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..."/>
+        </div>
+        <div class="cl-yt-actions">
+          <button class="btn btn-primary btn-sm" id="yt-btn" type="button"><i class="ti ti-send"></i> Publish &amp; Notify Students</button>
+        </div>
+        <p class="form-hint">للحصص الطويلة: الطالب يتفرج أونلاين في المشغّل. مش بيتخزن على السيرفر.</p>
       </div>
     </div>
 
-    <div class="sec-card"><div class="sec-header"><h4>Library</h4><div class="search-box" style="max-width:200px;"><i class="ti ti-search"></i><input id="cl-search" placeholder="Search..."/></div></div>
+    <div class="grid-2 cl-upload-grid">
+      <div class="sec-card">
+        <div class="sec-header"><h4>Upload Video — رفع فيديو</h4></div>
+        <div class="cl-form">
+          <input class="form-control" id="vd-title" placeholder="Title (optional)"/>
+        </div>
+        <div class="upload-zone" id="video-zone"><i class="ti ti-video"></i><h5 id="vd-uz-title">Drop MP4 / MOV or click</h5>
+          <p>من الموبايل: اختَر الفيديو من <strong>Files / الملفات</strong> (مش Photos/iCloud فقط) → انتظر يظهر الاسم والحجم → اضغط <strong>Publish</strong>. خلّي الشاشة مفتوحة ومتخرجش من الصفحة. الحد 200 ميجا — لو أكبر من ~80 ميجا الأفضل YouTube فوق عشان الآيفون بيفصل الرفع الكبير.</p>
+          <div class="bls-upload-bar" id="vd-progress"><div class="bls-upload-bar-track"><div class="bls-upload-bar-fill"></div></div><span class="bls-upload-bar-txt"></span></div>
+          <p class="img-preview-meta" id="vd-preview-name" style="display:none;margin-top:8px;"></p>
+          <input type="file" id="video-input" accept="video/mp4,video/quicktime,video/3gpp,video/webm,.mp4,.mov,.m4v,.3gp,.webm" style="display:none;"/>
+          <button class="btn btn-primary btn-sm" id="video-browse-btn" type="button"><i class="ti ti-upload"></i> Choose Video</button>
+          <button class="btn btn-outline btn-sm" id="video-upload-btn" type="button" style="display:none;margin-inline-start:8px;"><i class="ti ti-send"></i> Publish Video</button>
+          <button class="btn btn-ghost btn-sm" id="video-clear-btn" type="button" style="display:none;margin-inline-start:4px;"><i class="ti ti-x"></i> Clear</button>
+        </div>
+      </div>
+
+      <div class="sec-card">
+        <div class="sec-header"><h4>Upload File — ملف</h4></div>
+        <div class="cl-form">
+          <input class="form-control" id="up-title" placeholder="Title (optional)"/>
+        </div>
+        <div class="upload-zone" id="upload-zone"><i class="ti ti-cloud-upload"></i><h5 id="uz-title">Drop a file or click</h5>
+          <p>PDF, Word, PowerPoint, Excel, text — max 100MB. اختَر الملف الأول، بعدين اضغط Publish للتأكيد.</p>
+          <div class="bls-upload-bar" id="file-progress"><div class="bls-upload-bar-track"><div class="bls-upload-bar-fill"></div></div><span class="bls-upload-bar-txt"></span></div>
+          <p class="img-preview-meta" id="file-preview-name" style="display:none;margin-top:8px;"></p>
+          <input type="file" id="file-input" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,application/pdf" style="display:none;"/>
+          <button class="btn btn-primary btn-sm" id="browse-btn" type="button">Browse Files</button>
+          <button class="btn btn-outline btn-sm" id="file-upload-btn" type="button" style="display:none;margin-inline-start:8px;"><i class="ti ti-send"></i> Publish File</button>
+          <button class="btn btn-ghost btn-sm" id="file-clear-btn" type="button" style="display:none;margin-inline-start:4px;"><i class="ti ti-x"></i> Clear</button>
+        </div>
+      </div>
+
+      <div class="sec-card">
+        <div class="sec-header"><h4>Upload Images — صور</h4></div>
+        <div class="cl-form">
+          <input class="form-control" id="img-title" placeholder="Title (optional — used for all selected images)"/>
+        </div>
+        <div class="upload-zone" id="image-zone"><i class="ti ti-photo"></i><h5 id="img-uz-title">Drop images or click</h5>
+          <p>اختَر صورة أو أكتر — PNG, JPG, WEBP — كل صورة حدها 100MB</p>
+          <div class="bls-upload-bar" id="img-progress"><div class="bls-upload-bar-track"><div class="bls-upload-bar-fill"></div></div><span class="bls-upload-bar-txt"></span></div>
+          <div class="img-preview-wrap" id="img-preview-wrap">
+            <div class="img-preview-grid" id="img-preview-grid"></div>
+            <p class="img-preview-meta" id="img-preview-name"></p>
+          </div>
+          <input type="file" id="image-input" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple style="display:none;"/>
+          <button class="btn btn-primary btn-sm" id="image-browse-btn" type="button"><i class="ti ti-upload"></i> Choose Images</button>
+          <button class="btn btn-outline btn-sm" id="image-upload-btn" type="button" style="display:none;margin-inline-start:8px;"><i class="ti ti-send"></i> Publish Images</button>
+          <button class="btn btn-ghost btn-sm" id="image-clear-btn" type="button" style="display:none;margin-inline-start:4px;"><i class="ti ti-x"></i> Clear</button>
+        </div>
+      </div>
+
+      <div class="sec-card">
+        <div class="sec-header"><h4>Upload Audio — صوت</h4></div>
+        <div class="cl-form">
+          <input class="form-control" id="au-title" placeholder="Title (optional)"/>
+        </div>
+        <div class="upload-zone" id="audio-zone"><i class="ti ti-music"></i><h5 id="au-uz-title">Drop audio or click</h5>
+          <p>MP3, WAV, M4A, AAC, OGG, FLAC — max 100MB. اختَر الملف، بعدين Publish.</p>
+          <div class="bls-upload-bar" id="au-progress"><div class="bls-upload-bar-track"><div class="bls-upload-bar-fill"></div></div><span class="bls-upload-bar-txt"></span></div>
+          <p class="img-preview-meta" id="au-preview-name" style="display:none;margin-top:8px;"></p>
+          <input type="file" id="audio-input" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac,.weba" style="display:none;"/>
+          <button class="btn btn-primary btn-sm" id="audio-browse-btn" type="button"><i class="ti ti-upload"></i> Choose Audio</button>
+          <button class="btn btn-outline btn-sm" id="audio-upload-btn" type="button" style="display:none;margin-inline-start:8px;"><i class="ti ti-send"></i> Publish Audio</button>
+          <button class="btn btn-ghost btn-sm" id="audio-clear-btn" type="button" style="display:none;margin-inline-start:4px;"><i class="ti ti-x"></i> Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-card">
+      <div class="sec-header">
+        <h4>Library — المكتبة</h4>
+        <div class="search-box"><i class="ti ti-search"></i><input id="cl-search" placeholder="Search..."/></div>
+      </div>
       <div id="cl-list"><div class="cl-empty">Loading…</div></div>
     </div>
   </div>
 </div>
 <script src="assets/js/nav-config.js"></script>
-<script src="assets/js/i18n.js?v=87"></script>
-<script src="assets/js/components.js?v=87"></script>
+<script src="assets/js/i18n.js?v=i18nDevice1"></script>
+<script src="assets/js/components.js?v=152"></script>
 <script src="assets/js/sidebar.js"></script>
 <script src="assets/js/dashboard.js"></script>
-<script src="mock-backend.js"></script>
-<script src="assets/js/config.js"></script>
-<script src="assets/js/auth-api.js?v=87"></script>
-<script src="assets/js/api.js"></script>
-<script src="assets/js/player.js?v=18"></script>
-
-<script src="assets/js/app.js?v=87"></script>
+<script src="assets/js/urls.js?v=pretty1"></script>
+<script src="assets/js/config.js?v=19"></script>
+<script src="assets/js/subjects.js?v=subjStable1"></script>
+<script src="assets/js/auth-api.js?v=avatarDedupe20261119"></script>
+<script src="assets/js/api.js?v=fileClone1"></script>
+<script src="assets/js/player.js?v=lms-iosMedia1"></script>
+<script src="assets/js/bls-live.js?v=mobileKeyboard2"></script>
+<script src="assets/js/app.js?v=pdfand3"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   BLS.initPage({
@@ -108,35 +206,159 @@ document.addEventListener('DOMContentLoaded', function() {
   const msg = $('cl-msg');
   const flash = (t, type='ok') => { msg.className = 'cl-msg ' + type; msg.innerHTML = `<i class="ti ti-${type==='ok'?'check':'alert-circle'}"></i> ${t}`; if(type==='ok') setTimeout(()=>{msg.className='cl-msg';}, 5000); };
   const esc = (s) => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const ICON = { pdf:['ti-file-type-pdf','#993C1D','#FFE8E8'], doc:['ti-file-type-doc','#1B4E8B','#E6F0FF'], image:['ti-photo','#7A5C00','#FFF6DB'], video:['ti-brand-youtube','#E24B4A','#FFE8E8'], link:['ti-link','#555','#EEE'], file:['ti-file','#555','#EEE'], lesson:['ti-book','#1B2E6B','#E8F0FF'] };
+  const ICON = { pdf:['ti-file-type-pdf','#993C1D','#FFE8E8'], doc:['ti-file-type-doc','#1B4E8B','#E6F0FF'], image:['ti-photo','#7A5C00','#FFF6DB'], video:['ti-brand-youtube','#E24B4A','#FFE8E8'], audio:['ti-music','#6B3FA0','#F3E8FF'], link:['ti-link','#555','#EEE'], file:['ti-file','#555','#EEE'], lesson:['ti-book','#1B2E6B','#E8F0FF'] };
 
-  async function loadLibrary(){
+  function selectedAudience() {
+    const schoolLib = !!$('cl-school-lib')?.checked;
+    const grades = window.BLSGradePick ? BLSGradePick.selected($('cl-class')) : [];
+    const subjectId = ($('cl-subject')?.value || '').trim();
+    return { isSchoolLibrary: schoolLib, grade: grades[0] || '', grades, subjectId };
+  }
+
+  function requireAudience() {
+    const a = selectedAudience();
+    if (!a.grades.length) {
+      flash('اختَر فصل واحد على الأقل — المحتوى هيظهر لطلاب الفصول دي بس.', 'err');
+      $('cl-class')?.querySelector('input')?.focus();
+      return null;
+    }
+    if (!a.subjectId) {
+      flash('اختَر المادة المعيّنة لك على الفصول المختارة.', 'err');
+      $('cl-subject')?.focus();
+      return null;
+    }
+    return a;
+  }
+
+  function refreshSubjectOptions() {
+    const sel = $('cl-subject');
+    if (!sel) return;
+    const prev = sel.value;
+    const subjects = window.BLSGradePick
+      ? BLSGradePick.subjectsForSelected($('cl-class'))
+      : [];
+    if (window.BLSSubjects?.fillSelect) {
+      BLSSubjects.fillSelect(sel, {
+        empty: subjects.length ? '— اختَر المادة —' : '— اختَر الفصل أولاً —',
+        options: subjects,
+        value: subjects.includes(prev) ? prev : '',
+      });
+    } else {
+      sel.innerHTML = '<option value="">— اختَر الفصل أولاً —</option>'
+        + subjects.map((s) => `<option value="${s}">${s}</option>`).join('');
+      sel.value = subjects.includes(prev) ? prev : '';
+    }
+    // Stale subject must never remain selected after class change.
+    if (prev && !subjects.includes(prev)) sel.value = '';
+    if (subjects.length === 1) sel.value = subjects[0];
+  }
+
+  function syncAudienceUi() {
+    const box = $('cl-class');
+    if (box) {
+      box.style.opacity = '1';
+      box.querySelectorAll('input').forEach((i) => { i.disabled = false; });
+    }
+    refreshSubjectOptions();
+    const hint = $('cl-audience-hint');
+    if (!hint) return;
+    const n = window.BLSGradePick ? BLSGradePick.selected(box).length : 0;
+    const s = ($('cl-subject')?.value || '').trim();
+    if (!n) {
+      hint.textContent = 'لازم تختار فصل ومادة. المحتوى هيظهر لطلاب الفصول المختارة بس.';
+    } else if (!s) {
+      hint.textContent = `اختَرت ${n} فصل — اختَر المادة المعيّنة لك على الفصول دي.`;
+    } else {
+      hint.textContent = `هيتنشر كمادة ${s} لطلاب ${n} فصل فقط.`;
+    }
+  }
+
+  async function loadClasses() {
+    const box = $('cl-class');
+    if (!box) return;
     try {
-      const { lessons } = await API.lessons.list();
-      window._clLessons = lessons;
+      const { classes } = await API.school.myClasses();
+      if (window.BLSGradePick) BLSGradePick.fill(box, classes || []);
+      box.addEventListener('change', syncAudienceUi);
+      $('cl-school-lib')?.addEventListener('change', syncAudienceUi);
+      $('cl-subject')?.addEventListener('change', syncAudienceUi);
+      syncAudienceUi();
+    } catch (err) {
+      flash(err.message || 'Could not load your classes.', 'err');
+    }
+  }
+
+  function lessonMeta(l) {
+    const bits = [l.subject || 'General', (l.type || 'lesson').toUpperCase()];
+    if (l.isSchoolLibrary) bits.push('School library');
+    else if (l.grade) bits.push(l.grade);
+    bits.push(new Date(l.createdAt).toLocaleDateString());
+    return bits.join(' • ');
+  }
+
+  let _clOffset = 0;
+  let _clTotal = 0;
+  const CL_PAGE = 50;
+
+  async function loadLibrary(reset = true){
+    try {
+      if (reset) {
+        _clOffset = 0;
+        window._clLessons = [];
+      }
+      const q = ($('cl-search')?.value || '').trim().toLowerCase();
+      // Server pages; client search only filters the accumulated pages (load more to search deeper).
+      const { lessons, total, limit, offset } = await API.lessons.list({ limit: CL_PAGE, offset: _clOffset });
+      _clTotal = typeof total === 'number' ? total : (lessons || []).length;
+      const batch = lessons || [];
+      window._clLessons = reset ? batch : [...(window._clLessons || []), ...batch];
+      _clOffset = (offset || 0) + batch.length;
+      const all = window._clLessons;
+      const shown = q
+        ? all.filter((l) => `${l.title} ${l.subject || ''} ${l.grade || ''} ${l.type || ''}`.toLowerCase().includes(q))
+        : all;
       const box = $('cl-list');
-      if (!lessons.length){ box.innerHTML = '<div class="cl-empty">No materials yet. Add a video or upload a file above.</div>'; return; }
-      box.innerHTML = lessons.map(l => {
-        const [ic, color, bg] = ICON[l.type] || ICON.lesson;
-        const when = new Date(l.createdAt).toLocaleDateString();
+      if (!shown.length){ box.innerHTML = '<div class="cl-empty">No materials yet. Add a video or upload a file above.</div>'; return; }
+      box.innerHTML = shown.map(l => {
         const isFile = ['pdf','doc','file','image'].includes(l.type);
         const isImage = l.type === 'image' || (window.BLSPlayer && BLSPlayer.isImageLesson(l));
-        const openBtn = !l.url && !l.embedUrl ? '' : isImage
-          ? `<button class="action-btn cl-open-media" type="button" data-id="${esc(l.id)}" title="View image"><i class="ti ti-photo"></i></button>`
+        const isAudio = l.type === 'audio' || (window.BLSPlayer && BLSPlayer.isAudioLesson && BLSPlayer.isAudioLesson(l));
+        const isVideo = window.BLSPlayer && BLSPlayer.isVideoLesson(l);
+        const isYt = window.BLSPlayer && BLSPlayer.isYouTubeLesson && BLSPlayer.isYouTubeLesson(l);
+        const [ic, color, bg] = (isVideo && !isYt)
+          ? ['ti-video', '#E24B4A', '#FFE8E8']
+          : (ICON[l.type] || ICON.lesson);
+        const openBtn = !l.url && !l.embedUrl
+          ? `<span class="tag" style="font-size:11px;color:#888;align-self:center;">No file or link</span>`
+          : (isImage || isAudio || isVideo)
+          ? `<button class="action-btn cl-open-media" type="button" data-id="${esc(l.id)}" title="${isAudio ? 'Play audio' : (isImage ? 'View image' : 'Watch')}"><i class="ti ${isAudio ? 'ti-player-play' : (isImage ? 'ti-photo' : 'ti-player-play')}"></i></button>`
           : isFile
           ? `<button class="action-btn cl-open-file" type="button" data-url="${esc(l.url)}" title="Open"><i class="ti ti-external-link"></i></button>`
           : `<a class="action-btn" href="${esc(l.url || l.embedUrl)}" target="_blank" rel="noopener" title="Open"><i class="ti ti-external-link"></i></a>`;
         return `<div class="list-item cl-item" data-id="${esc(l.id)}">
           <div class="li-icon" style="background:${bg};color:${color};"><i class="ti ${ic}"></i></div>
-          <div class="li-info"><h5>${esc(l.title)}${l.isSchoolLibrary ? ' <span class="tag tag-done">School library</span>' : ''}</h5><p>${esc((l.subject||'General'))} • ${esc((l.type||'lesson').toUpperCase())} • ${esc(when)}</p></div>
+          <div class="li-info"><h5 data-authored-content data-material-authored data-lesson-authored data-no-translate translate="no">${esc(l.title)}${l.isSchoolLibrary ? ' <span class="tag tag-done">School library</span>' : ''}</h5><p>${esc(lessonMeta(l))}</p></div>
           ${openBtn}
           <button class="action-btn cl-del" data-id="${esc(l.id)}" data-title="${esc(l.title)}" title="Delete"><i class="ti ti-trash"></i></button>
         </div>`;
       }).join('');
+      const moreWrapId = 'cl-load-more-wrap';
+      let moreWrap = document.getElementById(moreWrapId);
+      if (!moreWrap) {
+        moreWrap = document.createElement('div');
+        moreWrap.id = moreWrapId;
+        moreWrap.style.cssText = 'padding:12px;text-align:center;';
+        box.after(moreWrap);
+      }
+      const hasMore = window._clLessons.length < _clTotal;
+      moreWrap.innerHTML = hasMore
+        ? `<button type="button" class="btn btn-outline btn-sm" id="cl-load-more">Load more (${window._clLessons.length} / ${_clTotal})</button>`
+        : `<span style="font-size:12px;color:#888;">${window._clLessons.length} of ${_clTotal}</span>`;
+      document.getElementById('cl-load-more')?.addEventListener('click', () => loadLibrary(false));
       box.querySelectorAll('.cl-del').forEach(btn => btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-id'); const title = btn.getAttribute('data-title');
         BLS.confirmAction(`Delete "${title}"?`, async () => {
-          try { await API.lessons.remove(id); flash('Deleted.', 'ok'); loadLibrary(); }
+          try { await API.lessons.remove(id); flash('Deleted.', 'ok'); loadLibrary(true); }
           catch (err) { flash(err.message || 'Delete failed.', 'err'); }
         });
       }));
@@ -148,114 +370,559 @@ document.addEventListener('DOMContentLoaded', function() {
         const id = button.getAttribute('data-id');
         const lesson = (window._clLessons || []).find((x) => x.id === id);
         if (lesson && window.BLSPlayer) BLSPlayer.openModal(lesson);
-        else flash('Could not open image.', 'err');
+        else flash('Could not open media.', 'err');
       }));
     } catch (err) {
       $('cl-list').innerHTML = `<div class="cl-empty">Could not load library: ${esc(err.message)}</div>`;
     }
   }
 
-  // Publish YouTube / link
   $('yt-btn').addEventListener('click', async () => {
     const title = $('yt-title').value.trim();
     const link = $('yt-link').value.trim();
     if (!title){ flash('Please enter a title.', 'err'); return; }
+    if (!link){ flash('Please enter a YouTube / video link.', 'err'); return; }
+    const audience = requireAudience();
+    if (!audience) return;
     const btn = $('yt-btn'); btn.disabled = true;
     try {
       const res = await API.lessons.create({
-        title, link, subject: $('yt-subject').value.trim(),
-        isSchoolLibrary: !!$('yt-school-lib')?.checked,
+        title, link, subjectId: audience.subjectId,
+        grades: audience.grades,
+        grade: audience.grade || undefined,
+        isSchoolLibrary: audience.isSchoolLibrary,
       });
       flash(`Published. Students notified: ${res.notifiedCount}, push sent: ${res.push?res.push.sent:0}.`, 'ok');
-      $('yt-title').value=''; $('yt-link').value=''; $('yt-subject').value='';
-      if ($('yt-school-lib')) $('yt-school-lib').checked = false;
-      loadLibrary();
+      $('yt-title').value=''; $('yt-link').value='';
+      loadLibrary(true);
     } catch (err) { flash(err.message || 'Failed to publish.', 'err'); }
     finally { btn.disabled = false; }
   });
 
-  // File upload (button + drag/drop)
-  const zone = $('upload-zone'); const fileInput = $('file-input');
-  $('browse-btn').addEventListener('click', () => fileInput.click());
-  async function doUpload(file, { titleId = 'up-title', subjectId = 'up-subject', schoolLibId = 'up-school-lib', statusEl = $('uz-title') } = {}){
+  const MAX_UPLOAD = (window.BLSAuth && BLSAuth.MAX_UPLOAD_BYTES) || (200 * 1024 * 1024);
+  const LARGE_VIDEO_WARN = 80 * 1024 * 1024;
+  const barPeaks = Object.create(null);
+  let activeUpload = false;
+  function setBar(id, pct, text) {
+    const bar = $(id);
+    if (!bar) return;
+    bar.classList.add('show');
+    const fill = bar.querySelector('.bls-upload-bar-fill');
+    const txt = bar.querySelector('.bls-upload-bar-txt');
+    const next = Math.max(0, Math.min(100, Number(pct) || 0));
+    const peak = Math.max(barPeaks[id] || 0, next);
+    barPeaks[id] = peak;
+    if (fill) fill.style.width = `${peak}%`;
+    if (txt) txt.textContent = text || `${peak}%`;
+  }
+  function hideBar(id, { reset = true } = {}) {
+    $(id)?.classList.remove('show');
+    if (reset) barPeaks[id] = 0;
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && activeUpload && window.BLS?.toast) {
+      BLS.toast('متقفلش الشاشة — الرفع لسه شغال', 'error');
+    }
+  });
+  async function prepareUploadFile(file, statusEl) {
+    if (!file) return null;
+    if (window.BLSAuth && typeof BLSAuth.ensureReadableFile === 'function') {
+      return BLSAuth.ensureReadableFile(file, {
+        onStatus: (t) => { if (statusEl) statusEl.textContent = t; },
+      });
+    }
+    if (!file.size) throw new Error('Could not read this file. Download it to the phone first, then upload.');
+    return file;
+  }
+  async function doUpload(file, {
+    titleId = 'up-title',
+    statusEl = $('uz-title'),
+    progressId = 'file-progress',
+    titleOverride = null,
+  } = {}){
     if (!file) return;
-    const prev = statusEl.textContent; statusEl.textContent = 'Uploading ' + file.name + ' …';
+    let ready = file;
     try {
-      const fields = { title: $(titleId).value.trim(), subject: $(subjectId).value.trim() };
-      if ($(schoolLibId)?.checked) fields.isSchoolLibrary = 'true';
-      const res = await API.lessons.upload(file, fields);
-      flash(`Uploaded "${file.name}". Students notified: ${res.notifiedCount}, push sent: ${res.push?res.push.sent:0}.`, 'ok');
-      $(titleId).value='';
-      if ($(schoolLibId)) $(schoolLibId).checked = false;
-      if (titleId === 'up-title') fileInput.value='';
+      ready = await prepareUploadFile(file, statusEl);
+    } catch (err) {
+      flash((window.BLSAuth && BLSAuth.friendlyUploadError(err)) || err.message || 'Could not read file.', 'err');
+      return false;
+    }
+    if (!ready || !ready.size) { flash('Could not read this file. Download it to the phone first, then upload.', 'err'); return false; }
+    if (ready.size > MAX_UPLOAD) { flash('File too large (max 200 MB). للحصة الطويلة استخدم YouTube.', 'err'); return false; }
+    // Never use window.confirm() here — on iOS/Android it revokes the File handle.
+    const audience = requireAudience();
+    if (!audience) return false;
+    barPeaks[progressId] = 0;
+    activeUpload = true;
+    const prev = statusEl.textContent; statusEl.textContent = 'Uploading ' + ready.name + ' …';
+    try {
+      const title = titleOverride != null ? titleOverride : $(titleId).value.trim();
+      const fields = { title, subjectId: audience.subjectId };
+      fields.grades = audience.grades.join(',');
+      if (audience.isSchoolLibrary) fields.isSchoolLibrary = 'true';
+      const res = await API.lessons.upload(ready, fields, (p) => {
+        const pct = (p && p.percent) || 0;
+        const processing = p && (p.phase === 'processing' || pct >= 100);
+        if (processing) {
+          setBar(progressId, 100, 'Saving… جاري الحفظ…');
+          statusEl.textContent = `Saving ${ready.name}…`;
+        } else if (p && p.indeterminate) {
+          setBar(progressId, pct, `Uploading… جاري الرفع`);
+          statusEl.textContent = `Uploading ${ready.name}…`;
+        } else {
+          setBar(progressId, pct, `Uploading ${pct}%`);
+          statusEl.textContent = `Uploading ${ready.name} — ${pct}%`;
+        }
+      });
+      const pushNote = (res.push && res.push.queued)
+        ? 'Notifications are being sent.'
+        : `push sent: ${res.push ? res.push.sent : 0}.`;
+      flash(`Uploaded "${ready.name}". Students notified: ${res.notifiedCount}. ${pushNote}`, 'ok');
+      if (titleOverride == null) $(titleId).value='';
       loadLibrary();
       return true;
-    } catch (err) { flash(err.message || 'Upload failed.', 'err'); return false; }
-    finally { statusEl.textContent = prev; }
+    } catch (err) {
+      const msg = (window.BLSAuth && BLSAuth.friendlyUploadError(err)) || err.message || 'Upload failed.';
+      flash(msg, 'err');
+      setBar(progressId, barPeaks[progressId] || 0, 'Failed — فشل الرفع');
+      if (statusEl) statusEl.textContent = msg.length > 90 ? `${msg.slice(0, 90)}…` : msg;
+      return false;
+    }
+    finally {
+      activeUpload = false;
+      if (statusEl && statusEl.textContent === prev) statusEl.textContent = prev;
+      setTimeout(() => hideBar(progressId), 2500);
+    }
   }
-  fileInput.addEventListener('change', () => doUpload(fileInput.files[0]));
+
+  const zone = $('upload-zone'); const fileInput = $('file-input');
+  const fileUploadBtn = $('file-upload-btn');
+  const fileClearBtn = $('file-clear-btn');
+  const filePreviewName = $('file-preview-name');
+  let pendingFile = null;
+  $('browse-btn').addEventListener('click', () => fileInput.click());
+  function clearPendingFile() {
+    pendingFile = null;
+    fileInput.value = '';
+    if (filePreviewName) { filePreviewName.style.display = 'none'; filePreviewName.textContent = ''; }
+    if (fileUploadBtn) fileUploadBtn.style.display = 'none';
+    if (fileClearBtn) fileClearBtn.style.display = 'none';
+    $('uz-title').textContent = 'Drop a file or click';
+  }
+  function stageFile(f) {
+    if (!f) return;
+    const titleEl = $('uz-title');
+    if (titleEl) titleEl.textContent = 'Preparing file… جاري تجهيز الملف…';
+    if (fileUploadBtn) fileUploadBtn.disabled = true;
+    if (fileClearBtn) fileClearBtn.disabled = true;
+    (async () => {
+      try {
+        const ready = await prepareUploadFile(f, titleEl);
+        if (!ready || !ready.size) {
+          flash('Could not read this file. Download it to the phone first, then upload.', 'err');
+          clearPendingFile();
+          return;
+        }
+        if (ready.size > MAX_UPLOAD) {
+          flash('File too large (max 200 MB).', 'err');
+          clearPendingFile();
+          return;
+        }
+        pendingFile = ready;
+        const mb = (ready.size / (1024 * 1024)).toFixed(1);
+        if (filePreviewName) {
+          filePreviewName.style.display = 'block';
+          filePreviewName.textContent = `${ready.name} (${mb} MB) — جاهز، اضغط Publish`;
+        }
+        if (fileUploadBtn) fileUploadBtn.style.display = 'inline-flex';
+        if (fileClearBtn) fileClearBtn.style.display = 'inline-flex';
+        if (titleEl) titleEl.textContent = 'Ready to publish — جاهز للرفع';
+        flash(`تم تجهيز الملف (${mb} MB). اضغط Publish للإرسال.`, 'ok');
+      } catch (err) {
+        flash((window.BLSAuth && BLSAuth.friendlyUploadError(err)) || err.message || 'Could not read file.', 'err');
+        clearPendingFile();
+      } finally {
+        if (fileUploadBtn) fileUploadBtn.disabled = false;
+        if (fileClearBtn) fileClearBtn.disabled = false;
+      }
+    })();
+  }
+  async function publishPendingFile() {
+    if (!pendingFile) { flash('اختَر ملف أولاً وانتظر لحد ما يظهر الحجم.', 'err'); return; }
+    // Publish button is the confirmation — native confirm() breaks mobile File handles.
+    if (fileUploadBtn) fileUploadBtn.disabled = true;
+    try {
+      const okUp = await doUpload(pendingFile, { progressId: 'file-progress' });
+      if (okUp) clearPendingFile();
+    } finally {
+      if (fileUploadBtn) fileUploadBtn.disabled = false;
+    }
+  }
+  fileInput.addEventListener('change', () => stageFile(fileInput.files[0]));
+  fileUploadBtn?.addEventListener('click', () => publishPendingFile());
+  fileClearBtn?.addEventListener('click', () => clearPendingFile());
   ['dragover','dragenter'].forEach(e => zone.addEventListener(e, ev => { ev.preventDefault(); zone.classList.add('drag'); }));
   ['dragleave','drop'].forEach(e => zone.addEventListener(e, ev => { ev.preventDefault(); zone.classList.remove('drag'); }));
-  zone.addEventListener('drop', ev => { const f = ev.dataTransfer.files && ev.dataTransfer.files[0]; if (f) doUpload(f); });
+  zone.addEventListener('drop', ev => { const f = ev.dataTransfer.files && ev.dataTransfer.files[0]; if (f) stageFile(f); });
 
-  // Image upload (gallery / camera on mobile)
   const imageZone = $('image-zone');
   const imageInput = $('image-input');
   const imgPreviewWrap = $('img-preview-wrap');
-  const imgPreview = $('img-preview');
+  const imgPreviewGrid = $('img-preview-grid');
   const imgPreviewName = $('img-preview-name');
   const imgUploadBtn = $('image-upload-btn');
-  let pendingImage = null;
-  let previewUrl = null;
+  const imgClearBtn = $('image-clear-btn');
+  /** @type {{ file: File, url: string }[]} */
+  let pendingImages = [];
 
   function clearImagePreview() {
-    pendingImage = null;
-    if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
-    imgPreview.removeAttribute('src');
+    pendingImages.forEach((p) => { try { URL.revokeObjectURL(p.url); } catch (_) {} });
+    pendingImages = [];
+    if (imgPreviewGrid) imgPreviewGrid.innerHTML = '';
     imgPreviewWrap.classList.remove('show');
     imgPreviewName.textContent = '';
     imgUploadBtn.style.display = 'none';
+    if (imgClearBtn) imgClearBtn.style.display = 'none';
     imageInput.value = '';
+    imgUploadBtn.innerHTML = '<i class="ti ti-send"></i> Publish Images';
   }
 
   function isImageFile(file) {
     return file && (/^image\//i.test(file.type) || /\.(png|jpe?g|webp)$/i.test(file.name || ''));
   }
 
-  function pickImage(file) {
-    if (!isImageFile(file)) { flash('Please choose a PNG, JPG, or WEBP image.', 'err'); return; }
-    if (file.size > 30 * 1024 * 1024) { flash('Image too large (max 30 MB).', 'err'); return; }
-    pendingImage = file;
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    previewUrl = URL.createObjectURL(file);
-    imgPreview.src = previewUrl;
-    imgPreviewName.textContent = file.name;
+  function renderImagePreviews() {
+    if (!pendingImages.length) {
+      clearImagePreview();
+      $('img-uz-title').textContent = 'Drop images or click';
+      return;
+    }
+    imgPreviewGrid.innerHTML = pendingImages.map((p, idx) => `
+      <div class="img-preview-card">
+        <img src="${esc(p.url)}" alt=""/>
+        <button type="button" class="img-rm" data-idx="${idx}" title="Remove"><i class="ti ti-x"></i></button>
+      </div>`).join('');
+    imgPreviewGrid.querySelectorAll('.img-rm').forEach((btn) => {
+      btn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const i = Number(btn.getAttribute('data-idx'));
+        const removed = pendingImages.splice(i, 1)[0];
+        if (removed?.url) { try { URL.revokeObjectURL(removed.url); } catch (_) {} }
+        renderImagePreviews();
+      });
+    });
     imgPreviewWrap.classList.add('show');
+    imgPreviewName.textContent = pendingImages.length === 1
+      ? pendingImages[0].file.name
+      : `${pendingImages.length} images selected`;
     imgUploadBtn.style.display = 'inline-flex';
-    $('img-uz-title').textContent = 'Image ready — publish or choose another';
+    if (imgClearBtn) imgClearBtn.style.display = 'inline-flex';
+    imgUploadBtn.innerHTML = pendingImages.length === 1
+      ? '<i class="ti ti-send"></i> Publish Image'
+      : `<i class="ti ti-send"></i> Publish ${pendingImages.length} Images`;
+    $('img-uz-title').textContent = pendingImages.length === 1
+      ? 'Image ready — publish or add more'
+      : `${pendingImages.length} images ready — publish or add more`;
+  }
+
+  function pickImages(fileList) {
+    const files = Array.from(fileList || []).filter(Boolean);
+    if (!files.length) return;
+    const titleEl = $('img-uz-title');
+    if (titleEl) titleEl.textContent = 'Preparing images… جاري تجهيز الصور…';
+    if (imgUploadBtn) imgUploadBtn.disabled = true;
+    (async () => {
+      let added = 0;
+      try {
+        for (const file of files) {
+          if (!isImageFile(file)) {
+            flash(`Skipped "${file.name}" — PNG / JPG / WEBP only.`, 'err');
+            continue;
+          }
+          let ready = file;
+          try {
+            ready = await prepareUploadFile(file, titleEl);
+          } catch (err) {
+            flash((window.BLSAuth && BLSAuth.friendlyUploadError(err)) || `Could not read "${file.name}".`, 'err');
+            continue;
+          }
+          if (!ready || !ready.size) {
+            flash(`Could not read "${file.name}". Download it to the phone first.`, 'err');
+            continue;
+          }
+          if (ready.size > MAX_UPLOAD) {
+            flash(`"${ready.name}" too large (max 200 MB).`, 'err');
+            continue;
+          }
+          const dup = pendingImages.some((p) => p.file.name === ready.name && p.file.size === ready.size);
+          if (dup) continue;
+          pendingImages.push({ file: ready, url: URL.createObjectURL(ready) });
+          added += 1;
+        }
+        if (added) renderImagePreviews();
+      } finally {
+        imageInput.value = '';
+        if (imgUploadBtn) imgUploadBtn.disabled = false;
+      }
+    })();
   }
 
   $('image-browse-btn').addEventListener('click', () => imageInput.click());
-  imageInput.addEventListener('change', () => { if (imageInput.files[0]) pickImage(imageInput.files[0]); });
+  imageInput.addEventListener('change', () => pickImages(imageInput.files));
+  imgClearBtn?.addEventListener('click', () => {
+    clearImagePreview();
+    $('img-uz-title').textContent = 'Drop images or click';
+  });
   ['dragover','dragenter'].forEach(e => imageZone.addEventListener(e, ev => { ev.preventDefault(); imageZone.classList.add('drag'); }));
   ['dragleave','drop'].forEach(e => imageZone.addEventListener(e, ev => { ev.preventDefault(); imageZone.classList.remove('drag'); }));
   imageZone.addEventListener('drop', ev => {
-    const f = ev.dataTransfer.files && ev.dataTransfer.files[0];
-    if (f) pickImage(f);
+    pickImages(ev.dataTransfer?.files);
   });
   imgUploadBtn.addEventListener('click', async () => {
-    if (!pendingImage) return;
+    if (!pendingImages.length) return;
+    if (!requireAudience()) return;
+    const queue = pendingImages.slice();
+    const baseTitle = $('img-title').value.trim();
     imgUploadBtn.disabled = true;
-    const ok = await doUpload(pendingImage, {
-      titleId: 'img-title', subjectId: 'img-subject', schoolLibId: 'img-school-lib', statusEl: $('img-uz-title'),
-    });
-    imgUploadBtn.disabled = false;
-    if (ok) {
-      clearImagePreview();
-      $('img-uz-title').textContent = 'Drop an image here or click to upload';
+    if (imgClearBtn) imgClearBtn.disabled = true;
+    let okCount = 0;
+    let failCount = 0;
+    try {
+      for (let i = 0; i < queue.length; i++) {
+        const file = queue[i].file;
+        const title = baseTitle
+          ? (queue.length > 1 ? `${baseTitle} (${i + 1})` : baseTitle)
+          : '';
+        $('img-uz-title').textContent = `Uploading ${i + 1}/${queue.length}: ${file.name}`;
+        setBar('img-progress', Math.round((i / queue.length) * 100), `${i}/${queue.length}`);
+        const ok = await doUpload(file, {
+          titleId: 'img-title',
+          statusEl: $('img-uz-title'),
+          progressId: 'img-progress',
+          titleOverride: title,
+        });
+        if (ok) {
+          okCount += 1;
+        } else {
+          failCount += 1;
+        }
+      }
+      if (okCount) {
+        flash(
+          failCount
+            ? `Uploaded ${okCount} image(s). ${failCount} failed.`
+            : `Uploaded ${okCount} image(s) to the selected class(es).`,
+          failCount ? 'err' : 'ok',
+        );
+        $('img-title').value = '';
+        clearImagePreview();
+        $('img-uz-title').textContent = 'Drop images or click';
+        loadLibrary();
+      }
+    } finally {
+      imgUploadBtn.disabled = false;
+      if (imgClearBtn) imgClearBtn.disabled = false;
+      hideBar('img-progress');
     }
   });
 
+  const audioZone = $('audio-zone');
+  const audioInput = $('audio-input');
+  const audioUploadBtn = $('audio-upload-btn');
+  const audioClearBtn = $('audio-clear-btn');
+  const audioPreviewName = $('au-preview-name');
+  let pendingAudio = null;
+  function clearPendingAudio() {
+    pendingAudio = null;
+    if (audioInput) audioInput.value = '';
+    if (audioPreviewName) { audioPreviewName.style.display = 'none'; audioPreviewName.textContent = ''; }
+    if (audioUploadBtn) audioUploadBtn.style.display = 'none';
+    if (audioClearBtn) audioClearBtn.style.display = 'none';
+    if ($('au-uz-title')) $('au-uz-title').textContent = 'Drop audio or click';
+  }
+  function stageAudio(f) {
+    if (!f) return;
+    const titleEl = $('au-uz-title');
+    if (titleEl) titleEl.textContent = 'Preparing audio… جاري تجهيز الصوت…';
+    if (audioUploadBtn) audioUploadBtn.disabled = true;
+    (async () => {
+      try {
+        const ready = await prepareUploadFile(f, titleEl);
+        if (!ready || !ready.size) {
+          flash('Could not read this file. Download it to the phone first.', 'err');
+          clearPendingAudio();
+          return;
+        }
+        if (ready.size > MAX_UPLOAD) {
+          flash('File too large (max 200 MB).', 'err');
+          clearPendingAudio();
+          return;
+        }
+        pendingAudio = ready;
+        const mb = (ready.size / (1024 * 1024)).toFixed(1);
+        if (audioPreviewName) {
+          audioPreviewName.style.display = 'block';
+          audioPreviewName.textContent = `${ready.name} (${mb} MB) — جاهز، اضغط Publish`;
+        }
+        if (audioUploadBtn) audioUploadBtn.style.display = 'inline-flex';
+        if (audioClearBtn) audioClearBtn.style.display = 'inline-flex';
+        if (titleEl) titleEl.textContent = 'Ready to publish — جاهز للرفع';
+      } catch (err) {
+        flash((window.BLSAuth && BLSAuth.friendlyUploadError(err)) || err.message || 'Could not read audio.', 'err');
+        clearPendingAudio();
+      } finally {
+        if (audioUploadBtn) audioUploadBtn.disabled = false;
+      }
+    })();
+  }
+  if (audioZone && audioInput) {
+    $('audio-browse-btn').addEventListener('click', () => audioInput.click());
+    audioInput.addEventListener('change', () => stageAudio(audioInput.files[0]));
+    audioUploadBtn?.addEventListener('click', async () => {
+      if (!pendingAudio) { flash('اختَر ملف صوت أولاً وانتظر التجهيز.', 'err'); return; }
+      audioUploadBtn.disabled = true;
+      try {
+        const ok = await doUpload(pendingAudio, {
+          titleId: 'au-title', statusEl: $('au-uz-title'), progressId: 'au-progress',
+        });
+        if (ok) clearPendingAudio();
+      } finally { audioUploadBtn.disabled = false; }
+    });
+    audioClearBtn?.addEventListener('click', () => clearPendingAudio());
+    ['dragover','dragenter'].forEach(e => audioZone.addEventListener(e, ev => { ev.preventDefault(); audioZone.classList.add('drag'); }));
+    ['dragleave','drop'].forEach(e => audioZone.addEventListener(e, ev => { ev.preventDefault(); audioZone.classList.remove('drag'); }));
+    audioZone.addEventListener('drop', ev => {
+      const f = ev.dataTransfer.files && ev.dataTransfer.files[0];
+      if (f) stageAudio(f);
+    });
+  }
+
+  const videoZone = $('video-zone');
+  const videoInput = $('video-input');
+  const videoBrowseBtn = $('video-browse-btn');
+  const videoUploadBtn = $('video-upload-btn');
+  const videoClearBtn = $('video-clear-btn');
+  const videoPreviewName = $('vd-preview-name');
+  let pendingVideo = null;
+  function isVideoFile(file) {
+    if (!file) return false;
+    const type = String(file.type || '').toLowerCase();
+    const name = String(file.name || '').toLowerCase();
+    if (type.includes('heic') || type.includes('heif') || name.endsWith('.heic') || name.endsWith('.heif')) return false;
+    return type.startsWith('video/') || type === 'application/mp4' || /\.(mp4|webm|mov|m4v|3gp)$/i.test(name)
+      || (!/\.[a-z0-9]{2,5}$/i.test(name) && /^(vid_|video_|mov_|pxl_|rec_)/i.test(name));
+  }
+  function clearPendingVideo() {
+    pendingVideo = null;
+    if (videoInput) videoInput.value = '';
+    if (videoPreviewName) { videoPreviewName.style.display = 'none'; videoPreviewName.textContent = ''; }
+    if (videoUploadBtn) videoUploadBtn.style.display = 'none';
+    if (videoClearBtn) videoClearBtn.style.display = 'none';
+    if ($('vd-uz-title')) $('vd-uz-title').textContent = 'Drop MP4 / MOV or click';
+    hideBar('vd-progress');
+  }
+  function stageVideo(f) {
+    if (!f) return;
+    if (!isVideoFile(f)) {
+      flash('Only MP4 / MOV / phone camera video is allowed (max 200 MB).', 'err');
+      if (videoInput) videoInput.value = '';
+      return;
+    }
+    const titleEl = $('vd-uz-title');
+    if (titleEl) titleEl.textContent = 'Reading video… جاري قراءة الفيديو…';
+    if (videoBrowseBtn) videoBrowseBtn.disabled = true;
+    if (videoUploadBtn) videoUploadBtn.disabled = true;
+    (async () => {
+      try {
+        const ready = await prepareUploadFile(f, titleEl);
+        if (!isVideoFile(ready)) {
+          flash('Only MP4 / MOV / phone camera video is allowed (max 200 MB).', 'err');
+          clearPendingVideo();
+          return;
+        }
+        if (!ready.size) {
+          flash('Could not read this video. Download it to the phone first (not iCloud/Photos only), then upload.', 'err');
+          clearPendingVideo();
+          return;
+        }
+        if (ready.size > MAX_UPLOAD) {
+          flash('Video too large (max 200 MB). للحصة الطويلة استخدم YouTube فوق.', 'err');
+          clearPendingVideo();
+          return;
+        }
+        pendingVideo = ready;
+        const mb = (ready.size / (1024 * 1024)).toFixed(1);
+        if (ready.size >= LARGE_VIDEO_WARN) {
+          flash(`الفيديو حوالي ${mb} ميجا — خلّي الشاشة مفتوحة أثناء الرفع. للحجم ده YouTube أضمن.`, 'ok');
+        }
+        if (videoPreviewName) {
+          videoPreviewName.style.display = 'block';
+          videoPreviewName.textContent = `${ready.name || 'video'} (${mb} MB) — جاهز، اضغط Publish`;
+        }
+        if (videoUploadBtn) videoUploadBtn.style.display = 'inline-flex';
+        if (videoClearBtn) videoClearBtn.style.display = 'inline-flex';
+        if (titleEl) titleEl.textContent = 'Ready to publish — جاهز للرفع';
+        flash(`تم اختيار الفيديو (${mb} MB). اضغط Publish للإرسال.`, 'ok');
+      } catch (err) {
+        flash((window.BLSAuth && BLSAuth.friendlyUploadError(err)) || err.message || 'Could not read video.', 'err');
+        clearPendingVideo();
+      } finally {
+        if (videoBrowseBtn) videoBrowseBtn.disabled = false;
+        if (videoUploadBtn) videoUploadBtn.disabled = false;
+      }
+    })();
+  }
+  if (videoZone && videoInput) {
+    const openPicker = () => {
+      if (videoBrowseBtn && videoBrowseBtn.disabled) return;
+      videoInput.click();
+    };
+    videoBrowseBtn?.addEventListener('click', (ev) => { ev.preventDefault(); openPicker(); });
+    videoZone.addEventListener('click', (ev) => {
+      if (ev.target.closest('button') || ev.target.closest('input') || ev.target.closest('a')) return;
+      openPicker();
+    });
+    videoInput.addEventListener('change', () => stageVideo(videoInput.files[0]));
+    videoUploadBtn?.addEventListener('click', async () => {
+      if (!pendingVideo) { flash('اختَر فيديو أولاً وانتظر لحد ما يظهر الحجم.', 'err'); return; }
+      videoUploadBtn.disabled = true;
+      if (videoClearBtn) videoClearBtn.disabled = true;
+      if (videoBrowseBtn) videoBrowseBtn.disabled = true;
+      try {
+        const ok = await doUpload(pendingVideo, {
+          titleId: 'vd-title',
+          statusEl: $('vd-uz-title'),
+          progressId: 'vd-progress',
+        });
+        if (ok) clearPendingVideo();
+        else if ($('vd-uz-title') && !$('vd-uz-title').textContent) {
+          $('vd-uz-title').textContent = 'Upload failed — جرب تاني أو واي فاي';
+        }
+      } finally {
+        videoUploadBtn.disabled = false;
+        if (videoClearBtn) videoClearBtn.disabled = false;
+        if (videoBrowseBtn) videoBrowseBtn.disabled = false;
+      }
+    });
+    videoClearBtn?.addEventListener('click', () => clearPendingVideo());
+    ['dragover','dragenter'].forEach(e => videoZone.addEventListener(e, ev => { ev.preventDefault(); videoZone.classList.add('drag'); }));
+    ['dragleave','drop'].forEach(e => videoZone.addEventListener(e, ev => { ev.preventDefault(); videoZone.classList.remove('drag'); }));
+    videoZone.addEventListener('drop', ev => {
+      const f = ev.dataTransfer.files && ev.dataTransfer.files[0];
+      if (f) stageVideo(f);
+    });
+    window.addEventListener('pageshow', () => {
+      if (pendingVideo && !(pendingVideo.size > 0)) {
+        clearPendingVideo();
+        flash('الصفحة اتعملت refresh — اختَر الفيديو تاني.', 'err');
+      }
+    });
+  }
+
+  $('cl-search')?.addEventListener('input', () => loadLibrary());
+  loadClasses();
   loadLibrary();
 });
 </script>
